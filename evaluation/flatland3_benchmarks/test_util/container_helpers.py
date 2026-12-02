@@ -9,6 +9,14 @@ from fab_clientlib import ApiClient, Configuration, DefaultApi
 
 logger = logging.getLogger(__name__)
 
+# DEPENDENCY SWITCH:
+# Pinned to the last :latest built before flatland-baselines#80-#90 moved flatland-baselines from flatland-rl==4.3.0 to
+# flatland-rl@main (build of flatland-baselines c0efe899 on 2026-11-25). Its trajectories must be readable by the
+# orchestrator's flatland-rl==4.3.0 (orchestrator/requirements.txt): flatland-rl main added Agent fields, which 4.3.0
+# cannot unpickle. Move back to a tag together with the orchestrator's flatland-rl pin.
+DLA_SUBMISSION_IMAGE = ("ghcr.io/flatland-association/flatland-baselines-deadlock-avoidance-heuristic"
+                        "@sha256:bbf551c0af44d8db4651e4c2a2929e65287f69ed5d909211923184cf043f20e3")
+
 
 def wait_for_completion(submission_id: str):
   start_time = time.time()
