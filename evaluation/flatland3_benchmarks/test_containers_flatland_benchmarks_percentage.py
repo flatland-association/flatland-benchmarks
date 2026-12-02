@@ -4,7 +4,7 @@ from typing import List
 import pytest
 
 from fab_clientlib import SubmissionsPostRequest, SubmissionsSubmissionIdsPatchRequest
-from test_util.container_helpers import authenticate, wait_for_completion
+from test_util.container_helpers import DLA_SUBMISSION_IMAGE, authenticate, wait_for_completion
 
 ENV_FILE = ".env.test.percentagecomplete"
 
@@ -33,7 +33,7 @@ def test_percentage_complete(expected_test_ids, tests: List[str], expected_prima
     SubmissionsPostRequest(
       benchmark_id=benchmark_id,
       name="flatland-baselines-deadlock-avoidance-heuristic",
-      submission_data_url="ghcr.io/flatland-association/flatland-baselines-deadlock-avoidance-heuristic:latest",
+      submission_data_url=DLA_SUBMISSION_IMAGE,
       test_ids=tests
     )
   )

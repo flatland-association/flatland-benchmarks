@@ -12,7 +12,7 @@ from fab_clientlib import DefaultApi, SubmissionsPostRequest
 from fab_clientlib.models.submissions_submission_ids_patch_request import SubmissionsSubmissionIdsPatchRequest
 from orchestrator_docker_compose import DockerComposeFlatlandBenchmarksOrchestrator
 from s3_utils import download_dir
-from test_util.container_helpers import authenticate, wait_for_completion
+from test_util.container_helpers import DLA_SUBMISSION_IMAGE, authenticate, wait_for_completion
 
 logger = logging.getLogger(__name__)
 
@@ -53,7 +53,7 @@ def _submit(benchmark_id: str, tests: List[str]) -> str:
     SubmissionsPostRequest(
       benchmark_id=benchmark_id,
       name="flatland-baselines-deadlock-avoidance-heuristic",
-      submission_data_url="ghcr.io/flatland-association/flatland-baselines-deadlock-avoidance-heuristic:latest",
+      submission_data_url=DLA_SUBMISSION_IMAGE,
       test_ids=tests
     )
   )
