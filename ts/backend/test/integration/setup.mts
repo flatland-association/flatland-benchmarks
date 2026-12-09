@@ -57,6 +57,12 @@ export async function getTestConfig() {
   return testConfig
 }
 
+// returns the base URL of the test broker's management API
+export async function getRabbitMqManagementUrl() {
+  const env = await loadEnv()
+  return `http://localhost:${env['RABBITMQ_MANAGEMENT_PORT']}/api`
+}
+
 // returns .env merged with .env.test
 async function loadEnv() {
   // load the .env files

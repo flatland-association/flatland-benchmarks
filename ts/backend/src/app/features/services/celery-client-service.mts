@@ -51,11 +51,13 @@ export class CeleryService extends Service {
 
   /**
    * Checks whether connection to broker = backend is possible.
+   * Opens a connection and closes it again, so repeated checks don't leak connections on the broker (#744).
    * @returns {Promise} promise that continues if backend and broker connected.
    */
-  // TODO use celery.createClient(...).isReady() instead
-  // https://github.com/actumn/celery.node/blob/5a1a412955ae757cf0bd36015a15f5b7d18c69eb/src/app/client.ts#L135
-  async isReady(): Promise<unknown> {
-    return amqp.connect(`amqp://${this.config.amqp.host}:${this.config.amqp.port}`)
+  async isReady(): Promise<void> {
+    const connection = await amqp.connect(`amqp://${this.config.amqp.host}:${this.config.amqp.port}`, {
+      clientProperties: { connection_name: 'fab-backend-is-ready' },
+    })
+    await connection.close()
   }
 }
