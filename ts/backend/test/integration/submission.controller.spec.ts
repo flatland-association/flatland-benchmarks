@@ -36,6 +36,14 @@ const testSubmissionWithTags: StripId<SubmissionRow> = {
 
 const testQueue = 'blabla' // Set in ts\backend\src\migration\data\V8.1__override_queue.sql
 
+// one of the two scenarios of test 557d9a00-... (ts\backend\src\migration\data\V3.1__new_demo_data.sql)
+const testScenarioId = '1ae61e4f-201b-4e97-a399-5c33fb75c57e'
+
+const testRestrictedSubmission: StripId<SubmissionRow> = {
+  ...testSubmission,
+  scenario_ids: { [testSubmission.test_ids[0]]: [testScenarioId] },
+}
+
 describe.sequential('Submission controller', () => {
   let controller: ControllerTestAdapter
   let submissionUuid: string
@@ -138,6 +146,61 @@ describe.sequential('Submission controller', () => {
     )
     assertApiResponse(resSubmissions)
     expect(resSubmissions.body.body.at(0)?.tags).toBe('ml')
+  })
+
+  test('should reject scenario restriction from non-admin', async () => {
+    const res = await controller.testPost('/submissions', { body: testRestrictedSubmission }, testUserJwt)
+    assertApiResponse(res, StatusCodes.FORBIDDEN)
+  })
+
+  test.each([
+    ['test not in test_ids', { 'aeabd5b9-4e86-4c7a-859f-a32ff1be5516': [testScenarioId] }],
+    ['scenario not in test', { [testSubmission.test_ids[0]]: ['20ccc7c1-034c-4880-8946-bffc3fed1359'] }],
+    ['empty scenario list', { [testSubmission.test_ids[0]]: [] }],
+  ])('should reject invalid scenario restriction (%s)', async (_, scenario_ids) => {
+    const res = await controller.testPost(
+      '/submissions',
+      { body: { ...testRestrictedSubmission, scenario_ids } },
+      testAdminJwt,
+    )
+    assertApiResponse(res, StatusCodes.BAD_REQUEST)
+  })
+
+  test('should allow scenario restriction from admin, store it and send it', async () => {
+    celeryMock.mockClear()
+    const res = await controller.testPost('/submissions', { body: testRestrictedSubmission }, testAdminJwt)
+    assertApiResponse(res)
+    expect(celeryMock).toHaveBeenCalledWith(
+      testQueue,
+      expect.objectContaining({ scenario_ids: testRestrictedSubmission.scenario_ids }),
+      expect.anything(),
+    )
+    const resSubmissions = await controller.testGet(
+      '/submissions/:submission_ids',
+      { params: { submission_ids: res.body.body.id } },
+      testAdminJwt,
+    )
+    assertApiResponse(resSubmissions)
+    expect(resSubmissions.body.body.at(0)?.scenario_ids).toEqual(testRestrictedSubmission.scenario_ids)
+  })
+
+  test('should allow scenario restriction with skipping enqueuing message', async () => {
+    const res = await controller.testPost('/submissions/skip_enqueue', { body: testRestrictedSubmission }, testAdminJwt)
+    assertApiResponse(res)
+  })
+
+  test('should neither store nor send a restriction when not given', async () => {
+    celeryMock.mockClear()
+    const res = await controller.testPost('/submissions', { body: testSubmission }, testAdminJwt)
+    assertApiResponse(res)
+    expect(celeryMock.mock.calls.at(0)?.[1]).not.toHaveProperty('scenario_ids')
+    const resSubmissions = await controller.testGet(
+      '/submissions/:submission_ids',
+      { params: { submission_ids: res.body.body.id } },
+      testAdminJwt,
+    )
+    assertApiResponse(resSubmissions)
+    expect(resSubmissions.body.body.at(0)?.scenario_ids).toBeNull()
   })
   // data set in
   // - ts\backend\src\migration\data\V4.1__ai4realnet_example.sql
