@@ -868,6 +868,20 @@ export class SubmissionController extends Controller {
           throw new ControllerError('Cannot patch field', key, StatusCodes.FORBIDDEN)
         }
       })
+      // restricted submissions ran only some scenarios, so their scores must not be published
+      if (submissionRow.published) {
+        const restricted = await sql.query`
+          SELECT id FROM submissions
+          WHERE id=ANY(${uuids}) AND scenario_ids IS NOT NULL
+        `
+        if (restricted.length) {
+          throw new ControllerError(
+            'Restricted submission cannot be published',
+            restricted.map((r) => r['id']),
+            StatusCodes.BAD_REQUEST,
+          )
+        }
+      }
       const submissions = await sql.query<SubmissionRow>`
         UPDATE submissions SET ${sql.fragment(submissionRow)}
           WHERE id=ANY(${uuids})

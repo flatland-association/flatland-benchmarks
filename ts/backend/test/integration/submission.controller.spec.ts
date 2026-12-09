@@ -47,6 +47,7 @@ const testRestrictedSubmission: StripId<SubmissionRow> = {
 describe.sequential('Submission controller', () => {
   let controller: ControllerTestAdapter
   let submissionUuid: string
+  let restrictedSubmissionUuid: string
   let celeryMock: MockInstance
 
   beforeAll(async () => {
@@ -170,6 +171,7 @@ describe.sequential('Submission controller', () => {
     celeryMock.mockClear()
     const res = await controller.testPost('/submissions', { body: testRestrictedSubmission }, testAdminJwt)
     assertApiResponse(res)
+    restrictedSubmissionUuid = res.body.body.id
     expect(celeryMock).toHaveBeenCalledWith(
       testQueue,
       expect.objectContaining({ scenario_ids: testRestrictedSubmission.scenario_ids }),
@@ -182,6 +184,16 @@ describe.sequential('Submission controller', () => {
     )
     assertApiResponse(resSubmissions)
     expect(resSubmissions.body.body.at(0)?.scenario_ids).toEqual(testRestrictedSubmission.scenario_ids)
+  })
+
+  test('should deny publishing a restricted submission, also for admin', async ({ skip }) => {
+    if (!restrictedSubmissionUuid) skip()
+    const res = await controller.testPatch(
+      '/submissions/:submission_ids',
+      { params: { submission_ids: restrictedSubmissionUuid }, body: { published: true } },
+      testAdminJwt,
+    )
+    assertApiResponse(res, StatusCodes.BAD_REQUEST)
   })
 
   test('should allow scenario restriction with skipping enqueuing message', async () => {

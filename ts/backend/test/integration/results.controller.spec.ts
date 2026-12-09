@@ -2,6 +2,7 @@ import { CampaignItemOverview, CampaignOverview, Leaderboard } from '@common/int
 import { StatusCodes } from 'http-status-codes'
 import { ResultsController } from '../../src/app/features/controller/results.controller.mjs'
 import { Logger } from '../../src/app/features/logger/logger.mjs'
+import { SqlService } from '../../src/app/features/services/sql-service.mjs'
 import {
   assertApiResponse,
   ControllerTestAdapter,
@@ -54,6 +55,23 @@ describe.sequential('Results controller', () => {
     const res = await controller.testPost('/results/submissions/:submission_id/tests/:test_ids', options, testUserJwt)
     assertApiResponse(res, StatusCodes.BAD_REQUEST)
     expect(res.body.error.text).toBeTruthy()
+  })
+
+  test('should reject posting results for scenarios a restricted submission did not request', async () => {
+    // copy of the scorable submission, restricted to another scenario of its test
+    const [restricted] = await SqlService.getInstance().query`
+      INSERT INTO submissions (benchmark_id, test_ids, scenario_ids, name, submission_data_url, submitted_at)
+      SELECT benchmark_id, test_ids,
+        ${{ [scorableSubmissionOptions.params.test_ids]: ['00000000-0000-0000-0000-000000000000'] }}::jsonb,
+        'restricted', submission_data_url, current_timestamp
+      FROM submissions WHERE id = ${scorableSubmissionOptions.params.submission_id}
+      RETURNING id
+    `
+    const options = structuredClone(scorableSubmissionOptions)
+    options.params.submission_id = restricted['id']
+    const res = await controller.testPost('/results/submissions/:submission_id/tests/:test_ids', options, testUserJwt)
+    assertApiResponse(res, StatusCodes.BAD_REQUEST)
+    expect(res.body.error.text).toContain('not requested')
   })
 
   test('should allow posting new results', async () => {
