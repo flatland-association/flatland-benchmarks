@@ -4,7 +4,9 @@
 > `main` `772cb98`. Issue
 > [#746](https://github.com/flatland-association/flatland-benchmarks/issues/746) ("Allow admins to restrict a submission
 > to a subset of each test's scenarios (e.g. for integration tests)", chenkins). Branch
-> `feat/746-restrict-submission-scenarios` (in both repos), PR: none yet. Open questions: none (§9.1).
+> `feat/746-restrict-submission-scenarios` (in both repos), PRs
+> [#748](https://github.com/flatland-association/flatland-benchmarks/pull/748) (Phase 1) and
+> [ai4realnet-orchestrators#69](https://github.com/flatland-association/ai4realnet-orchestrators/pull/69) (Phase 2). Open questions: none (§9.1).
 >
 > **Why:** an end-to-end test of a deployment (FAB → broker → orchestrator → results back to FAB) needs one real,
 > cheap evaluation. Today a submission always runs every scenario of its tests (railway: 25 to 150 scenarios), far too
@@ -74,12 +76,12 @@ Requirements:
 
 | Follow-up | Why not in this PR | From | Findings | Issue |
 |---|---|---|---|---|
-| Mark restricted submissions as partial runs in the UI ("1 of 150 scenarios") and hide "Publish submission" for them. | Backend only (Q-5). | REQ-6, §2.1 | - | - |
-| A "restrict scenarios" control in the frontend's submission form. | Admins use the API (CI, scripts); no UI need named. | Q-5 | - | - |
-| The nightly end-to-end test of a deployment that uses the feature. | Needs this PR and the orchestrator PR released and deployed. | §1.1 motivation | - | - |
-| Restriction support in the `flatland3_benchmarks` orchestrator (`orchestrator_common.py`). | Not named by the issue; its tests run 1 to few scenarios. Ignoring the map fails visibly by Q-1. | §3 | - | - |
-| Test scores over the requested scenarios only (fields with `MEAN`/`SUM`/`MEDIAN` show no score for a partial run). | Restricted runs are never ranked; see Q-2. | §2.1 | - | - |
-| Implement KPI-AF-029 (`run_scenario` raises `NotImplementedError`). | Another repo, another issue. | Issue motivation | - | - |
+| Mark restricted submissions as partial runs in the UI ("1 of 150 scenarios") and hide "Publish submission" for them. | Backend only (Q-5). | REQ-6, §2.1 | - | untracked |
+| A "restrict scenarios" control in the frontend's submission form. | Admins use the API (CI, scripts); no UI need named. | Q-5 | - | untracked |
+| The nightly end-to-end test of a deployment that uses the feature. | Needs this PR and the orchestrator PR released and deployed; in progress, the reason for these PRs. | §1.1 motivation | - | untracked |
+| Restriction support in the `flatland3_benchmarks` orchestrator (`orchestrator_common.py`). | Not named by the issue; its tests run 1 to few scenarios. Ignoring the map fails visibly by Q-1. | §3 | - | untracked |
+| Test scores over the requested scenarios only (fields with `MEAN`/`SUM`/`MEDIAN` show no score for a partial run). | Restricted runs are never ranked; see Q-2. | §2.1 | - | untracked |
+| Implement KPI-AF-029 (`run_scenario` raises `NotImplementedError`). | Another repo, another issue. | Issue motivation | - | untracked |
 
 ## 2. Constraints
 
@@ -563,7 +565,10 @@ no, backend only.
 
 *Findings from code reviews, PR comments and TODOs, with their status and the commits that fix them.*
 
-None yet (no PR).
+PRs [#748](https://github.com/flatland-association/flatland-benchmarks/pull/748) (based on `main` 3073de38, checked at
+c910d32c) and [ai4realnet-orchestrators#69](https://github.com/flatland-association/ai4realnet-orchestrators/pull/69)
+(based on `main` 772cb98, checked at abde596), 2026-12-09: no review threads, conversation comments, review bodies or
+added TODOs yet, so no findings.
 
 | Fixed | ID | Source | Category | Severity | Finding | Commit message |
 |---|---|---|---|---|---|---|
