@@ -5,7 +5,7 @@ import {
   ControllerTestAdapter,
   setupControllerTestEnvironment,
 } from '../controller.test-adapter.mjs'
-import { getTestConfig } from './setup.mjs'
+import { getRabbitMqManagementUrl, getTestConfig } from './setup.mjs'
 
 Logger.setOptions({ '--log-level': 'OFF' })
 
@@ -54,4 +54,26 @@ describe('Health Controller Failing controller', () => {
       ],
     })
   })
+
+  test('should not leak broker connections', async () => {
+    const testConfig = await getTestConfig()
+    setupControllerTestEnvironment(testConfig)
+    controller = new ControllerTestAdapter(HealthController, testConfig)
+    for (let i = 0; i < 20; i++) {
+      const res = await controller.testGet('/health/live', {})
+      expect(res.status).toBe(200)
+    }
+    // the management API drops closed connections with a short delay, so poll
+    const url = `${await getRabbitMqManagementUrl()}/connections`
+    const headers = { Authorization: `Basic ${Buffer.from('guest:guest').toString('base64')}` }
+    let open = -1
+    for (let attempt = 0; attempt < 20 && open !== 0; attempt++) {
+      if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 500))
+      const connections = (await (await fetch(url, { headers })).json()) as {
+        client_properties?: { connection_name?: string }
+      }[]
+      open = connections.filter((c) => c.client_properties?.connection_name === 'fab-backend-is-ready').length
+    }
+    expect(open).toBe(0)
+  }, 30000)
 })
