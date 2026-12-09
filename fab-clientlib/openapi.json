@@ -1182,6 +1182,18 @@
                       "format": "uuid"
                     },
                     "description": "IDs of tests to run."
+                  },
+                  "scenario_ids": {
+                    "type": "object",
+                    "nullable": true,
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "description": "Admin only. Scenario IDs to run, per test ID (each key must be in test_ids). A test without a key runs all its scenarios."
                   }
                 },
                 "required": [
@@ -1275,6 +1287,18 @@
                                   "format": "uuid"
                                 }
                               },
+                              "scenario_ids": {
+                                "type": "object",
+                                "nullable": true,
+                                "additionalProperties": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  }
+                                },
+                                "description": "Scenario IDs run, per test ID; null when not restricted."
+                              },
                               "name": {
                                 "type": "string"
                               },
@@ -1364,6 +1388,18 @@
                       "format": "uuid"
                     },
                     "description": "IDs of tests to run."
+                  },
+                  "scenario_ids": {
+                    "type": "object",
+                    "nullable": true,
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "description": "Admin only. Scenario IDs to run, per test ID (each key must be in test_ids). A test without a key runs all its scenarios."
                   }
                 },
                 "required": [
@@ -1450,6 +1486,132 @@
                                   "type": "string",
                                   "format": "uuid"
                                 }
+                              },
+                              "scenario_ids": {
+                                "type": "object",
+                                "nullable": true,
+                                "additionalProperties": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  }
+                                },
+                                "description": "Scenario IDs run, per test ID; null when not restricted."
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "description": {
+                                "type": "string"
+                              },
+                              "submission_data_url": {
+                                "type": "string"
+                              },
+                              "code_repository": {
+                                "type": "string"
+                              },
+                              "tags": {
+                                "type": "string"
+                              },
+                              "submitted_at": {
+                                "type": "string"
+                              },
+                              "submitted_by": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "submitted_by_username": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              },
+                              "published": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/submissions/all": {
+      "get": {
+        "description": "Lists all (incl. unpublished) submissions for benchmarks as admin.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "benchmark_ids",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "description": "Filter submissions by benchmark.",
+            "explode": false
+          }
+        ],
+        "security": [
+          {
+            "oauth2": [
+              "admin"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Requested submissions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "body": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "benchmark_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "test_ids": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                }
+                              },
+                              "scenario_ids": {
+                                "type": "object",
+                                "nullable": true,
+                                "additionalProperties": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  }
+                                },
+                                "description": "Scenario IDs run, per test ID; null when not restricted."
                               },
                               "name": {
                                 "type": "string"
@@ -1553,6 +1715,18 @@
                                   "type": "string",
                                   "format": "uuid"
                                 }
+                              },
+                              "scenario_ids": {
+                                "type": "object",
+                                "nullable": true,
+                                "additionalProperties": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  }
+                                },
+                                "description": "Scenario IDs run, per test ID; null when not restricted."
                               },
                               "name": {
                                 "type": "string"
@@ -1677,6 +1851,18 @@
                                   "type": "string",
                                   "format": "uuid"
                                 }
+                              },
+                              "scenario_ids": {
+                                "type": "object",
+                                "nullable": true,
+                                "additionalProperties": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  }
+                                },
+                                "description": "Scenario IDs run, per test ID; null when not restricted."
                               },
                               "name": {
                                 "type": "string"
