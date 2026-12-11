@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **code_repository** | **str** | URL of submission code repository. | [optional] 
 **tags** | **str** | tags. | [optional] 
 **test_ids** | **List[str]** | IDs of tests to run. | 
+**scenario_ids** | **Dict[str, List[str]]** | Admin only. Scenario IDs to run, per test ID (each key must be in test_ids). A test without a key runs all its scenarios. | [optional] 
 
 ## Example
 

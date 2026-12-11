@@ -759,13 +759,13 @@ export class ResultsController extends Controller {
     // (derived via referenced submissions -> tests -> scenarios -> fields)
     const submissionIds = Array.from(new Set(resources.map((r) => r.submission_id)))
     const [sources] = await sql.query<{
-      submissions: { id: string; test_ids: string[] }[] | null
+      submissions: { id: string; test_ids: string[]; scenario_ids: Record<string, string[]> | null }[] | null
       tests: { id: string; scenario_ids: string[] }[] | null
       scenarios: { id: string; field_ids: string[] }[] | null
       fields: { id: string; key: string }[] | null
     }>`
       SELECT
-        json_agg(DISTINCT jsonb_build_object('id', submissions.id, 'test_ids', submissions.test_ids)) AS submissions,
+        json_agg(DISTINCT jsonb_build_object('id', submissions.id, 'test_ids', submissions.test_ids, 'scenario_ids', submissions.scenario_ids)) AS submissions,
         json_agg(DISTINCT jsonb_build_object('id', tests.id, 'scenario_ids', tests.scenario_ids)) AS tests,
         json_agg(DISTINCT jsonb_build_object('id', scenarios.id, 'field_ids', scenarios.field_ids)) AS scenarios,
         json_agg(DISTINCT jsonb_build_object('id', fields.id, 'key', fields.key)) AS fields
@@ -803,6 +803,15 @@ export class ResultsController extends Controller {
       if (!scenario) {
         throw new ControllerError(
           'Referenced scenario is not available',
+          { scenario: resource.scenario_id, test: resource.test_id, submission: resource.submission_id },
+          StatusCodes.BAD_REQUEST,
+        )
+      }
+      // scenario must be requested, if the submission restricts the test's scenarios
+      const requestedScenarioIds = submission.scenario_ids?.[resource.test_id]
+      if (requestedScenarioIds && !requestedScenarioIds.includes(resource.scenario_id)) {
+        throw new ControllerError(
+          'Referenced scenario is not requested',
           { scenario: resource.scenario_id, test: resource.test_id, submission: resource.submission_id },
           StatusCodes.BAD_REQUEST,
         )

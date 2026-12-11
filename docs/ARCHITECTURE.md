@@ -442,6 +442,7 @@ erDiagram
   results many to one fields: key
   submissions many to 1 benchmarks: "benchmark_id*"
   submissions many to many tests: test_ids
+  submissions many to many scenarios: scenario_ids
   submissions one to zero or more submission_statuses: submission_id
 
   fields {
@@ -466,6 +467,7 @@ erDiagram
     uuid id PK
     uuid benchmark_id FK "*"
     uuid[] test_ids FK
+    jsonb scenario_ids "test ID to scenario IDs, admin only"
     character name
     text description
     character submission_data_url

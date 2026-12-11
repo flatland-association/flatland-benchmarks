@@ -73,6 +73,15 @@ export class SubmissionController extends Controller {
    *                  type: string
    *                  format: uuid
    *                description: IDs of tests to run.
+   *              scenario_ids:
+   *                type: object
+   *                nullable: true
+   *                additionalProperties:
+   *                  type: array
+   *                  items:
+   *                    type: string
+   *                    format: uuid
+   *                description: Admin only. Scenario IDs to run, per test ID (each key must be in test_ids). A test without a key runs all its scenarios.
    *            required:
    *              - name
    *              - benchmark_id
@@ -104,6 +113,10 @@ export class SubmissionController extends Controller {
 
     const authService = AuthService.getInstance()
     const isAdmin = authService.authorization(req, auth, ['Admin'])
+    // only admins may restrict a submission to some scenarios (e.g. for integration tests)
+    if (req.body.scenario_ids != null && !isAdmin) {
+      throw new ControllerError('Only admins may restrict scenarios', 'scenario_ids', StatusCodes.FORBIDDEN)
+    }
 
     const [dailyLimitReached, lastSubmitted] = await this.isDailyLimitReached(sql, auth)
     // allow users with Admin role to POST submissions beyond daily limit
@@ -131,6 +144,7 @@ export class SubmissionController extends Controller {
       INSERT INTO submissions (
         benchmark_id,
         test_ids,
+        scenario_ids,
         name,
         submission_data_url,
         code_repository,
@@ -141,6 +155,7 @@ export class SubmissionController extends Controller {
       ) VALUES (
         ${req.body.benchmark_id},
         ${req.body.test_ids},
+        ${req.body.scenario_ids ?? null},
         ${req.body.name},
         ${req.body.submission_data_url},
         ${req.body.code_repository ?? null},
@@ -181,6 +196,8 @@ export class SubmissionController extends Controller {
         submission_data_url: req.body.submission_data_url,
         // TODO we should only send non-OFFLINE tests
         tests: tests.map((test) => test.id),
+        // only when restricted, so unrestricted payloads stay as before
+        ...(req.body.scenario_ids != null ? { scenario_ids: req.body.scenario_ids } : {}),
       }
       let queue
       if (tests.length == 1 && tests[0].queue) {
@@ -239,6 +256,15 @@ export class SubmissionController extends Controller {
    *                  type: string
    *                  format: uuid
    *                description: IDs of tests to run.
+   *              scenario_ids:
+   *                type: object
+   *                nullable: true
+   *                additionalProperties:
+   *                  type: array
+   *                  items:
+   *                    type: string
+   *                    format: uuid
+   *                description: Admin only. Scenario IDs to run, per test ID (each key must be in test_ids). A test without a key runs all its scenarios.
    *            required:
    *              - name
    *              - benchmark_id
@@ -270,6 +296,10 @@ export class SubmissionController extends Controller {
 
     const authService = AuthService.getInstance()
     const isAdmin = authService.authorization(req, auth, ['Admin'])
+    // only admins may restrict a submission to some scenarios (e.g. for integration tests)
+    if (req.body.scenario_ids != null && !isAdmin) {
+      throw new ControllerError('Only admins may restrict scenarios', 'scenario_ids', StatusCodes.FORBIDDEN)
+    }
     const [dailyLimitReached, lastSubmitted] = await this.isDailyLimitReached(sql, auth)
     // allow users with Admin role to POST submissions beyond daily limit
     if (dailyLimitReached && !isAdmin) {
@@ -296,6 +326,7 @@ export class SubmissionController extends Controller {
       INSERT INTO submissions (
         benchmark_id,
         test_ids,
+        scenario_ids,
         name,
         submission_data_url,
         code_repository,
@@ -306,6 +337,7 @@ export class SubmissionController extends Controller {
       ) VALUES (
         ${req.body.benchmark_id},
         ${req.body.test_ids},
+        ${req.body.scenario_ids ?? null},
         ${req.body.name},
         ${req.body.submission_data_url},
         ${req.body.code_repository ?? null},
@@ -378,6 +410,15 @@ export class SubmissionController extends Controller {
    *                            items:
    *                              type: string
    *                              format: uuid
+   *                          scenario_ids:
+   *                            type: object
+   *                            nullable: true
+   *                            additionalProperties:
+   *                              type: array
+   *                              items:
+   *                                type: string
+   *                                format: uuid
+   *                            description: Scenario IDs run, per test ID; null when not restricted.
    *                          name:
    *                            type: string
    *                          description:
@@ -459,6 +500,15 @@ export class SubmissionController extends Controller {
    *                            items:
    *                              type: string
    *                              format: uuid
+   *                          scenario_ids:
+   *                            type: object
+   *                            nullable: true
+   *                            additionalProperties:
+   *                              type: array
+   *                              items:
+   *                                type: string
+   *                                format: uuid
+   *                            description: Scenario IDs run, per test ID; null when not restricted.
    *                          name:
    *                            type: string
    *                          description:
@@ -542,6 +592,15 @@ export class SubmissionController extends Controller {
    *                            items:
    *                              type: string
    *                              format: uuid
+   *                          scenario_ids:
+   *                            type: object
+   *                            nullable: true
+   *                            additionalProperties:
+   *                              type: array
+   *                              items:
+   *                                type: string
+   *                                format: uuid
+   *                            description: Scenario IDs run, per test ID; null when not restricted.
    *                          name:
    *                            type: string
    *                          description:
@@ -627,6 +686,15 @@ export class SubmissionController extends Controller {
    *                            items:
    *                              type: string
    *                              format: uuid
+   *                          scenario_ids:
+   *                            type: object
+   *                            nullable: true
+   *                            additionalProperties:
+   *                              type: array
+   *                              items:
+   *                                type: string
+   *                                format: uuid
+   *                            description: Scenario IDs run, per test ID; null when not restricted.
    *                          name:
    *                            type: string
    *                          description:
@@ -736,6 +804,15 @@ export class SubmissionController extends Controller {
    *                            items:
    *                              type: string
    *                              format: uuid
+   *                          scenario_ids:
+   *                            type: object
+   *                            nullable: true
+   *                            additionalProperties:
+   *                              type: array
+   *                              items:
+   *                                type: string
+   *                                format: uuid
+   *                            description: Scenario IDs run, per test ID; null when not restricted.
    *                          name:
    *                            type: string
    *                          description:
@@ -791,6 +868,20 @@ export class SubmissionController extends Controller {
           throw new ControllerError('Cannot patch field', key, StatusCodes.FORBIDDEN)
         }
       })
+      // restricted submissions ran only some scenarios, so their scores must not be published
+      if (submissionRow.published) {
+        const restricted = await sql.query`
+          SELECT id FROM submissions
+          WHERE id=ANY(${uuids}) AND scenario_ids IS NOT NULL
+        `
+        if (restricted.length) {
+          throw new ControllerError(
+            'Restricted submission cannot be published',
+            restricted.map((r) => r['id']),
+            StatusCodes.BAD_REQUEST,
+          )
+        }
+      }
       const submissions = await sql.query<SubmissionRow>`
         UPDATE submissions SET ${sql.fragment(submissionRow)}
           WHERE id=ANY(${uuids})
@@ -1052,6 +1143,47 @@ export class SubmissionController extends Controller {
         testBenchRelMismatches,
         StatusCodes.BAD_REQUEST,
       )
+    }
+    // a restriction is a non-empty object; every restricted test must be in test_ids, with a non-empty list of its
+    // own scenarios, without duplicates
+    if (resource.scenario_ids != null) {
+      if (
+        typeof resource.scenario_ids !== 'object' ||
+        Array.isArray(resource.scenario_ids) ||
+        Object.keys(resource.scenario_ids).length === 0
+      ) {
+        throw new ControllerError(
+          'Restricted scenarios must map test IDs to scenario IDs',
+          'scenario_ids',
+          StatusCodes.BAD_REQUEST,
+        )
+      }
+      const restrictedTestIds = Object.keys(resource.scenario_ids)
+      const tests = await sql.query<TestDefinitionRow>`
+        SELECT * FROM tests
+        WHERE id=ANY(${restrictedTestIds.filter((testId) => resource.test_ids.includes(testId))})
+      `
+      const scenarioMismatches = restrictedTestIds.flatMap((testId) => {
+        const scenarioIds = resource.scenario_ids![testId]
+        const test = tests.find((t) => t.id === testId)
+        if (
+          !test ||
+          !Array.isArray(scenarioIds) ||
+          scenarioIds.length === 0 ||
+          new Set(scenarioIds).size !== scenarioIds.length
+        )
+          return [{ test: testId }]
+        return scenarioIds
+          .filter((scenarioId) => !test.scenario_ids.includes(scenarioId))
+          .map((scenarioId) => ({ test: testId, scenario: scenarioId }))
+      })
+      if (scenarioMismatches.length) {
+        throw new ControllerError(
+          'Restricted scenarios do not match the tests',
+          scenarioMismatches,
+          StatusCodes.BAD_REQUEST,
+        )
+      }
     }
   }
 }

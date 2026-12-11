@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **id** | **str** |  | [optional] 
 **benchmark_id** | **str** |  | [optional] 
 **test_ids** | **List[str]** |  | [optional] 
+**scenario_ids** | **Dict[str, List[str]]** | Scenario IDs run, per test ID; null when not restricted. | [optional] 
 **name** | **str** |  | [optional] 
 **description** | **str** |  | [optional] 
 **submission_data_url** | **str** |  | [optional] 

@@ -11,6 +11,14 @@
 
 ### Benchmark Administrators' User Guide
 
+* Admins can run a submission on only some scenarios of its tests, e.g. for a cheap integration test: send
+  `scenario_ids`, a non-empty map from test ID to scenario IDs, with `POST /submissions` (or
+  `/submissions/skip_enqueue`). Every key must be one of the submission's `test_ids`, every list non-empty and without
+  duplicates, every scenario one of that test's; a test without a key runs all its
+  scenarios. Such a submission can't be published, so it never appears on a leaderboard, and its page marks it as a
+  partial run. The orchestrator must support the restriction: FAB rejects results for scenarios that weren't
+  requested, so an older orchestrator's run fails.
+
 ## Flatland Benchmark Specific
 
 Our compute worker is responsible for handling submissions.

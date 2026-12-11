@@ -107,6 +107,8 @@ export interface SubmissionRow {
   id: string
   benchmark_id: string
   test_ids: string[]
+  // admin only: scenario IDs to run per test ID, a test without a key runs all its scenarios
+  scenario_ids?: Record<string, string[]> | null
   name: string
   description?: string | null
   submission_data_url: string

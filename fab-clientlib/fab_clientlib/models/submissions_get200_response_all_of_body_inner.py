@@ -18,7 +18,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from uuid import UUID
 from typing import Optional, Set
@@ -31,6 +31,7 @@ class SubmissionsGet200ResponseAllOfBodyInner(BaseModel):
     id: Optional[UUID] = None
     benchmark_id: Optional[UUID] = None
     test_ids: Optional[List[UUID]] = None
+    scenario_ids: Optional[Dict[str, List[UUID]]] = Field(default=None, description="Scenario IDs run, per test ID; null when not restricted.")
     name: Optional[StrictStr] = None
     description: Optional[StrictStr] = None
     submission_data_url: Optional[StrictStr] = None
@@ -41,7 +42,7 @@ class SubmissionsGet200ResponseAllOfBodyInner(BaseModel):
     submitted_by_username: Optional[StrictStr] = None
     status: Optional[StrictStr] = None
     published: Optional[StrictBool] = None
-    __properties: ClassVar[List[str]] = ["id", "benchmark_id", "test_ids", "name", "description", "submission_data_url", "code_repository", "tags", "submitted_at", "submitted_by", "submitted_by_username", "status", "published"]
+    __properties: ClassVar[List[str]] = ["id", "benchmark_id", "test_ids", "scenario_ids", "name", "description", "submission_data_url", "code_repository", "tags", "submitted_at", "submitted_by", "submitted_by_username", "status", "published"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -82,6 +83,11 @@ class SubmissionsGet200ResponseAllOfBodyInner(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # set to None if scenario_ids (nullable) is None
+        # and model_fields_set contains the field
+        if self.scenario_ids is None and "scenario_ids" in self.model_fields_set:
+            _dict['scenario_ids'] = None
+
         return _dict
 
     @classmethod
@@ -97,6 +103,7 @@ class SubmissionsGet200ResponseAllOfBodyInner(BaseModel):
             "id": obj.get("id"),
             "benchmark_id": obj.get("benchmark_id"),
             "test_ids": obj.get("test_ids"),
+            "scenario_ids": obj.get("scenario_ids"),
             "name": obj.get("name"),
             "description": obj.get("description"),
             "submission_data_url": obj.get("submission_data_url"),

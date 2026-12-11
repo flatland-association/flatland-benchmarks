@@ -34,7 +34,8 @@ class SubmissionsPostRequest(BaseModel):
     code_repository: Optional[StrictStr] = Field(default=None, description="URL of submission code repository.")
     tags: Optional[StrictStr] = Field(default=None, description="tags.")
     test_ids: List[UUID] = Field(description="IDs of tests to run.")
-    __properties: ClassVar[List[str]] = ["name", "benchmark_id", "submission_data_url", "code_repository", "tags", "test_ids"]
+    scenario_ids: Optional[Dict[str, List[UUID]]] = Field(default=None, description="Admin only. Scenario IDs to run, per test ID (each key must be in test_ids). A test without a key runs all its scenarios.")
+    __properties: ClassVar[List[str]] = ["name", "benchmark_id", "submission_data_url", "code_repository", "tags", "test_ids", "scenario_ids"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -75,6 +76,11 @@ class SubmissionsPostRequest(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # set to None if scenario_ids (nullable) is None
+        # and model_fields_set contains the field
+        if self.scenario_ids is None and "scenario_ids" in self.model_fields_set:
+            _dict['scenario_ids'] = None
+
         return _dict
 
     @classmethod
@@ -92,7 +98,8 @@ class SubmissionsPostRequest(BaseModel):
             "submission_data_url": obj.get("submission_data_url"),
             "code_repository": obj.get("code_repository"),
             "tags": obj.get("tags"),
-            "test_ids": obj.get("test_ids")
+            "test_ids": obj.get("test_ids"),
+            "scenario_ids": obj.get("scenario_ids")
         })
         return _obj
 
