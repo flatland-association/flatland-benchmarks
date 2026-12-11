@@ -5835,7 +5835,7 @@ INSERT INTO fields
 
 INSERT INTO tests
     (id, name, description, field_ids, scenario_ids, loop, queue)
-    VALUES ('b2e91a79-1390-414f-bf5d-8a6fd93c6080', 'KPI-AF-051: AI-Agent Scalability Testing (Railway)', 'Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', array['efee7a16-4bb5-4c6f-965d-272ec8c2631b']::uuid[], array['1f2b1af1-dc36-49ae-9322-e61656951545']::uuid[], 'CLOSED', 'Railway')
+    VALUES ('b2e91a79-1390-414f-bf5d-8a6fd93c6080', 'KPI-AF-051: AI-Agent Scalability Testing (Railway)', 'Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', array['efee7a16-4bb5-4c6f-965d-272ec8c2631b']::uuid[], array['1f2b1af1-dc36-49ae-9322-e61656951545', 'ab95689d-7f9f-470f-b592-605aabac27a2', 'd583896e-302a-4aaf-81d7-1bbd4fe7e21d', '2a151c85-ba4c-4c0e-b13d-afa632b538ae', 'ebf91e6d-2dc7-49a8-b351-ddd6586e02af', 'e32e5da2-31b3-48e9-aab3-b9e8625099a8', '3ac4a16d-d32d-4e94-9b28-2442efa8f687', 'ce11f977-4e42-48ad-9500-bea236878cf3', '65a0fef9-1b8f-4fce-993b-6e0446365367', '1dd34bd4-68a5-4655-853d-da444d3fdfdc', 'c602ca49-e3b6-4839-9759-7c575bf3b4c6', 'ae501ff1-a909-47a6-972b-7dcdcc1e4727', 'ecbcd8a1-a55d-4bb8-b939-534da5610817', '6d2d0ac8-ca32-41f0-a68d-5f14c8df3a43', '4e76e857-4553-44ec-9401-6aa1ab807f04', '27b755ea-b2eb-4202-b347-6884d7eb5b17', 'f537d900-705b-40a6-b0f8-d087d85b8e49', 'ff34748f-e153-43fc-a307-7fbc7797e38d', '62e0ca85-b215-4b0c-8d71-d84c73b8964e', '74269915-0807-404a-8e30-9246d78cfbc1', '7654d2e0-0cdd-4979-a2a4-86e78294f845', '62fc1b72-585d-4404-9e0c-714064b8e57c', '017d0427-7f7a-4313-8447-dc0d96d7545f', '8467e5b8-6a6e-40bb-bf41-a7e57bebdcab', 'a02b4ce9-8a48-40f8-8218-52f13e884e8b', 'f76eaff0-55ee-4a28-a84f-7ec76a92a0f8', '28d075d1-16a9-4257-aa17-51e2be3b8241', '59abf56e-b2b4-4870-8af4-0224d16b96a4', 'efc02b03-cf88-477a-bf01-ae9043b45d6c', 'a061a1f6-8269-4f35-9093-525be03fc7fe', '829f1344-b859-496c-bd9e-bd03b8c67608', '891561ca-b60f-48d6-be38-6a79cf8bcda5', '339be7cc-4b9e-4f0d-92e3-cb650126b3bf', 'a31080a1-2657-462a-9fce-538a2755488e', 'a06fb1c9-f472-41e3-af2e-8838756de1c3', '1623a323-d23c-406b-a3a5-7e1cdeb8c86d', '31c93f7e-0c93-4f62-a068-1aca9f09cde3', '89cf8105-912a-4767-9853-d52150dafdf8', '981ae2c6-9a6e-4a15-b724-c057fcf687f6', '0f823c46-1827-41f2-ad35-cfc08b3f8128', '0579850c-d3b9-4e47-997d-cfb180a0f52b', 'a7540207-ff49-42b3-b882-7dfcf3146411', 'bf9bd611-88c5-412c-8872-56a43ea3c749', 'b1c390a0-d77f-4bc0-8c9f-8bdfa0d96fb2', 'b6e72d02-2262-41fa-98b8-360ae7f2466e', '054709be-a626-4e63-a4b5-27c4bc8be505', '567dba68-97c6-4dce-af70-78c8fa3e8a84', '1c9405bf-a569-4b14-9fa4-42be23d2dcb5', '4bd2769b-9474-4f5c-a087-fe5ad0aea817', '4e4d1309-6fc8-45a8-915d-bade70f85b88', '1bda6bb5-e7ef-4131-9399-35baaa940d1f', '6fe496a7-2049-4277-983b-1db6c9732e2b', '6c832b5f-52ec-459f-a4ec-e16cc5a5e31a', '4bb5e407-cb10-47dc-b153-1294b17e3b82', 'bd416fc0-e782-41f3-90a2-46b4a4b63eea', '477a5ee7-449e-462a-a95b-39c5f34b002a', '44d29d72-7858-420c-9e73-dffae37867c3', 'b5fdf95e-df6f-4d7c-bebb-f6903da79d96', 'bec7a4c3-75dc-4be2-b332-d5ebff8acef2', 'bd590597-37a4-40f4-9af7-07a057726a74', 'aebaa657-2781-4038-83cf-63e8767c8501', 'b10abc06-f883-4a22-b585-aecfe83ea182', 'c4b15a03-f023-4448-8888-4020eb320124', '4477e970-d0e8-4510-8637-abb647a1861d', '2db0d7d8-9669-4040-a3bc-0974875cb4e6', '2407bb13-fdb3-4555-9caf-e4480802ebeb', '9f7fd103-4647-412c-8016-a43322067402', 'e19be6a7-5bf4-4f0c-a0bc-33504b34a920', 'f196b336-0e0b-4ab4-96f9-4a21c04a81ea', '743f0dbe-ecd4-47de-9dae-2ea8e4dca8ba']::uuid[], 'CLOSED', 'Railway')
     ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids, scenario_ids=EXCLUDED.scenario_ids, loop=EXCLUDED.loop, queue=EXCLUDED.queue;
 
 INSERT INTO fields
@@ -5845,12 +5845,1402 @@ INSERT INTO fields
 
 INSERT INTO scenarios
     (id, name, description, field_ids)
-    VALUES ('1f2b1af1-dc36-49ae-9322-e61656951545', 'Scenario 1 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['60b8cf5e-e4bf-46a6-ba95-4efa12309373']::uuid[])
+    VALUES ('1f2b1af1-dc36-49ae-9322-e61656951545', 'Scenario 000 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['60b8cf5e-e4bf-46a6-ba95-4efa12309373', 'd10fe512-0c0f-4af4-848c-6778ad7b8acb', '737ba830-533c-4a6d-8fd4-31ec1924d8a9']::uuid[])
     ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
 
 INSERT INTO fields
         (id, key, description, agg_func, agg_weights)
         VALUES ('60b8cf5e-e4bf-46a6-ba95-4efa12309373', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('d10fe512-0c0f-4af4-848c-6778ad7b8acb', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('737ba830-533c-4a6d-8fd4-31ec1924d8a9', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('ab95689d-7f9f-470f-b592-605aabac27a2', 'Scenario 001 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['8aaf2447-db4d-4ee0-81b4-5a2ac03fdfba', 'c93a438b-eb1a-4b76-957e-c106329ce5b2', '5b50de02-1494-4757-b1f0-8c5f91cb7dc7']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('8aaf2447-db4d-4ee0-81b4-5a2ac03fdfba', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c93a438b-eb1a-4b76-957e-c106329ce5b2', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('5b50de02-1494-4757-b1f0-8c5f91cb7dc7', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('d583896e-302a-4aaf-81d7-1bbd4fe7e21d', 'Scenario 002 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['47aeae0f-7154-45dd-b181-019842c2db46', 'caf12512-85c9-40a6-be15-dde43f22ceea', '41389110-28a3-4d7a-b588-4230612c8d8f']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('47aeae0f-7154-45dd-b181-019842c2db46', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('caf12512-85c9-40a6-be15-dde43f22ceea', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('41389110-28a3-4d7a-b588-4230612c8d8f', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('2a151c85-ba4c-4c0e-b13d-afa632b538ae', 'Scenario 003 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['013f6fb2-e9ff-4ec8-aca8-afdfc739da42', 'db4762da-fa59-4e0f-a562-5495789b8c85', '7315d2b6-2161-4058-b40d-ef77b8ab4ba1']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('013f6fb2-e9ff-4ec8-aca8-afdfc739da42', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('db4762da-fa59-4e0f-a562-5495789b8c85', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('7315d2b6-2161-4058-b40d-ef77b8ab4ba1', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('ebf91e6d-2dc7-49a8-b351-ddd6586e02af', 'Scenario 004 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['ac19d5b9-fe9e-4ea7-8cfe-6a21d8ea8cd1', 'ccf3f5d3-aebf-4419-9026-db56795dd2f2', 'eaa299a1-a56e-49b6-a986-c8bc71012fb9']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('ac19d5b9-fe9e-4ea7-8cfe-6a21d8ea8cd1', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('ccf3f5d3-aebf-4419-9026-db56795dd2f2', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('eaa299a1-a56e-49b6-a986-c8bc71012fb9', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('e32e5da2-31b3-48e9-aab3-b9e8625099a8', 'Scenario 005 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['57b9c6cd-5460-413f-bf5f-2c78a9aa7485', 'f6b5dd57-19b2-480a-b59a-f4a1fdf9d43d', 'e0b2e863-78dd-43bc-ae10-d8fb6d5159af']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('57b9c6cd-5460-413f-bf5f-2c78a9aa7485', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('f6b5dd57-19b2-480a-b59a-f4a1fdf9d43d', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('e0b2e863-78dd-43bc-ae10-d8fb6d5159af', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('3ac4a16d-d32d-4e94-9b28-2442efa8f687', 'Scenario 006 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['5c4a045f-4157-41b6-90e3-a5e647273041', 'b2d048ee-f9e8-4f7b-ac51-cd783629aab2', '6725bad1-f1fb-45f4-b7f4-47d5427ec94e']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('5c4a045f-4157-41b6-90e3-a5e647273041', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('b2d048ee-f9e8-4f7b-ac51-cd783629aab2', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('6725bad1-f1fb-45f4-b7f4-47d5427ec94e', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('ce11f977-4e42-48ad-9500-bea236878cf3', 'Scenario 007 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['faaf31c6-35c0-472b-a4a6-0a02a5bc63cc', '2493107c-f698-43a6-92d8-0ecc2907b679', 'd0ebb954-de41-40e5-b385-369f0d68896d']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('faaf31c6-35c0-472b-a4a6-0a02a5bc63cc', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('2493107c-f698-43a6-92d8-0ecc2907b679', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('d0ebb954-de41-40e5-b385-369f0d68896d', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('65a0fef9-1b8f-4fce-993b-6e0446365367', 'Scenario 008 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['014b2d82-230f-4a64-b95b-60168e54eaeb', '5a498b9d-1164-467d-b250-bd6d500264a7', '1713ba95-5c41-4d5a-9c3b-2e2be87a8dfc']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('014b2d82-230f-4a64-b95b-60168e54eaeb', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('5a498b9d-1164-467d-b250-bd6d500264a7', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('1713ba95-5c41-4d5a-9c3b-2e2be87a8dfc', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('1dd34bd4-68a5-4655-853d-da444d3fdfdc', 'Scenario 009 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['bcc4d322-3b9d-4d04-9306-6ee99eee1b1c', 'a047850c-69dc-4c59-a75a-c184860fcf5e', '8e5f66d8-8f04-44f7-861f-ec217c8f2871']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('bcc4d322-3b9d-4d04-9306-6ee99eee1b1c', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('a047850c-69dc-4c59-a75a-c184860fcf5e', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('8e5f66d8-8f04-44f7-861f-ec217c8f2871', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('c602ca49-e3b6-4839-9759-7c575bf3b4c6', 'Scenario 010 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['da1847c3-664e-4be2-97d6-edce08e280fb', 'd4b78ae6-903f-4e24-9b49-b632b33f3c77', '0d08d8d6-4ecb-41e2-b1e5-03693d906dc5']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('da1847c3-664e-4be2-97d6-edce08e280fb', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('d4b78ae6-903f-4e24-9b49-b632b33f3c77', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('0d08d8d6-4ecb-41e2-b1e5-03693d906dc5', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('ae501ff1-a909-47a6-972b-7dcdcc1e4727', 'Scenario 011 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['65137e3d-53b8-4262-90cb-fff348bf1471', '241ffafd-07d9-4295-b19f-f4b00de968a0', '469c3caf-3a7e-4083-9eb8-00e71338a4cb']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('65137e3d-53b8-4262-90cb-fff348bf1471', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('241ffafd-07d9-4295-b19f-f4b00de968a0', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('469c3caf-3a7e-4083-9eb8-00e71338a4cb', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('ecbcd8a1-a55d-4bb8-b939-534da5610817', 'Scenario 012 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['3df7346e-0071-4a68-9213-3469dc61957a', '32ab6e51-2555-46ee-9fc5-17436374c4e0', 'cdfb7ca5-23dc-4bae-b5c9-16317d3e7b35']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('3df7346e-0071-4a68-9213-3469dc61957a', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('32ab6e51-2555-46ee-9fc5-17436374c4e0', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('cdfb7ca5-23dc-4bae-b5c9-16317d3e7b35', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('6d2d0ac8-ca32-41f0-a68d-5f14c8df3a43', 'Scenario 013 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['cc31c790-a9aa-4ee2-bd4b-aa73efb21706', '9086e3e7-38c0-464f-af56-89a767d2ee1f', '1fc27c08-5494-4dbf-8620-8445ac34d773']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('cc31c790-a9aa-4ee2-bd4b-aa73efb21706', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('9086e3e7-38c0-464f-af56-89a767d2ee1f', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('1fc27c08-5494-4dbf-8620-8445ac34d773', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('4e76e857-4553-44ec-9401-6aa1ab807f04', 'Scenario 014 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['c3fe64fc-5a96-48fe-9a8a-32ea99234712', '21529535-8cb0-472d-83c8-877f498e0501', '3d5e1fd7-ec1c-40da-8096-fac34a5e8930']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c3fe64fc-5a96-48fe-9a8a-32ea99234712', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('21529535-8cb0-472d-83c8-877f498e0501', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('3d5e1fd7-ec1c-40da-8096-fac34a5e8930', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('27b755ea-b2eb-4202-b347-6884d7eb5b17', 'Scenario 015 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['01e50b43-df96-4a51-bcf2-425557e35e4c', '8bf585a3-c762-4783-b6d1-a83319d05721', 'ee90e533-bde8-404f-9b40-420ac729aa64']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('01e50b43-df96-4a51-bcf2-425557e35e4c', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('8bf585a3-c762-4783-b6d1-a83319d05721', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('ee90e533-bde8-404f-9b40-420ac729aa64', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('f537d900-705b-40a6-b0f8-d087d85b8e49', 'Scenario 016 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['3ec2b88a-2ad2-4258-ac6a-bc2419ca147e', '31a321ef-29d2-4561-9c2c-816ddfdfd13a', '5e07d699-37e9-4840-93ff-90b75b6afed1']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('3ec2b88a-2ad2-4258-ac6a-bc2419ca147e', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('31a321ef-29d2-4561-9c2c-816ddfdfd13a', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('5e07d699-37e9-4840-93ff-90b75b6afed1', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('ff34748f-e153-43fc-a307-7fbc7797e38d', 'Scenario 017 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['14184c82-099b-4a87-811d-b3e4cc443af5', '29ac3a94-d854-49dc-98c0-8fe0e4fd04af', '75c88643-e818-45d2-a2e4-cacc96e1f1eb']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('14184c82-099b-4a87-811d-b3e4cc443af5', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('29ac3a94-d854-49dc-98c0-8fe0e4fd04af', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('75c88643-e818-45d2-a2e4-cacc96e1f1eb', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('62e0ca85-b215-4b0c-8d71-d84c73b8964e', 'Scenario 018 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['faa15cae-063b-4f4d-b929-19d99f8b9a0a', 'a8b5c285-7262-400b-92e7-675525c4f48b', 'bf50ff88-c175-4779-a8a2-43e89d1e1615']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('faa15cae-063b-4f4d-b929-19d99f8b9a0a', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('a8b5c285-7262-400b-92e7-675525c4f48b', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('bf50ff88-c175-4779-a8a2-43e89d1e1615', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('74269915-0807-404a-8e30-9246d78cfbc1', 'Scenario 019 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['e4dd7369-f106-4bad-8cd6-f080029ae843', 'b5ee6439-9b67-448b-95db-bd95eb2a31a8', 'c121687f-6d00-4377-98c2-7959ada243c9']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('e4dd7369-f106-4bad-8cd6-f080029ae843', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('b5ee6439-9b67-448b-95db-bd95eb2a31a8', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c121687f-6d00-4377-98c2-7959ada243c9', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('7654d2e0-0cdd-4979-a2a4-86e78294f845', 'Scenario 020 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['4e7d93dc-08d3-49d5-98e6-5e4fcc663efa', 'f97d9d35-c4b9-4085-bd19-d5f8a2941450', 'c5f9697b-3c2e-4998-b0db-f573ffdc6047']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('4e7d93dc-08d3-49d5-98e6-5e4fcc663efa', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('f97d9d35-c4b9-4085-bd19-d5f8a2941450', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c5f9697b-3c2e-4998-b0db-f573ffdc6047', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('62fc1b72-585d-4404-9e0c-714064b8e57c', 'Scenario 021 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['b9b6c87e-3ca4-463c-a788-307367315110', '8dd88138-1c0a-41fe-a903-d09bd301f9c5', 'e361afd1-45fd-4821-aa9c-daa4cae5eafe']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('b9b6c87e-3ca4-463c-a788-307367315110', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('8dd88138-1c0a-41fe-a903-d09bd301f9c5', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('e361afd1-45fd-4821-aa9c-daa4cae5eafe', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('017d0427-7f7a-4313-8447-dc0d96d7545f', 'Scenario 022 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['4ec8ab81-8153-4528-8eb0-e9c76246ac36', '3d5304ef-c3d6-4c8c-bf2e-cb8ff799dbb9', 'e1362187-4c11-4360-8a69-59b2a53cac87']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('4ec8ab81-8153-4528-8eb0-e9c76246ac36', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('3d5304ef-c3d6-4c8c-bf2e-cb8ff799dbb9', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('e1362187-4c11-4360-8a69-59b2a53cac87', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('8467e5b8-6a6e-40bb-bf41-a7e57bebdcab', 'Scenario 023 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['885e80e8-11ea-4823-8cd9-f973b402bcbd', '8820f5b7-2728-4375-8e3e-1b4a22c54e1f', '668c4221-5361-4903-8867-1a687ee515b5']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('885e80e8-11ea-4823-8cd9-f973b402bcbd', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('8820f5b7-2728-4375-8e3e-1b4a22c54e1f', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('668c4221-5361-4903-8867-1a687ee515b5', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('a02b4ce9-8a48-40f8-8218-52f13e884e8b', 'Scenario 024 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['c45d21dd-0324-4a6e-8221-9558c591ec79', '8d91554d-b3c5-43d5-aa81-60cfa18bce2b', '66269adc-0217-4353-98d7-423942a2f7cf']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c45d21dd-0324-4a6e-8221-9558c591ec79', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('8d91554d-b3c5-43d5-aa81-60cfa18bce2b', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('66269adc-0217-4353-98d7-423942a2f7cf', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('f76eaff0-55ee-4a28-a84f-7ec76a92a0f8', 'Scenario 025 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['94127870-e30c-4cc7-8883-d95f9612db99', '993bc6ed-18cd-48c6-b8c5-2e9c6f72e3e4', 'c7ac4bc8-7b23-4f4e-8da3-b12a4476ce9e']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('94127870-e30c-4cc7-8883-d95f9612db99', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('993bc6ed-18cd-48c6-b8c5-2e9c6f72e3e4', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c7ac4bc8-7b23-4f4e-8da3-b12a4476ce9e', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('28d075d1-16a9-4257-aa17-51e2be3b8241', 'Scenario 026 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['ed640d10-4e12-46cd-877e-c0f055e06bd7', 'd84e3d64-c7a9-4340-adfa-116647ecbfee', '0f60f019-8448-488f-9f3c-5fb850fdc2ca']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('ed640d10-4e12-46cd-877e-c0f055e06bd7', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('d84e3d64-c7a9-4340-adfa-116647ecbfee', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('0f60f019-8448-488f-9f3c-5fb850fdc2ca', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('59abf56e-b2b4-4870-8af4-0224d16b96a4', 'Scenario 027 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['4777e1b8-d584-4536-a6f3-2efac3db8741', '4e737fb6-a518-4bcd-a935-015760391042', '11432e6b-20cc-4094-bbd2-fd10302563be']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('4777e1b8-d584-4536-a6f3-2efac3db8741', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('4e737fb6-a518-4bcd-a935-015760391042', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('11432e6b-20cc-4094-bbd2-fd10302563be', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('efc02b03-cf88-477a-bf01-ae9043b45d6c', 'Scenario 028 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['2f3ee2ca-b33c-4797-a87a-4fa8a9e6062e', '6e9d2e6b-e136-459f-a68d-8c51f5fddb04', '37c93739-68a3-4aed-98ed-a1a8dcb76250']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('2f3ee2ca-b33c-4797-a87a-4fa8a9e6062e', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('6e9d2e6b-e136-459f-a68d-8c51f5fddb04', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('37c93739-68a3-4aed-98ed-a1a8dcb76250', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('a061a1f6-8269-4f35-9093-525be03fc7fe', 'Scenario 029 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['b284a85f-8a66-41a0-b9a2-3237e5b314e4', 'c3cc387d-f1a1-48b0-8fcf-bf2563cc2830', 'd9217551-f181-4f11-af06-fd77c6763753']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('b284a85f-8a66-41a0-b9a2-3237e5b314e4', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c3cc387d-f1a1-48b0-8fcf-bf2563cc2830', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('d9217551-f181-4f11-af06-fd77c6763753', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('829f1344-b859-496c-bd9e-bd03b8c67608', 'Scenario 030 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['cb197f5c-d7a8-4a8e-8de8-c81241d45444', 'dc3ec4f5-b405-4dd2-8b48-773f14297c70', 'e9efdf81-d541-4f94-a796-a3fb77076cb0']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('cb197f5c-d7a8-4a8e-8de8-c81241d45444', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('dc3ec4f5-b405-4dd2-8b48-773f14297c70', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('e9efdf81-d541-4f94-a796-a3fb77076cb0', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('891561ca-b60f-48d6-be38-6a79cf8bcda5', 'Scenario 031 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['397bedca-9f27-46be-9b6a-49a59de3cd76', 'ffe876f7-8f86-4062-a7b4-2a2d366f4c7e', '341d9e7a-f3c1-43cb-8817-a26b24197a92']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('397bedca-9f27-46be-9b6a-49a59de3cd76', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('ffe876f7-8f86-4062-a7b4-2a2d366f4c7e', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('341d9e7a-f3c1-43cb-8817-a26b24197a92', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('339be7cc-4b9e-4f0d-92e3-cb650126b3bf', 'Scenario 032 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['3db34a38-2a4a-45bb-b39a-1d7ba4d7c67a', 'f7380a71-65af-4b85-a127-8d274ae69d0e', 'ef35903c-c74d-4927-9b57-a8ab439a8f69']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('3db34a38-2a4a-45bb-b39a-1d7ba4d7c67a', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('f7380a71-65af-4b85-a127-8d274ae69d0e', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('ef35903c-c74d-4927-9b57-a8ab439a8f69', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('a31080a1-2657-462a-9fce-538a2755488e', 'Scenario 033 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['c3e8841f-98d2-47d8-8a9d-09ef3bcdbe74', '2815595c-6b10-4e45-b3a2-c02ec4eb533e', '47841b23-9f2d-4d66-99ba-27c5cb8e7bf9']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c3e8841f-98d2-47d8-8a9d-09ef3bcdbe74', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('2815595c-6b10-4e45-b3a2-c02ec4eb533e', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('47841b23-9f2d-4d66-99ba-27c5cb8e7bf9', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('a06fb1c9-f472-41e3-af2e-8838756de1c3', 'Scenario 034 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['914af5f7-953f-4dc6-81e4-1cb54cfff050', '920451df-fffb-4cd8-b0e1-b8598a125bd7', '6a527674-2ff5-4e83-aad6-c6bb7f2509d0']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('914af5f7-953f-4dc6-81e4-1cb54cfff050', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('920451df-fffb-4cd8-b0e1-b8598a125bd7', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('6a527674-2ff5-4e83-aad6-c6bb7f2509d0', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('1623a323-d23c-406b-a3a5-7e1cdeb8c86d', 'Scenario 035 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['49e7a5b4-fcd9-4c96-94bc-130c0e84917c', '28f22080-01ef-4278-ac00-e0bbc5a04776', 'd792d1bc-cbbf-4055-8fd0-a7b819b4fdfa']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('49e7a5b4-fcd9-4c96-94bc-130c0e84917c', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('28f22080-01ef-4278-ac00-e0bbc5a04776', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('d792d1bc-cbbf-4055-8fd0-a7b819b4fdfa', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('31c93f7e-0c93-4f62-a068-1aca9f09cde3', 'Scenario 036 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['bfc1942f-dd1a-4d7c-bf2a-1742f5c6c756', 'ff7c31ac-77e0-4c29-8032-37c93eb3ad81', 'b9e0afe4-4910-46e5-ad07-2e6ccb35a7d4']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('bfc1942f-dd1a-4d7c-bf2a-1742f5c6c756', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('ff7c31ac-77e0-4c29-8032-37c93eb3ad81', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('b9e0afe4-4910-46e5-ad07-2e6ccb35a7d4', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('89cf8105-912a-4767-9853-d52150dafdf8', 'Scenario 037 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['b5e924b3-7c88-478c-bc11-39c79649e51a', '3f75e7d6-1116-4ebc-8c28-b17e77394083', '42c1a3af-d855-4bf2-aa61-dd1d3ad1ff72']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('b5e924b3-7c88-478c-bc11-39c79649e51a', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('3f75e7d6-1116-4ebc-8c28-b17e77394083', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('42c1a3af-d855-4bf2-aa61-dd1d3ad1ff72', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('981ae2c6-9a6e-4a15-b724-c057fcf687f6', 'Scenario 038 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['62efe01f-321f-4aee-b1d8-38f6c5d93d47', '7c02fb37-905e-4cef-9e5b-25a38a1764e8', '0b3b375b-adc4-4c83-ac52-5b90bb0d296f']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('62efe01f-321f-4aee-b1d8-38f6c5d93d47', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('7c02fb37-905e-4cef-9e5b-25a38a1764e8', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('0b3b375b-adc4-4c83-ac52-5b90bb0d296f', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('0f823c46-1827-41f2-ad35-cfc08b3f8128', 'Scenario 039 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['6b69ba81-bbd8-4ee5-8e2f-592f47a1e716', '4524f41b-c4fe-4acd-9404-d2e2d4a427ea', 'c4130eb4-31a3-4eb6-94c9-f5638270d2e0']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('6b69ba81-bbd8-4ee5-8e2f-592f47a1e716', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('4524f41b-c4fe-4acd-9404-d2e2d4a427ea', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c4130eb4-31a3-4eb6-94c9-f5638270d2e0', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('0579850c-d3b9-4e47-997d-cfb180a0f52b', 'Scenario 040 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['0e4f18c6-9c16-4c03-992a-cd2829483c8a', '9f8ccc4b-5670-4596-ac22-12f5dc78ec77', '35006e53-106a-4c67-a72f-b447a91b0754']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('0e4f18c6-9c16-4c03-992a-cd2829483c8a', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('9f8ccc4b-5670-4596-ac22-12f5dc78ec77', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('35006e53-106a-4c67-a72f-b447a91b0754', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('a7540207-ff49-42b3-b882-7dfcf3146411', 'Scenario 041 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['f217d2f6-510f-4760-bb95-b23c8b829e99', '8e747165-47c6-4af5-883e-0de6b55f2501', '8c24681f-03e9-47be-aac4-1138d4196d49']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('f217d2f6-510f-4760-bb95-b23c8b829e99', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('8e747165-47c6-4af5-883e-0de6b55f2501', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('8c24681f-03e9-47be-aac4-1138d4196d49', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('bf9bd611-88c5-412c-8872-56a43ea3c749', 'Scenario 042 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['94a9187f-2b54-4432-89bf-a6a6bf4c4e4e', 'fa03433e-4dab-4d21-8858-03952402e222', '940df44c-589e-437d-8fa2-cbbc61120224']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('94a9187f-2b54-4432-89bf-a6a6bf4c4e4e', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('fa03433e-4dab-4d21-8858-03952402e222', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('940df44c-589e-437d-8fa2-cbbc61120224', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('b1c390a0-d77f-4bc0-8c9f-8bdfa0d96fb2', 'Scenario 043 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['72f82578-9073-4f6b-894c-02cad64cd904', 'c10643c2-50d1-4fd0-aaa6-4f40e07745bc', '2c95f2ce-d15b-46d1-82b3-9798a618dbfc']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('72f82578-9073-4f6b-894c-02cad64cd904', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c10643c2-50d1-4fd0-aaa6-4f40e07745bc', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('2c95f2ce-d15b-46d1-82b3-9798a618dbfc', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('b6e72d02-2262-41fa-98b8-360ae7f2466e', 'Scenario 044 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['273067d5-4f6a-4159-93af-60987a9e73fa', '689ff507-4d8b-41ee-9df3-98c9fd141f69', 'e7724c24-3c18-4e7f-82d4-1d4404f49e43']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('273067d5-4f6a-4159-93af-60987a9e73fa', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('689ff507-4d8b-41ee-9df3-98c9fd141f69', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('e7724c24-3c18-4e7f-82d4-1d4404f49e43', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('054709be-a626-4e63-a4b5-27c4bc8be505', 'Scenario 045 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['ec8f1995-9f31-4642-bc55-e41ef171ac34', '783eaa85-5f09-4fcd-a58d-ebe200214da9', '60ffda2f-f426-4c79-80f5-27cd35318fc5']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('ec8f1995-9f31-4642-bc55-e41ef171ac34', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('783eaa85-5f09-4fcd-a58d-ebe200214da9', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('60ffda2f-f426-4c79-80f5-27cd35318fc5', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('567dba68-97c6-4dce-af70-78c8fa3e8a84', 'Scenario 046 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['65aa12d0-76b0-497a-ac6e-e4a94ee1fc28', '9bab793f-ec43-46bd-a3db-d972bb5d1104', '995c6f46-59be-4c9f-af08-9c6d9c124e0e']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('65aa12d0-76b0-497a-ac6e-e4a94ee1fc28', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('9bab793f-ec43-46bd-a3db-d972bb5d1104', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('995c6f46-59be-4c9f-af08-9c6d9c124e0e', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('1c9405bf-a569-4b14-9fa4-42be23d2dcb5', 'Scenario 047 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['43af1d77-3942-41d1-8195-3ac6d79cf27c', 'd993f7f9-0d3c-44ed-be07-c85468d88f49', '16697acf-3f05-4155-8a57-2344859b9be5']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('43af1d77-3942-41d1-8195-3ac6d79cf27c', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('d993f7f9-0d3c-44ed-be07-c85468d88f49', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('16697acf-3f05-4155-8a57-2344859b9be5', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('4bd2769b-9474-4f5c-a087-fe5ad0aea817', 'Scenario 048 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['a9d64661-d1f1-44ec-934a-3297c91ac7fc', '2615f877-b4a1-4500-9c35-e173aa5f8900', 'c16ff4a7-6ede-44cb-8a9d-688564b37231']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('a9d64661-d1f1-44ec-934a-3297c91ac7fc', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('2615f877-b4a1-4500-9c35-e173aa5f8900', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c16ff4a7-6ede-44cb-8a9d-688564b37231', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('4e4d1309-6fc8-45a8-915d-bade70f85b88', 'Scenario 049 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['a7a5be49-ede0-4d8c-a1d5-af33a7c6b5b9', 'f357fb89-6486-4cd9-9052-6f519826fcbf', '889427d0-80c9-45f4-80e5-bde0fe814cda']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('a7a5be49-ede0-4d8c-a1d5-af33a7c6b5b9', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('f357fb89-6486-4cd9-9052-6f519826fcbf', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('889427d0-80c9-45f4-80e5-bde0fe814cda', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('1bda6bb5-e7ef-4131-9399-35baaa940d1f', 'Scenario 050 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['88dd6859-b026-4c8f-a20d-2007d8690d36', '18a614a0-83e8-44ac-89c4-5217ff53a5db', '7722918e-b8fc-4b41-baef-483025b20f54']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('88dd6859-b026-4c8f-a20d-2007d8690d36', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('18a614a0-83e8-44ac-89c4-5217ff53a5db', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('7722918e-b8fc-4b41-baef-483025b20f54', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('6fe496a7-2049-4277-983b-1db6c9732e2b', 'Scenario 051 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['64786a4f-46c0-4a14-9a94-c39960d1f953', '70fef78d-c39c-4e33-9cae-5301b1340b54', '6e0a4f9e-05c3-4421-a7b4-c88545fb410d']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('64786a4f-46c0-4a14-9a94-c39960d1f953', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('70fef78d-c39c-4e33-9cae-5301b1340b54', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('6e0a4f9e-05c3-4421-a7b4-c88545fb410d', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('6c832b5f-52ec-459f-a4ec-e16cc5a5e31a', 'Scenario 052 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['c1185933-c52b-4e5c-8a7f-04c549f4c71d', 'a60d8125-70c8-404f-9e9e-84fb0d9398f1', '260da26a-4899-4c72-ac54-dc0f0311ac82']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c1185933-c52b-4e5c-8a7f-04c549f4c71d', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('a60d8125-70c8-404f-9e9e-84fb0d9398f1', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('260da26a-4899-4c72-ac54-dc0f0311ac82', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('4bb5e407-cb10-47dc-b153-1294b17e3b82', 'Scenario 053 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['af097ed7-140c-4358-a501-6bcd45aecdd3', '943ae1ef-5de6-4fbd-a3ec-9f55468823b8', 'd5874d15-a54e-453c-848c-a774588ba1b0']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('af097ed7-140c-4358-a501-6bcd45aecdd3', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('943ae1ef-5de6-4fbd-a3ec-9f55468823b8', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('d5874d15-a54e-453c-848c-a774588ba1b0', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('bd416fc0-e782-41f3-90a2-46b4a4b63eea', 'Scenario 054 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['68c2e231-cbfe-4013-9222-98c7b8f1b468', 'c60dd77f-0989-4651-addd-f57f9a87f1bc', '36a1d098-98d1-497c-9b03-59f287dfa4a5']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('68c2e231-cbfe-4013-9222-98c7b8f1b468', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c60dd77f-0989-4651-addd-f57f9a87f1bc', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('36a1d098-98d1-497c-9b03-59f287dfa4a5', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('477a5ee7-449e-462a-a95b-39c5f34b002a', 'Scenario 055 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['724c1840-5bf3-407c-8437-fb3fd866f451', 'e93aff0e-b7d5-4023-9cd9-2569e3f92f4b', 'f5e5a625-9bac-4533-8e64-cd865bf72919']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('724c1840-5bf3-407c-8437-fb3fd866f451', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('e93aff0e-b7d5-4023-9cd9-2569e3f92f4b', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('f5e5a625-9bac-4533-8e64-cd865bf72919', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('44d29d72-7858-420c-9e73-dffae37867c3', 'Scenario 056 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['8d0d8fe5-4809-4117-acc4-b07167682792', '359314a3-90c6-4052-a5e3-b4942fe06aff', '9259254d-a8ca-4922-a819-84ac54354b32']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('8d0d8fe5-4809-4117-acc4-b07167682792', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('359314a3-90c6-4052-a5e3-b4942fe06aff', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('9259254d-a8ca-4922-a819-84ac54354b32', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('b5fdf95e-df6f-4d7c-bebb-f6903da79d96', 'Scenario 057 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['df29fe10-96af-4916-9430-942e03a13dc3', 'a232f922-d3ea-427b-a3a0-a48bc695e520', 'af3c69b7-7c3c-4d00-8359-7c4ddf363faa']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('df29fe10-96af-4916-9430-942e03a13dc3', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('a232f922-d3ea-427b-a3a0-a48bc695e520', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('af3c69b7-7c3c-4d00-8359-7c4ddf363faa', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('bec7a4c3-75dc-4be2-b332-d5ebff8acef2', 'Scenario 058 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['d904beb5-f2d2-4af6-90ea-544607af8e2c', '71dff3b5-bd32-4f17-97b8-ae92c48a12ba', 'cbde0000-6e50-4adf-b6fc-6f7d9141b50c']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('d904beb5-f2d2-4af6-90ea-544607af8e2c', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('71dff3b5-bd32-4f17-97b8-ae92c48a12ba', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('cbde0000-6e50-4adf-b6fc-6f7d9141b50c', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('bd590597-37a4-40f4-9af7-07a057726a74', 'Scenario 059 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['9754463a-c054-4c45-85a3-20f278f7ccc7', '0b693445-7938-4bcf-b90d-538144bd9365', '8d09965c-11ee-40a6-8974-66a190baae15']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('9754463a-c054-4c45-85a3-20f278f7ccc7', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('0b693445-7938-4bcf-b90d-538144bd9365', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('8d09965c-11ee-40a6-8974-66a190baae15', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('aebaa657-2781-4038-83cf-63e8767c8501', 'Scenario 060 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['932b7ae6-2515-4246-8015-ca5918638694', 'cf1a0b36-e917-48fe-b096-2e5a4afdc754', '305e0869-6d20-4712-8b53-0572b47a2f03']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('932b7ae6-2515-4246-8015-ca5918638694', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('cf1a0b36-e917-48fe-b096-2e5a4afdc754', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('305e0869-6d20-4712-8b53-0572b47a2f03', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('b10abc06-f883-4a22-b585-aecfe83ea182', 'Scenario 061 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['6b55e896-52ce-438d-8e5a-ea16acf19146', '86e02737-59b5-4bb8-9f77-947d6ca4ba73', 'a9fe9812-2c8e-4090-b744-fbbc4e37e02f']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('6b55e896-52ce-438d-8e5a-ea16acf19146', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('86e02737-59b5-4bb8-9f77-947d6ca4ba73', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('a9fe9812-2c8e-4090-b744-fbbc4e37e02f', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('c4b15a03-f023-4448-8888-4020eb320124', 'Scenario 062 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['7b83dd56-313d-4246-867e-ca2eb156d805', '205e08ff-7f11-43ee-8a4f-9de65df9e863', 'adbbcbfd-142b-4049-a4be-5515dcd8bb3b']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('7b83dd56-313d-4246-867e-ca2eb156d805', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('205e08ff-7f11-43ee-8a4f-9de65df9e863', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('adbbcbfd-142b-4049-a4be-5515dcd8bb3b', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('4477e970-d0e8-4510-8637-abb647a1861d', 'Scenario 063 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['318a09d3-84cb-412b-9795-ccecf5973603', '0230b481-8772-49a4-9f14-0750da3d01db', '52ddec39-8803-4d60-ba68-b26d8b2a7e9a']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('318a09d3-84cb-412b-9795-ccecf5973603', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('0230b481-8772-49a4-9f14-0750da3d01db', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('52ddec39-8803-4d60-ba68-b26d8b2a7e9a', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('2db0d7d8-9669-4040-a3bc-0974875cb4e6', 'Scenario 064 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['c76ea743-8786-4fee-8dc2-63fe7a4eacef', 'e7036c6a-7688-49ac-9f4c-03f59536ab67', '8ec15a68-6cf6-478e-b000-56258ffa9665']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c76ea743-8786-4fee-8dc2-63fe7a4eacef', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('e7036c6a-7688-49ac-9f4c-03f59536ab67', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('8ec15a68-6cf6-478e-b000-56258ffa9665', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('2407bb13-fdb3-4555-9caf-e4480802ebeb', 'Scenario 065 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['3715ff3a-8767-41bd-858b-c09f3b6f680a', 'cc6fe2f4-56c5-4d99-8e38-283360881ac8', '18e60126-465b-450c-82e2-6ef98c6a0329']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('3715ff3a-8767-41bd-858b-c09f3b6f680a', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('cc6fe2f4-56c5-4d99-8e38-283360881ac8', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('18e60126-465b-450c-82e2-6ef98c6a0329', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('9f7fd103-4647-412c-8016-a43322067402', 'Scenario 066 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['f123738f-4dbb-41f0-882d-9a3bd22573b5', '8850286f-002c-4d71-bdea-1a102acd1c65', '96cd9b6e-10b4-4fb4-a0bd-05ebf5ce99a2']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('f123738f-4dbb-41f0-882d-9a3bd22573b5', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('8850286f-002c-4d71-bdea-1a102acd1c65', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('96cd9b6e-10b4-4fb4-a0bd-05ebf5ce99a2', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('e19be6a7-5bf4-4f0c-a0bc-33504b34a920', 'Scenario 067 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['f1517c79-86da-4b98-8f8c-93c954786004', 'a908d568-199a-4d4e-890c-bb302fa4f21f', '89b4de48-4ab9-4e05-b6e0-73f75f406508']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('f1517c79-86da-4b98-8f8c-93c954786004', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('a908d568-199a-4d4e-890c-bb302fa4f21f', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('89b4de48-4ab9-4e05-b6e0-73f75f406508', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('f196b336-0e0b-4ab4-96f9-4a21c04a81ea', 'Scenario 068 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['2704aa18-761e-4626-96cd-35fac353bddf', 'cc843dc4-621f-451b-8203-b6cb91490807', 'eb1b18a5-4bc2-4dd3-9a75-ec8822d3d887']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('2704aa18-761e-4626-96cd-35fac353bddf', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('cc843dc4-621f-451b-8203-b6cb91490807', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('eb1b18a5-4bc2-4dd3-9a75-ec8822d3d887', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('743f0dbe-ecd4-47de-9dae-2ea8e4dca8ba', 'Scenario 069 - Compare multiple trained agents, RL-based or not, based on the average inference time to sample one or multiple actions while increasing the complexity of the scenario analysed. Complexity is a domain-relevant concept that must be defined. ', 'This KPI contributes to evaluating Scalability of the AI-based assistant, as part of Task 4.1 evaluation objectives, and O2 main project objective. ', array['3ddff38f-0a42-45b0-8164-89acfd7a888a', '06ac85b7-24c9-4dab-967f-be5e053dfe9a', '1dbbe51c-2487-4b33-a146-4791031fbf5d']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('3ddff38f-0a42-45b0-8164-89acfd7a888a', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('06ac85b7-24c9-4dab-967f-be5e053dfe9a', 'punctuality', 'Secondary scenario score (raw values): punctuality', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('1dbbe51c-2487-4b33-a146-4791031fbf5d', 'success_rate', 'Secondary scenario score (raw values): success_rate', NULL, NULL)
         ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
 
 INSERT INTO tests
@@ -6335,7 +7725,7 @@ INSERT INTO fields
 
 INSERT INTO tests
     (id, name, description, field_ids, scenario_ids, loop, queue)
-    VALUES ('1cbf44c3-0c82-4f9e-9857-c7c1d96d3ab9', 'KPI-RS-058: Robustness to operator input (Railway)', 'The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of time steps. ', array['df5f8939-f85f-4fbb-9bea-017c46b2a8f7']::uuid[], array['7a1c9dac-ec75-42e1-9355-34d88eabc52f']::uuid[], 'INTERACTIVE', 'Railway')
+    VALUES ('1cbf44c3-0c82-4f9e-9857-c7c1d96d3ab9', 'KPI-RS-058: Robustness to operator input (Railway)', 'The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of time steps. ', array['df5f8939-f85f-4fbb-9bea-017c46b2a8f7']::uuid[], array['7a1c9dac-ec75-42e1-9355-34d88eabc52f', '31a1d391-1674-4dab-8646-068f6352b4ca', '90d04c74-fcb4-40a8-a8ed-218082a3dc1f', '23b408f5-cdc9-4850-8b5b-b68df01c944e', '72da257c-c962-4c73-94f2-384ef29dd428', 'b65f7a9c-de78-4ccb-a4e3-026bde970f4f', '112cbd1f-46af-4383-b9cd-04b2352810ed', '48de141b-d842-461c-a271-55559b092e51', '045d9491-b232-42c1-899c-b1795c8d1b2b', '5c8dd9b4-0247-4c1c-a947-d8f35f24f5e4', '32eb3396-3b75-4a0c-8d3b-b495d28b0a3a', '185f08b4-611a-4dc4-a850-dcd6d9e5cf24', '5c2df438-2baa-4f70-8631-d6b34764cd86', '315d9f98-f782-4d4c-baf2-737c77f81dc1', 'a03cec9c-00f2-49f6-a847-dca41142b5b2', '41a0f117-4dc5-4887-a99c-576dd7b49b95', 'fbb94df9-95d7-46b9-b5f8-366422a3d819', '8d5ad18b-10d6-404e-bc24-0d55114c4eb7', 'fd267e9e-e541-4667-9e2c-257d19ad04d4', '3ab18332-4e95-40af-982a-c011a2e1e251', '8ae85491-50c4-4f45-b383-f1800019c556', 'e99078d6-835e-42cb-b150-9ba404f88d61', '28cab995-eab5-4056-aab6-5973386d4f4f', '1dc5ce60-64c4-46be-8bff-0a282cbefcc5', '76f5d373-0edf-42c1-9492-610f33422ed2', '4e263fb4-962a-4a2d-8428-39c50004ff55', '79e63cb0-ef61-494a-82b2-f8b665a5d629', 'ebc0a135-7b16-46d0-a990-c3e5a13cc349', '91e4a314-afc0-480f-a0a6-4cd573a03225', '4b9daead-f17e-4922-863e-ad18426d0541', 'e12394b4-fd97-46fb-a5ff-243fed1a0741', '96b3203b-07ea-4b25-af4b-aa15a3d3f6da', 'f708e54c-6b79-4e45-9a71-d0cdebb27358', '72b02860-833b-434f-88c1-bdb85c71ba73', '7bca64f3-cbdb-416d-87e7-5cf98ad5b9bf', '41580314-3ca1-4187-a956-157f80e08984', '03d6b4bf-56d6-4a0d-ac0d-7a65f43295b1', '63a64a05-6b31-4079-b6bc-2be68817dcbe', '817bbc0e-2ce6-4bd6-bf00-ba30c7daf0a1', 'c4e99457-cb96-450e-a970-c0b2d26f5c42', '8225e8ff-48e4-41a2-91c5-5f7d41e11474', '30f48ce1-8d44-411b-b232-253faabdc1a0', '4389aa6c-99cb-4484-8d60-619f74c881b8', '050cede5-e8a2-4d49-9409-0dfd564bfde1', 'de55474d-90d6-4ee4-9abe-dd683b22ffcd', 'b3db09ba-b057-477d-b6a8-764ee6b875a5', '3d1938c2-7312-41a3-9779-e8ad7e349cc2', 'b0a7f361-9958-4683-945b-8eb8d956a362', '1eebdb79-9995-45c1-ac87-0d10d14a192d', '1904fc77-283c-443f-a633-6e045635012e']::uuid[], 'INTERACTIVE', 'Railway')
     ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids, scenario_ids=EXCLUDED.scenario_ids, loop=EXCLUDED.loop, queue=EXCLUDED.queue;
 
 INSERT INTO fields
@@ -6345,12 +7735,1002 @@ INSERT INTO fields
 
 INSERT INTO scenarios
     (id, name, description, field_ids)
-    VALUES ('7a1c9dac-ec75-42e1-9355-34d88eabc52f', 'Scenario 1 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of time', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['65db1797-5f1c-4a20-9e79-f8ef95c22db5']::uuid[])
+    VALUES ('7a1c9dac-ec75-42e1-9355-34d88eabc52f', 'Scenario 000 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['65db1797-5f1c-4a20-9e79-f8ef95c22db5', '7a33b710-91e6-4267-928a-09d027b28195', 'f475c11f-6d4d-4972-beae-d089cd5aacb5']::uuid[])
     ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
 
 INSERT INTO fields
         (id, key, description, agg_func, agg_weights)
         VALUES ('65db1797-5f1c-4a20-9e79-f8ef95c22db5', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('7a33b710-91e6-4267-928a-09d027b28195', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('f475c11f-6d4d-4972-beae-d089cd5aacb5', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('31a1d391-1674-4dab-8646-068f6352b4ca', 'Scenario 001 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['0918c919-d3ff-4faf-bb3b-d50b546dd118', '7cc1601d-63e0-4dfb-9eea-c5e04c74e963', 'e4f11171-4423-4430-ab63-a6c67491ae87']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('0918c919-d3ff-4faf-bb3b-d50b546dd118', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('7cc1601d-63e0-4dfb-9eea-c5e04c74e963', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('e4f11171-4423-4430-ab63-a6c67491ae87', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('90d04c74-fcb4-40a8-a8ed-218082a3dc1f', 'Scenario 002 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['47605fa9-d713-4284-bf51-cddf354d6703', '02a58ccd-7866-4f93-a41f-220bf0a353c4', 'f63d4b43-f6fb-4f7e-9460-443df927129c']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('47605fa9-d713-4284-bf51-cddf354d6703', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('02a58ccd-7866-4f93-a41f-220bf0a353c4', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('f63d4b43-f6fb-4f7e-9460-443df927129c', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('23b408f5-cdc9-4850-8b5b-b68df01c944e', 'Scenario 003 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['70b3edec-4749-46a0-a1f9-b621e5c067bb', '536c674c-a737-407f-960c-af0dabd0447b', '9a81ab5e-a1e9-4072-b5ab-33d430b12a1a']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('70b3edec-4749-46a0-a1f9-b621e5c067bb', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('536c674c-a737-407f-960c-af0dabd0447b', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('9a81ab5e-a1e9-4072-b5ab-33d430b12a1a', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('72da257c-c962-4c73-94f2-384ef29dd428', 'Scenario 004 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['e3ae151d-e065-4c4e-91eb-fe0a8685cf07', '86e20ca2-b6ee-4384-bdec-e71ace60389f', 'f6b03724-0729-4a16-8edd-8ea72832fbb5']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('e3ae151d-e065-4c4e-91eb-fe0a8685cf07', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('86e20ca2-b6ee-4384-bdec-e71ace60389f', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('f6b03724-0729-4a16-8edd-8ea72832fbb5', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('b65f7a9c-de78-4ccb-a4e3-026bde970f4f', 'Scenario 005 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['11105ada-5982-4344-b2d5-a21933825826', '85f43a8b-e15d-4a04-bd05-7f53cf457ac5', 'ee8ff6cb-d37a-4ea8-86f1-b9753d6411bb']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('11105ada-5982-4344-b2d5-a21933825826', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('85f43a8b-e15d-4a04-bd05-7f53cf457ac5', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('ee8ff6cb-d37a-4ea8-86f1-b9753d6411bb', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('112cbd1f-46af-4383-b9cd-04b2352810ed', 'Scenario 006 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['b814fff5-d6c2-4daa-ac85-db6b28386448', '07b330d6-6f58-47c8-bb69-9583d064dfa8', '792e32b0-ead7-42c9-be48-2823bbf6d60f']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('b814fff5-d6c2-4daa-ac85-db6b28386448', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('07b330d6-6f58-47c8-bb69-9583d064dfa8', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('792e32b0-ead7-42c9-be48-2823bbf6d60f', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('48de141b-d842-461c-a271-55559b092e51', 'Scenario 007 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['16c07c7a-dd1f-46cc-b416-916758973ee2', '4e3b4db4-386f-4bed-b674-35feb45e1004', '716e5af5-1a5e-4732-91b4-ddaccf8b7266']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('16c07c7a-dd1f-46cc-b416-916758973ee2', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('4e3b4db4-386f-4bed-b674-35feb45e1004', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('716e5af5-1a5e-4732-91b4-ddaccf8b7266', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('045d9491-b232-42c1-899c-b1795c8d1b2b', 'Scenario 008 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['7628a648-aa49-4593-841d-cd359ec6a568', 'f84a488e-7a75-4599-8e55-dbb15739d29d', '819cfd23-7e41-4e97-98ba-d82f196e942e']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('7628a648-aa49-4593-841d-cd359ec6a568', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('f84a488e-7a75-4599-8e55-dbb15739d29d', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('819cfd23-7e41-4e97-98ba-d82f196e942e', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('5c8dd9b4-0247-4c1c-a947-d8f35f24f5e4', 'Scenario 009 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['0c64bf8e-d1f6-4b45-8b6c-39386f30b00a', '217325b4-fbed-495f-b56e-7db614865836', '957b1bc4-4b36-42cf-a428-f2471dec98e3']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('0c64bf8e-d1f6-4b45-8b6c-39386f30b00a', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('217325b4-fbed-495f-b56e-7db614865836', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('957b1bc4-4b36-42cf-a428-f2471dec98e3', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('32eb3396-3b75-4a0c-8d3b-b495d28b0a3a', 'Scenario 010 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['840cdc3f-095b-4a97-95fb-c90b1f8faa04', '9ac77389-a029-4612-b2bd-8da53b4171ab', '8d3f3ff6-fe2a-400a-8376-b1acc0176f0e']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('840cdc3f-095b-4a97-95fb-c90b1f8faa04', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('9ac77389-a029-4612-b2bd-8da53b4171ab', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('8d3f3ff6-fe2a-400a-8376-b1acc0176f0e', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('185f08b4-611a-4dc4-a850-dcd6d9e5cf24', 'Scenario 011 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['49c9d7c1-5263-48db-afca-5477520fd75a', 'b4601b96-63b2-4a7e-81a1-3c1d5f439bbd', '6acffa28-680a-43d6-b789-f2beebfdefed']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('49c9d7c1-5263-48db-afca-5477520fd75a', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('b4601b96-63b2-4a7e-81a1-3c1d5f439bbd', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('6acffa28-680a-43d6-b789-f2beebfdefed', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('5c2df438-2baa-4f70-8631-d6b34764cd86', 'Scenario 012 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['4fa4b99a-fe77-4504-ab03-41ee7ad77bee', 'ae5cbf6d-f9dd-4468-9ec4-a2b74603bf3a', 'ab9cd955-e4d4-4769-ad56-8d16161f1c53']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('4fa4b99a-fe77-4504-ab03-41ee7ad77bee', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('ae5cbf6d-f9dd-4468-9ec4-a2b74603bf3a', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('ab9cd955-e4d4-4769-ad56-8d16161f1c53', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('315d9f98-f782-4d4c-baf2-737c77f81dc1', 'Scenario 013 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['19e50d58-b5ae-4ed5-9784-0ae4ad86ac3e', 'cdcb6753-a2dd-4329-a416-823debacc97b', '33ab7621-52c9-4b02-ad49-82ae516b08fe']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('19e50d58-b5ae-4ed5-9784-0ae4ad86ac3e', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('cdcb6753-a2dd-4329-a416-823debacc97b', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('33ab7621-52c9-4b02-ad49-82ae516b08fe', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('a03cec9c-00f2-49f6-a847-dca41142b5b2', 'Scenario 014 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['c79fb482-f064-47f3-b6b3-f8354c387586', '4a0028b1-f9e6-44f0-b04b-8148fede2544', '16cc9040-e7c0-46b7-b9f5-2d9da2e36bf4']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c79fb482-f064-47f3-b6b3-f8354c387586', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('4a0028b1-f9e6-44f0-b04b-8148fede2544', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('16cc9040-e7c0-46b7-b9f5-2d9da2e36bf4', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('41a0f117-4dc5-4887-a99c-576dd7b49b95', 'Scenario 015 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['a734fe33-5f9f-43b6-8b0d-3218ef9fd283', '2befee28-c889-4658-a27b-51ee00733b32', '07648b32-6a14-4553-b9c7-b1c76fb80771']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('a734fe33-5f9f-43b6-8b0d-3218ef9fd283', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('2befee28-c889-4658-a27b-51ee00733b32', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('07648b32-6a14-4553-b9c7-b1c76fb80771', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('fbb94df9-95d7-46b9-b5f8-366422a3d819', 'Scenario 016 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['11513323-ebe1-478e-8b0a-578ad2eb1da9', '7f33528f-09e4-498b-955a-8df27999f26c', '659a6d54-3305-4fb6-9681-3e2169513fd2']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('11513323-ebe1-478e-8b0a-578ad2eb1da9', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('7f33528f-09e4-498b-955a-8df27999f26c', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('659a6d54-3305-4fb6-9681-3e2169513fd2', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('8d5ad18b-10d6-404e-bc24-0d55114c4eb7', 'Scenario 017 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['24ae8605-ae29-4a65-9174-b0274fd6af65', '0c08b302-7b2e-401a-8237-89f119cbcf8d', '12189bca-0bd0-49ad-ac31-ff3a535ff59f']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('24ae8605-ae29-4a65-9174-b0274fd6af65', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('0c08b302-7b2e-401a-8237-89f119cbcf8d', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('12189bca-0bd0-49ad-ac31-ff3a535ff59f', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('fd267e9e-e541-4667-9e2c-257d19ad04d4', 'Scenario 018 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['2b09101e-ece6-47a6-8a97-a0d027e7c807', '81dd97a8-0c5c-4087-a2b6-a212c9cb0fef', 'de28459f-9429-4a34-a22e-0623532e4e02']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('2b09101e-ece6-47a6-8a97-a0d027e7c807', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('81dd97a8-0c5c-4087-a2b6-a212c9cb0fef', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('de28459f-9429-4a34-a22e-0623532e4e02', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('3ab18332-4e95-40af-982a-c011a2e1e251', 'Scenario 019 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['508199fc-1791-4991-9602-2df8321d2665', '98ec9edb-58f4-4b2f-b98b-b94ee0a94c83', '71a0d4a0-41af-498d-8151-bf0d10b1cb1e']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('508199fc-1791-4991-9602-2df8321d2665', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('98ec9edb-58f4-4b2f-b98b-b94ee0a94c83', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('71a0d4a0-41af-498d-8151-bf0d10b1cb1e', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('8ae85491-50c4-4f45-b383-f1800019c556', 'Scenario 020 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['5397a821-058a-4d4b-a518-13dbfbc991b5', '15dc9134-f2da-4157-8691-e9ec719ed826', 'b16b1875-dd91-4aad-9414-9b7ee184edb1']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('5397a821-058a-4d4b-a518-13dbfbc991b5', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('15dc9134-f2da-4157-8691-e9ec719ed826', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('b16b1875-dd91-4aad-9414-9b7ee184edb1', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('e99078d6-835e-42cb-b150-9ba404f88d61', 'Scenario 021 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['6ef65a62-64c7-4509-b970-84b91ec6959a', 'c0e2c186-4592-4954-8c1c-b2d1ec037ee8', '2b1fcba0-ddca-43bc-97b7-d5448ee7ecd1']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('6ef65a62-64c7-4509-b970-84b91ec6959a', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c0e2c186-4592-4954-8c1c-b2d1ec037ee8', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('2b1fcba0-ddca-43bc-97b7-d5448ee7ecd1', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('28cab995-eab5-4056-aab6-5973386d4f4f', 'Scenario 022 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['3275753a-4c80-4074-a3c8-c13c9a05b413', 'f8794e51-3c30-4578-8bf9-79a389c332f2', 'cc7d56ce-c9f6-4603-a34f-8002bc7281a4']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('3275753a-4c80-4074-a3c8-c13c9a05b413', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('f8794e51-3c30-4578-8bf9-79a389c332f2', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('cc7d56ce-c9f6-4603-a34f-8002bc7281a4', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('1dc5ce60-64c4-46be-8bff-0a282cbefcc5', 'Scenario 023 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['d338d5cf-dd81-4d8b-a458-f1c16e4a9a11', '6660e924-95a3-42ff-adb3-4f5a59df5390', '1a270745-b667-49e0-b4db-90eea36eb9bc']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('d338d5cf-dd81-4d8b-a458-f1c16e4a9a11', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('6660e924-95a3-42ff-adb3-4f5a59df5390', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('1a270745-b667-49e0-b4db-90eea36eb9bc', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('76f5d373-0edf-42c1-9492-610f33422ed2', 'Scenario 024 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['ce74b68b-93be-4d3f-97cf-1b9025967204', 'bb9710aa-4344-4ac5-b641-cc0b632c31df', '7c6a7272-0fb7-4b1f-bbe0-6c0a627de1bd']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('ce74b68b-93be-4d3f-97cf-1b9025967204', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('bb9710aa-4344-4ac5-b641-cc0b632c31df', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('7c6a7272-0fb7-4b1f-bbe0-6c0a627de1bd', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('4e263fb4-962a-4a2d-8428-39c50004ff55', 'Scenario 025 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['c3c85f9f-2083-4d6a-a4ed-e64cd93498d7', '498fa91e-3054-4af7-ac9e-d8e8575a435f', '60bf850f-234d-4ca1-b6a9-15044cac889f']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c3c85f9f-2083-4d6a-a4ed-e64cd93498d7', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('498fa91e-3054-4af7-ac9e-d8e8575a435f', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('60bf850f-234d-4ca1-b6a9-15044cac889f', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('79e63cb0-ef61-494a-82b2-f8b665a5d629', 'Scenario 026 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['c71d6b24-d30b-4e8b-a467-45b62e2ca829', '593e7c1a-6158-4d8a-b277-221c70aaa530', 'c4a86fb4-e240-41d0-9cb4-c09a4a177197']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c71d6b24-d30b-4e8b-a467-45b62e2ca829', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('593e7c1a-6158-4d8a-b277-221c70aaa530', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c4a86fb4-e240-41d0-9cb4-c09a4a177197', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('ebc0a135-7b16-46d0-a990-c3e5a13cc349', 'Scenario 027 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['ae5b3b91-48bc-4579-b901-743b651e83ff', '697be1f0-48f1-4544-b5f9-0d7fcd2f4764', '9c189349-5e85-49ef-bb59-f9f0735330a7']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('ae5b3b91-48bc-4579-b901-743b651e83ff', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('697be1f0-48f1-4544-b5f9-0d7fcd2f4764', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('9c189349-5e85-49ef-bb59-f9f0735330a7', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('91e4a314-afc0-480f-a0a6-4cd573a03225', 'Scenario 028 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['6a843470-2cc9-4ce7-bdbd-0665bc4e8ddb', 'de3d3b35-5d74-4503-8539-a44128edbbee', 'e3dffe8d-d931-4588-a492-9f0db94bbe1e']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('6a843470-2cc9-4ce7-bdbd-0665bc4e8ddb', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('de3d3b35-5d74-4503-8539-a44128edbbee', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('e3dffe8d-d931-4588-a492-9f0db94bbe1e', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('4b9daead-f17e-4922-863e-ad18426d0541', 'Scenario 029 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['eba6c374-f72d-489a-887a-f271db27f77d', '97cb0b81-f60f-4e35-8b43-399e9baf045b', '4819904b-1145-465c-963f-93c9d796134c']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('eba6c374-f72d-489a-887a-f271db27f77d', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('97cb0b81-f60f-4e35-8b43-399e9baf045b', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('4819904b-1145-465c-963f-93c9d796134c', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('e12394b4-fd97-46fb-a5ff-243fed1a0741', 'Scenario 030 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['62ee05b9-0fd4-45f5-9b91-1f8cb968c787', '565d61e9-b806-42d0-bf93-7c4ff52959c0', 'de1fa1c6-c4f3-4209-9f51-87ffad40e267']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('62ee05b9-0fd4-45f5-9b91-1f8cb968c787', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('565d61e9-b806-42d0-bf93-7c4ff52959c0', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('de1fa1c6-c4f3-4209-9f51-87ffad40e267', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('96b3203b-07ea-4b25-af4b-aa15a3d3f6da', 'Scenario 031 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['411bfb70-000c-4144-a32b-e27a2acbf3fd', 'd7f5d878-cf7f-4715-825f-72fdcde9e88e', '6bab2ee7-b9f7-4bee-b928-04480255394f']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('411bfb70-000c-4144-a32b-e27a2acbf3fd', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('d7f5d878-cf7f-4715-825f-72fdcde9e88e', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('6bab2ee7-b9f7-4bee-b928-04480255394f', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('f708e54c-6b79-4e45-9a71-d0cdebb27358', 'Scenario 032 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['f2488e64-b881-496d-9c1e-9d4d56e51fa5', '179185d6-f047-41d7-8778-fc2e090d577c', '175e37fc-f798-49e1-91b2-38f4d279f832']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('f2488e64-b881-496d-9c1e-9d4d56e51fa5', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('179185d6-f047-41d7-8778-fc2e090d577c', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('175e37fc-f798-49e1-91b2-38f4d279f832', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('72b02860-833b-434f-88c1-bdb85c71ba73', 'Scenario 033 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['8d32739f-c86e-4610-a941-b6f05e572054', '5e1a0ac4-4d22-44f6-b406-7caaf557c166', 'd1887fae-81ab-4a14-a084-9e2a997b4486']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('8d32739f-c86e-4610-a941-b6f05e572054', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('5e1a0ac4-4d22-44f6-b406-7caaf557c166', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('d1887fae-81ab-4a14-a084-9e2a997b4486', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('7bca64f3-cbdb-416d-87e7-5cf98ad5b9bf', 'Scenario 034 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['7a0cc3b2-ee08-41fc-874d-1cbde31fdf45', '195824d0-9953-4f8e-a79d-2e15ae13fb50', '9c9d5146-8caf-4600-9a6f-539b82c1862b']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('7a0cc3b2-ee08-41fc-874d-1cbde31fdf45', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('195824d0-9953-4f8e-a79d-2e15ae13fb50', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('9c9d5146-8caf-4600-9a6f-539b82c1862b', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('41580314-3ca1-4187-a956-157f80e08984', 'Scenario 035 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['3fef2063-02ca-4203-ad7a-6a7a2b1e6330', 'a13c8848-fdb4-4697-85dc-18b5de38e968', '0b4fae1d-a14a-4a6f-ad85-3caa5119cbb2']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('3fef2063-02ca-4203-ad7a-6a7a2b1e6330', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('a13c8848-fdb4-4697-85dc-18b5de38e968', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('0b4fae1d-a14a-4a6f-ad85-3caa5119cbb2', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('03d6b4bf-56d6-4a0d-ac0d-7a65f43295b1', 'Scenario 036 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['8c8dad20-c296-4bec-aa09-7df4e1d7b616', 'cf9dc9d6-aaa2-449b-9484-5fe1ccdb85be', 'ed6be839-104a-456a-8302-59f36bef4b64']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('8c8dad20-c296-4bec-aa09-7df4e1d7b616', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('cf9dc9d6-aaa2-449b-9484-5fe1ccdb85be', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('ed6be839-104a-456a-8302-59f36bef4b64', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('63a64a05-6b31-4079-b6bc-2be68817dcbe', 'Scenario 037 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['57790a80-5ed1-4e59-be06-e20bffd5d536', '66a5be6b-87fd-4587-acdf-b1186d925b18', 'c3db3ffb-1c94-4744-be58-48ef83055e37']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('57790a80-5ed1-4e59-be06-e20bffd5d536', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('66a5be6b-87fd-4587-acdf-b1186d925b18', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('c3db3ffb-1c94-4744-be58-48ef83055e37', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('817bbc0e-2ce6-4bd6-bf00-ba30c7daf0a1', 'Scenario 038 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['f4f917bb-9f23-4fba-9c70-1f9539e3d286', '0f94ccb6-be5b-486c-a5cb-22782f47af82', '40eae22a-e68d-4002-9f3a-fcb6fb8a4ec3']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('f4f917bb-9f23-4fba-9c70-1f9539e3d286', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('0f94ccb6-be5b-486c-a5cb-22782f47af82', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('40eae22a-e68d-4002-9f3a-fcb6fb8a4ec3', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('c4e99457-cb96-450e-a970-c0b2d26f5c42', 'Scenario 039 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['8f9f4544-054f-4a01-b5b6-3e40eaf1970f', '56058da7-51d4-499b-9fdd-08c7c3d79b1a', '68a98f3c-0edd-4bca-bbf2-94c2602aea0d']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('8f9f4544-054f-4a01-b5b6-3e40eaf1970f', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('56058da7-51d4-499b-9fdd-08c7c3d79b1a', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('68a98f3c-0edd-4bca-bbf2-94c2602aea0d', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('8225e8ff-48e4-41a2-91c5-5f7d41e11474', 'Scenario 040 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['2e58fbb8-911d-4e37-b189-b87dbd84b890', '2f8c6965-cac6-4a8c-9cd3-2bd8e599835e', '9542c4a8-99a2-4ec3-8090-29179b014ee0']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('2e58fbb8-911d-4e37-b189-b87dbd84b890', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('2f8c6965-cac6-4a8c-9cd3-2bd8e599835e', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('9542c4a8-99a2-4ec3-8090-29179b014ee0', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('30f48ce1-8d44-411b-b232-253faabdc1a0', 'Scenario 041 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['849e0a78-5804-4282-9fae-a595710d4822', '7de8f233-05f1-4d5a-b918-2335942543d5', '60d172be-8509-43be-97e9-83bd5f87aceb']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('849e0a78-5804-4282-9fae-a595710d4822', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('7de8f233-05f1-4d5a-b918-2335942543d5', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('60d172be-8509-43be-97e9-83bd5f87aceb', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('4389aa6c-99cb-4484-8d60-619f74c881b8', 'Scenario 042 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['e67a9216-ef61-458c-9e9e-0b59022f4116', '039d40d3-c50a-4469-8278-29b1a3c9bb34', 'a98e0b2b-3169-4ac3-bd35-79e9941d0cd2']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('e67a9216-ef61-458c-9e9e-0b59022f4116', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('039d40d3-c50a-4469-8278-29b1a3c9bb34', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('a98e0b2b-3169-4ac3-bd35-79e9941d0cd2', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('050cede5-e8a2-4d49-9409-0dfd564bfde1', 'Scenario 043 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['ca1a9cda-12f5-47e2-aa12-51557ace284c', '6d3df1c5-031a-4efc-b6a0-dd002065b7d2', '6522c5bb-8696-4bff-8569-9bbd6f310bf2']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('ca1a9cda-12f5-47e2-aa12-51557ace284c', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('6d3df1c5-031a-4efc-b6a0-dd002065b7d2', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('6522c5bb-8696-4bff-8569-9bbd6f310bf2', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('de55474d-90d6-4ee4-9abe-dd683b22ffcd', 'Scenario 044 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['61da5192-2420-4aea-89e6-1cfc60ac39d7', 'eaa2b743-7be7-4b04-bbbf-5093db56f89d', '98a2cbd3-cfc6-4428-aa7c-b7f051e7baff']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('61da5192-2420-4aea-89e6-1cfc60ac39d7', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('eaa2b743-7be7-4b04-bbbf-5093db56f89d', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('98a2cbd3-cfc6-4428-aa7c-b7f051e7baff', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('b3db09ba-b057-477d-b6a8-764ee6b875a5', 'Scenario 045 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['31d98851-89c4-4a97-87fd-2eb982602fba', 'd9e66bb5-2352-448e-88a4-53a04c6d8ada', 'aa6c1f11-ae10-45e9-b351-f62368ae9202']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('31d98851-89c4-4a97-87fd-2eb982602fba', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('d9e66bb5-2352-448e-88a4-53a04c6d8ada', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('aa6c1f11-ae10-45e9-b351-f62368ae9202', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('3d1938c2-7312-41a3-9779-e8ad7e349cc2', 'Scenario 046 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['b87ae89d-9b32-4748-b85a-1171d88c3afc', '9117653c-572b-4a30-a140-b7a3bb5e6f4f', 'b0dd4ad3-3e39-4e2b-89fe-ef0733d54303']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('b87ae89d-9b32-4748-b85a-1171d88c3afc', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('9117653c-572b-4a30-a140-b7a3bb5e6f4f', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('b0dd4ad3-3e39-4e2b-89fe-ef0733d54303', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('b0a7f361-9958-4683-945b-8eb8d956a362', 'Scenario 047 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['ce0be4c6-3189-4eb3-ad29-95b87f6db43f', 'e7477b58-24ec-4b10-aeb8-3c018c0630c5', '031735eb-5cdd-4ce0-8d3c-ec6dea189fb8']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('ce0be4c6-3189-4eb3-ad29-95b87f6db43f', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('e7477b58-24ec-4b10-aeb8-3c018c0630c5', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('031735eb-5cdd-4ce0-8d3c-ec6dea189fb8', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('1eebdb79-9995-45c1-ac87-0d10d14a192d', 'Scenario 048 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['159587c5-c158-42b7-8247-34b95c84d420', '62941a33-955f-4bb8-8ade-22545f364d3a', '7719dc4c-a911-4061-889f-ac430ab9039e']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('159587c5-c158-42b7-8247-34b95c84d420', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('62941a33-955f-4bb8-8ade-22545f364d3a', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('7719dc4c-a911-4061-889f-ac430ab9039e', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO scenarios
+    (id, name, description, field_ids)
+    VALUES ('1904fc77-283c-443f-a633-6e045635012e', 'Scenario 049 - The KPI should measure or evaluate how the trained agent behaves in terms of robustness if, during the decision-making process where a human operator makes the final decisions, a human operator occasionally intervenes and significantly overrides the autonomous decisions of the trained agent.<br/>For agents trained using machine learning methods, this can cause an offset between the type of states encountered in the training data and during deployment, especially for agents trained using reinforcement learning or similar methods where the agent itself decides which actions to execute. As a consequence of this offset, the agent might make poorer decisions if the human operator does not always follow the proposed actions of the agents.<br/>To measure how sensitive the agent is to such offsets, this KPI proposes to use a “simulated operator” that does not fully follow the course of actions suggested by the agents, and instead overwrites certain action variables set by the agents in a fraction of ti', 'Overall, this KPI contributes to evaluating Robustness of the AI-based assistant when dealing with real-world conditions, as part of Task 4.2 evaluation objectives, and O4 main project objective.<br/>The KPI is related to Tasks 3.1 and 3.3. Specifically, it is related to goal (4) of Task 3.1 (“Analysis of the impact of human intervention in the decision process on AI agents developed and trained towards fully autonomous behavior”), goal (1) of Task 3.3 (“Develop and expand order-agnostic network architectures adapted to the RL setting to use human-data or human-like perturbations and ensure the system can also make good decisions in the context where actions are partially chosen by the human partner”) and goal (2) of Task 3.4 (“Detect risks early on and potentially inform human supervisors, e.g. relinquish control to a human supervisor or transition into “safety mode” when necessary”).   ', array['be0731fb-933d-47d8-8a69-988dcc92290d', 'db7e82ab-ed45-4a46-aaa6-cf41f6b0e9ee', '007daa59-68e3-4f5b-9366-05fe09121bb8']::uuid[])
+    ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, description=EXCLUDED.description, field_ids=EXCLUDED.field_ids;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('be0731fb-933d-47d8-8a69-988dcc92290d', 'primary', 'Scenario score (raw values)', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('db7e82ab-ed45-4a46-aaa6-cf41f6b0e9ee', 'gained_success_rate', 'Secondary scenario score (raw values): success_rate with the simulated operator minus without', NULL, NULL)
+        ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
+
+INSERT INTO fields
+        (id, key, description, agg_func, agg_weights)
+        VALUES ('007daa59-68e3-4f5b-9366-05fe09121bb8', 'gained_punctuality', 'Secondary scenario score (raw values): punctuality with the simulated operator minus without', NULL, NULL)
         ON CONFLICT(id) DO UPDATE SET key=EXCLUDED.key, description=EXCLUDED.description, agg_func=EXCLUDED.agg_func, agg_weights=EXCLUDED.agg_weights;
 
 INSERT INTO tests

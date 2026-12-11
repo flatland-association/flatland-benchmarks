@@ -131,7 +131,7 @@ def gen_domain_orchestrator(data, domain):
 
 
 def explode_row(csv, start_row: int, num_scenarios: int, additional_keys=None, primary_override=None):
-  df = pd.read_csv(csv, index_col=[0])
+  df = pd.read_csv(csv)
   row = df.iloc[[start_row]]
   print(row)
   rows = []
@@ -167,7 +167,7 @@ def main(truncate_scenarios_docker_compose=2):
                      primary_override=("punctuality", "Primary scenario score (raw values): punctuality"),
                      additional_keys=[("success_rate", "Secondary scenario score (raw values): success_rate")],
                      )
-    df.to_csv("KPIs_database_cards.csv")
+    df.to_csv("KPIs_database_cards.csv", index=False)
   if False:
     df = explode_row(csv="KPIs_database_cards.csv", start_row=364, num_scenarios=150,
                      primary_override=("network_impact_propagation", "Primary scenario score (raw values): network_impact_propagation"),
@@ -178,7 +178,7 @@ def main(truncate_scenarios_docker_compose=2):
                        ("punctuality_2", "Secondary scenario score (raw values): punctuality scenario without malfunction"),
                      ],
                      )
-    df.to_csv("KPIs_database_cards.csv")
+    df.to_csv("KPIs_database_cards.csv", index=False)
   # download from https://flatlandassociation.sharepoint.com/:x:/s/FlatlandAssociation/EanEj4dEBHBDsGzo5WyygCsBIBH7jo502okMbMybT6Bx0g?e=6DotJy
   data = extract_ai4realnet_from_csv(csv="KPIs_database_cards.csv")
   orchestrator_code = ""
