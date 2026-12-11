@@ -3,6 +3,24 @@
 All notable changes will be documented in this file, updated by [release-please](https://github.com/googleapis/release-please) based on [Conventional Commit messages](https://www.conventionalcommits.org/en/v1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.21.0](https://github.com/flatland-association/flatland-benchmarks/compare/v0.20.0...v0.21.0) (2026-12-11)
+
+
+### Features
+
+* **backend:** keep restricted submissions unpublished and reject results for unrequested scenarios. ([551c67f](https://github.com/flatland-association/flatland-benchmarks/commit/551c67f97ad135f61890c2fff6582c4ec4c77673))
+* **backend:** let admins restrict a submission to some scenarios of each test ([42920d8](https://github.com/flatland-association/flatland-benchmarks/commit/42920d85c833cdbacd782ffa46f7a02b5bda8759))
+* **backend:** let admins restrict a submission to some scenarios of each test. ([c04e337](https://github.com/flatland-association/flatland-benchmarks/commit/c04e3379a86c62ebc043f37205b851e6bb62659a))
+* **clientlib:** regenerate for the submission scenario restriction. ([d98230d](https://github.com/flatland-association/flatland-benchmarks/commit/d98230da163e4b3b62dab4babb1b5b09855d5ec2))
+
+
+### Bug Fixes
+
+* **backend:** accept only a non-empty map of distinct scenario IDs as a submission's scenario restriction. ([e781b40](https://github.com/flatland-association/flatland-benchmarks/commit/e781b40940daeb7d82a152326617db0ad29f57f2))
+* **backend:** close the broker connection after each health check. ([197cc0c](https://github.com/flatland-association/flatland-benchmarks/commit/197cc0c648e42aa09b448a59359aff47a6122f01))
+* **definitions:** define all railway scenarios and score keys of KPI-AF-051 and KPI-RS-058 ([d1936f0](https://github.com/flatland-association/flatland-benchmarks/commit/d1936f0c30955c11b59856c499d1a9bf5ae2f314))
+* **definitions:** define all railway scenarios and score keys of KPI-AF-051 and KPI-RS-058. ([0e3357e](https://github.com/flatland-association/flatland-benchmarks/commit/0e3357eeeeff4d43bac1f358ff186c536d08f3b8))
+
 ## [0.20.0](https://github.com/flatland-association/flatland-benchmarks/compare/v0.19.2...v0.20.0) (2026-12-02)
 
 
