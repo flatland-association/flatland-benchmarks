@@ -158,11 +158,26 @@ describe.sequential('Submission controller', () => {
     ['test not in test_ids', { 'aeabd5b9-4e86-4c7a-859f-a32ff1be5516': [testScenarioId] }],
     ['scenario not in test', { [testSubmission.test_ids[0]]: ['20ccc7c1-034c-4880-8946-bffc3fed1359'] }],
     ['empty scenario list', { [testSubmission.test_ids[0]]: [] }],
+    ['duplicate scenario', { [testSubmission.test_ids[0]]: [testScenarioId, testScenarioId] }],
+    ['empty object', {} as Record<string, string[]>],
+    ['array', [] as unknown as Record<string, string[]>],
   ])('should reject invalid scenario restriction (%s)', async (_, scenario_ids) => {
     const res = await controller.testPost(
       '/submissions',
       { body: { ...testRestrictedSubmission, scenario_ids } },
       testAdminJwt,
+    )
+    assertApiResponse(res, StatusCodes.BAD_REQUEST)
+  })
+
+  test.each([
+    ['false', false],
+    ['empty string', ''],
+  ])('should reject a falsy scenario restriction from non-admin (%s)', async (_, scenario_ids) => {
+    const res = await controller.testPost(
+      '/submissions',
+      { body: { ...testSubmission, scenario_ids } as unknown as typeof testSubmission },
+      testUserJwt,
     )
     assertApiResponse(res, StatusCodes.BAD_REQUEST)
   })

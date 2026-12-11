@@ -114,7 +114,7 @@ export class SubmissionController extends Controller {
     const authService = AuthService.getInstance()
     const isAdmin = authService.authorization(req, auth, ['Admin'])
     // only admins may restrict a submission to some scenarios (e.g. for integration tests)
-    if (req.body.scenario_ids && !isAdmin) {
+    if (req.body.scenario_ids != null && !isAdmin) {
       throw new ControllerError('Only admins may restrict scenarios', 'scenario_ids', StatusCodes.FORBIDDEN)
     }
 
@@ -197,7 +197,7 @@ export class SubmissionController extends Controller {
         // TODO we should only send non-OFFLINE tests
         tests: tests.map((test) => test.id),
         // only when restricted, so unrestricted payloads stay as before
-        ...(req.body.scenario_ids ? { scenario_ids: req.body.scenario_ids } : {}),
+        ...(req.body.scenario_ids != null ? { scenario_ids: req.body.scenario_ids } : {}),
       }
       let queue
       if (tests.length == 1 && tests[0].queue) {
@@ -297,7 +297,7 @@ export class SubmissionController extends Controller {
     const authService = AuthService.getInstance()
     const isAdmin = authService.authorization(req, auth, ['Admin'])
     // only admins may restrict a submission to some scenarios (e.g. for integration tests)
-    if (req.body.scenario_ids && !isAdmin) {
+    if (req.body.scenario_ids != null && !isAdmin) {
       throw new ControllerError('Only admins may restrict scenarios', 'scenario_ids', StatusCodes.FORBIDDEN)
     }
     const [dailyLimitReached, lastSubmitted] = await this.isDailyLimitReached(sql, auth)
@@ -1144,8 +1144,20 @@ export class SubmissionController extends Controller {
         StatusCodes.BAD_REQUEST,
       )
     }
-    // every restricted test must be in test_ids, with a non-empty list of its own scenarios
-    if (resource.scenario_ids) {
+    // a restriction is a non-empty object; every restricted test must be in test_ids, with a non-empty list of its
+    // own scenarios, without duplicates
+    if (resource.scenario_ids != null) {
+      if (
+        typeof resource.scenario_ids !== 'object' ||
+        Array.isArray(resource.scenario_ids) ||
+        Object.keys(resource.scenario_ids).length === 0
+      ) {
+        throw new ControllerError(
+          'Restricted scenarios must map test IDs to scenario IDs',
+          'scenario_ids',
+          StatusCodes.BAD_REQUEST,
+        )
+      }
       const restrictedTestIds = Object.keys(resource.scenario_ids)
       const tests = await sql.query<TestDefinitionRow>`
         SELECT * FROM tests
@@ -1154,7 +1166,13 @@ export class SubmissionController extends Controller {
       const scenarioMismatches = restrictedTestIds.flatMap((testId) => {
         const scenarioIds = resource.scenario_ids![testId]
         const test = tests.find((t) => t.id === testId)
-        if (!test || !Array.isArray(scenarioIds) || scenarioIds.length === 0) return [{ test: testId }]
+        if (
+          !test ||
+          !Array.isArray(scenarioIds) ||
+          scenarioIds.length === 0 ||
+          new Set(scenarioIds).size !== scenarioIds.length
+        )
+          return [{ test: testId }]
         return scenarioIds
           .filter((scenarioId) => !test.scenario_ids.includes(scenarioId))
           .map((scenarioId) => ({ test: testId, scenario: scenarioId }))
