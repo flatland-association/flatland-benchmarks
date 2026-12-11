@@ -244,7 +244,7 @@ Screenshots: none, the change is backend only (Q-5).
 
 | ID | Requirement | Test or check | Result | Screenshots |
 |---|---|---|---|---|
-| REQ-1 | Field accepted and validated | `submission.controller.spec.ts`: valid map 200; key not in `test_ids` 400; scenario not in test 400; empty list 400; no field as before; same for `skip_enqueue`. | 💡 | - |
+| REQ-1 | Field accepted and validated | `submission.controller.spec.ts`: valid map 200; key not in `test_ids` 400; scenario not in test 400; empty list 400; duplicate scenario, `{}`, `[]` 400 (F-1); `false`/`""` from a user 400 (F-1); no field as before; same for `skip_enqueue`. | 💡 | - |
 | REQ-2 | Admin only | `submission.controller.spec.ts`: `testUserJwt` with map 403, `testAdminJwt` 200. | 💡 | - |
 | REQ-3 | Stored and returned | `submission.controller.spec.ts`: `GET /submissions/{id}` returns the map; `null` without it. | 💡 | - |
 | REQ-4 | Payload | `submission.controller.spec.ts`: `sendTask` spy receives `scenario_ids` (only when set). | 💡 | - |
@@ -265,8 +265,10 @@ Screenshots: none, the change is backend only (Q-5).
   follow.
 - Migration `V21__add_submission_scenario_ids.sql`: `ALTER TABLE submissions ADD COLUMN scenario_ids JSONB NULL;`.
 - `postSubmission` and `postSubmissionSkipEnqueue`:
-  - a non-admin request with `scenario_ids` → 403, before inserting (next to the daily-limit and deadline checks);
-  - `checkValidity` gets a fourth check: every key in `test_ids`, every list non-empty, every ID in that test's
+  - a non-admin request with `scenario_ids` (any value but `null`/absent) → 403, before inserting (next to the
+    daily-limit and deadline checks);
+  - `checkValidity` gets a fourth check: `scenario_ids` is a non-empty object (not an array, not a falsy value), every
+    key in `test_ids`, every list non-empty and without duplicates, every ID in that test's
     `scenario_ids` (one query over `tests` where `id = ANY(keys)`) → 400 `ControllerError` naming the mismatches;
   - the insert writes `${req.body.scenario_ids ?? null}` (JSONB).
 - `scenario_ids` is not in `PATCHABLE_FIELDS`, so it can't be changed later.
@@ -568,10 +570,13 @@ no, backend only.
 PRs [#748](https://github.com/flatland-association/flatland-benchmarks/pull/748) (based on `main` 3073de38, checked at
 c910d32c) and [ai4realnet-orchestrators#69](https://github.com/flatland-association/ai4realnet-orchestrators/pull/69)
 (based on `main` 772cb98, checked at abde596), 2026-12-09: no review threads, conversation comments, review bodies or
-added TODOs yet, so no findings.
+added TODOs yet, so no findings. Re-checked 2026-12-11 on #748 at 79b5a90: F-1 from CleverManu's review thread
+(approved review, empty body). The thread mentions "the other comment" on the two admin checks; no such comment is
+posted, so its point (`!= null` in both admin checks) is folded into F-1.
 
 | Fixed | ID | Source | Category | Severity | Finding | Commit message |
 |---|---|---|---|---|---|---|
+| ✅ e781b40 | F-1 | [CleverManu, `submission.controller.mts:1148`](https://github.com/flatland-association/flatland-benchmarks/pull/748#discussion_r4888673926) | correctness | medium | The `scenario_ids` checks test truthiness, not presence: `{}` or `[]` from an admin passes and stores an unrestricted run marked as restricted (can't be published, Celery gets `scenario_ids: {}`); `false`/`""` from any user skip both the 403 and the validation but are stored as non-NULL JSONB, so the user's own submission can't be published; duplicate scenario IDs pass. | `fix(backend): accept only a non-empty map of distinct scenario IDs as a submission's scenario restriction.` |
 
 ## 10. Glossary
 
@@ -600,9 +605,10 @@ added TODOs yet, so no findings.
 
 | ID | Findings | Step | Category | Severity | Commit message | Commit(s) | Needs | Blocked by |
 |---|---|---|---|---|---|---|---|---|
-| ✅ S-1 | - | Migration `V21`, `SubmissionRow.scenario_ids`, admin check, validation and storage in both POST handlers, payload key, swagger, integration tests, ER diagram in `ARCHITECTURE.md` (§4.3, §4.4). | feature | medium | `feat(backend): let admins restrict a submission to some scenarios of each test.` | a12c9cfd | - | - |
-| ✅ S-2 | - | Publish rule and results check, with tests (§4.5). | feature | medium | `feat(backend): keep restricted submissions unpublished and reject results for unrequested scenarios.` | 286546d8 | S-1 | - |
-| ✅ S-4 | - | Regenerate `fab-clientlib` (also brings the missing `submissions_all_get`); document the field in `docs/USER_GUIDE.md` (admin section). | docs | low | `feat(clientlib): regenerate for the submission scenario restriction.` | 9e7556b1 | S-1 | - |
+| ✅ S-1 | - | Migration `V21`, `SubmissionRow.scenario_ids`, admin check, validation and storage in both POST handlers, payload key, swagger, integration tests, ER diagram in `ARCHITECTURE.md` (§4.3, §4.4). | feature | medium | `feat(backend): let admins restrict a submission to some scenarios of each test.` | c04e337 | - | - |
+| ✅ S-2 | - | Publish rule and results check, with tests (§4.5). | feature | medium | `feat(backend): keep restricted submissions unpublished and reject results for unrequested scenarios.` | 551c67f | S-1 | - |
+| ✅ S-4 | - | Regenerate `fab-clientlib` (also brings the missing `submissions_all_get`); document the field in `docs/USER_GUIDE.md` (admin section). | docs | low | `feat(clientlib): regenerate for the submission scenario restriction.` | d98230d | S-1 | - |
+| ✅ S-6 | F-1 | Validate presence, not truthiness: `!= null` in both admin checks and the payload; `checkValidity` rejects anything but a non-empty object and lists with duplicates; tests for `{}`, `[]`, duplicates, and `false`/`""` from a user; `USER_GUIDE.md` (§4.3). | correctness | medium | `fix(backend): accept only a non-empty map of distinct scenario IDs as a submission's scenario restriction.` | e781b40 | S-1 | - |
 
 #### Phase 2: `ai4realnet-orchestrators` (separate PR) ✅
 
