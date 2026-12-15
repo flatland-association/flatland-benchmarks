@@ -135,6 +135,14 @@ describe('AuthService', () => {
       await context.service.logIn('/test-route')
       expect(context.routerSpy.navigate).toHaveBeenCalledWith(['/test-route'])
     })
+
+    it('should navigate only once after login, not again on a token refresh', async () => {
+      context.oauthServiceStub.state = '/some-route'
+      context.oauthServiceEvents.next(new OAuthSuccessEvent('token_received'))
+      context.oauthServiceEvents.next(new OAuthSuccessEvent('token_received'))
+      await Promise.resolve()
+      expect(context.routerSpy.navigate).toHaveBeenCalledTimes(1)
+    })
   })
 
   describe('isAdmin', () => {

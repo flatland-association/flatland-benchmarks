@@ -49,6 +49,8 @@ export class AuthService {
           // if a state was passed, use that for redirect
           const state = decodeURIComponent(this.oauthService.state || '')
           if (state && state !== '/') {
+            // only once: later tokens (automatic refresh) keep the user where they are
+            this.oauthService.state = ''
             this.router.navigate([state])
           }
           break
