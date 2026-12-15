@@ -20,3 +20,11 @@ UPDATE benchmarks SET deadline = '2026-06-30T12:00:00Z' WHERE id = '<benchmark i
 ```
 
 Reopen a benchmark with `deadline = NULL`.
+
+The frontend caches benchmark definitions for the whole browser session: users see a changed deadline after they
+reload the page. A page left open across the deadline updates by itself when the deadline passes.
+
+The frontend tells admins by the `Admin` role in the access token's `resource_access[<clientId>]`, the backend by
+`resource_access[<keycloak.audience>]`. The frontend's `clientId` (`ts/frontend/src/environments/environment*.ts`) must
+therefore equal the backend's `keycloak.audience` (`ts/backend/src/config/config.jsonc`, `fab` in both today);
+otherwise admins see the button disabled, although the backend accepts their submissions.
