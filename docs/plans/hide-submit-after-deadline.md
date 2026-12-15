@@ -83,8 +83,9 @@ Requirements:
 
 - The frontend's admin check reads the access token as the browser has it; roles changed in Keycloak show only after
   the token is refreshed. Harmless: the backend checks again on `POST`.
-- The page decides with the browser's clock when it renders. A page left open across the deadline keeps its button
-  until it is reloaded, and the backend then refuses the late submission (410).
+- The page decides with the browser's clock, the backend with the database's: with a skewed client clock they disagree
+  around the deadline, and the backend decides (410, shown as "HTTP Error 410 - Gone … - Submission deadline has
+  passed."). Noted in `isDeadlinePassed`'s doc comment (F-6).
 
 ### 2.2 Assumptions
 
@@ -94,8 +95,8 @@ Not checked in code; they hold by construction of the deployments.
 - The browser's clock is roughly right (minutes, not days).
 - The frontend's `clientId` equals the backend's `keycloak.audience` in every deployment (`fab` today), so both read
   the same `resource_access[...].roles`.
-- `ResourceService`'s cache of `/benchmarks/:ids` is short enough that a deadline changed by hand shows up after a
-  reload.
+- Users reload the page to see a deadline changed by hand: `ResourceService` caches benchmark definitions for the
+  whole browser session (`maxAge: Infinity`); said in `docs/ADMINISTRATION.md` (F-3).
 
 ## 3. Context and scope (checked 2026-12-15 on `main` `ca531c0a`)
 
@@ -191,14 +192,19 @@ committed (session scratchpad, 2026-12-15).
   `ts/common/utility-functions.spec.ts` (run by the backend's Vitest `unit` project, which includes
   `../common/**/*.spec.ts`).
 - The frontend's `AuthService` gets `isAdmin`: decodes the access token (`OAuthService.getAccessToken()`, JWT
-  payload) and checks `Admin` in `resource_access[environment.clientId].roles`; `false` without a token.
-- `SuiteView`, `BenchmarkView` and `TestView` get `deadlinePassed` (from `firstBenchmark`/`benchmark`) and `isAdmin`:
+  payload) and checks `Admin` in `resource_access[environment.clientId].roles`; `false` without a token. The result is
+  cached per token string, so change detection doesn't decode it again (F-5).
+- A new `SubmitSolutionComponent` (`app-submit-solution`, input `benchmark`, output `newSubmission`) holds the note and
+  the button; `SuiteView` (with `firstBenchmark`), `BenchmarkView` (twice) and `TestView` use it instead of their own
+  button (F-1):
   - not passed: the button as today;
   - passed: `<p data-deadline-passed>The submission deadline passed on {{ deadline | date:'dd/MM/yyyy HH:mm':'UTC' }}
     UTC. …</p>` above the button, ending "As an admin, you can still submit." for admins (REQ-5) and "New submissions
     are no longer accepted." for everyone else (REQ-2);
   - the button gets `[disabled]="deadlinePassed && !isAdmin"` and Tailwind's `disabled:` styles (faded, no hover,
-    `cursor-not-allowed`).
+    `cursor-not-allowed`), and `aria-describedby` pointing to the note (F-7);
+  - before a future deadline, a timer re-renders the component when it passes, so a page left open stops offering the
+    button (F-2); delays above `setTimeout`'s maximum (2^31-1 ms, about 24.8 days) are chained.
 - `ts/backend/test/integration/submission.controller.spec.ts` gets the missing case "admin may `POST /submissions`
   after the deadline", next to the `skip_enqueue` one (`:591`).
 - `docs/ADMINISTRATION.md` gets a short paragraph: what `benchmarks.deadline` does (backend 410 for non-admins, the
@@ -221,12 +227,12 @@ flowchart LR
   RS --> SV["SuiteView"]
   RS --> BV["BenchmarkView"]
   RS --> TV["TestView"]
-  U["isDeadlinePassed<br/>(ts/common)"] --> SV
-  U --> BV
-  U --> TV
-  AS["AuthService (frontend)<br/>isAdmin"] --> SV
-  AS --> BV
-  AS --> TV
+  SV --> SS["SubmitSolutionComponent"]
+  BV --> SS
+  TV --> SS
+  U["isDeadlinePassed<br/>(ts/common)"] --> SS
+  AS["AuthService (frontend)<br/>isAdmin"] --> SS
+  style SS fill:#d3f9d8,stroke:#2b8a3e,stroke-width:2px,color:#000
   style AS fill:#fff3bf,stroke:#e67700,stroke-width:2px,stroke-dasharray:4 2,color:#000
   style U fill:#d3f9d8,stroke:#2b8a3e,stroke-width:2px,color:#000
   style SV fill:#fff3bf,stroke:#e67700,stroke-width:2px,stroke-dasharray:4 2,color:#000
@@ -242,7 +248,7 @@ Notation: [flowchart in Mermaid](https://mermaid.js.org/syntax/flowchart.html); 
 dashed = 🟨 modified, grey = ⬜ unchanged.
 
 **Motivation:** the rule lives once in `ts/common`, next to the contract both sides share (DP-1, NFR-1); the views only
-decide whether to show the button. The backend stays the gate (DP-2).
+place one `SubmitSolutionComponent`, which decides how the button looks (F-1). The backend stays the gate (DP-2).
 
 **Contained building blocks:**
 
@@ -250,7 +256,8 @@ decide whether to show the button. The backend stays the gate (DP-2).
 |---|---|---|
 | `isDeadlinePassed` | Tells whether a benchmark's submission deadline is over, by the backend's rule. Not an authorization check; the backend decides. | 🟩 added: the frontend can tell a closed benchmark from an open one. |
 | `AuthService` (frontend) | Signs the user in and tells the views who they are. Not the gate; the backend authorizes every request. | 🟨 modified: the views can tell an admin, by the same role the backend checks. |
-| `SuiteView`, `BenchmarkView`, `TestView` | Show a suite, benchmark or test with its leaderboard, and offer to submit. Not for validating submissions. | 🟨 modified: after the deadline, participants see "Submit solution" disabled under a note naming the deadline; admins keep it enabled, with their own note. |
+| `SubmitSolutionComponent` | The "Submit solution" button of a benchmark, with the deadline note. Not for validating or sending submissions (the modal and the backend do that). | 🟩 added: after the deadline, participants see "Submit solution" disabled under a note naming the deadline; admins keep it enabled, with their own note. |
+| `SuiteView`, `BenchmarkView`, `TestView` | Show a suite, benchmark or test with its leaderboard, and offer to submit. Not for validating submissions. | 🟨 modified: they show the new `SubmitSolutionComponent` instead of their own button. |
 | `SubmissionController` | Accepts submissions; refuses late ones for non-admins. | ⬜ unchanged |
 
 No data model change: `benchmarks.deadline` and `BenchmarkDefinitionRow.deadline` exist (§3).
@@ -323,7 +330,24 @@ not the access token's `resource_access[audience].roles` the backend checks.
 
 *Findings from code reviews, PR comments and TODOs, with their status and the commits that fix them.*
 
-None yet.
+PR [#753](https://github.com/flatland-association/flatland-benchmarks/pull/753), based on `main` `ca531c0a`, checked
+at 36bc772e on 2026-12-15. Code review findings (F-1–F-7) were added on 2026-12-15, at 36bc772e; their line numbers
+refer to it. No PR review threads, conversation comments or reviews; no TODOs added in the PR. Fixed: ✅ fixed, ⏭️ open and taken over by a follow-up (§1.4), — dropped, ⚠️ resolved on GitHub without a
+code change and without a reason, ✅ ❌ fixed in the code but its PR comment not resolved yet. "resolved" in Source
+marks threads resolved and checkboxes ticked on GitHub.
+
+| Fixed | ID | Source | Category | Severity | Finding | Commit message |
+|---|---|---|---|---|---|---|
+| ✅ | F-1 | code review | design | medium | `ts/frontend/src/app/views/benchmark/benchmark.view.html:16-26,34-44`, `ts/frontend/src/app/views/suite/suite.view.html:23-35`, `ts/frontend/src/app/views/test/test.view.html:13-23`, `ts/frontend/src/app/views/{benchmark,suite,test}/*.view.ts` (`deadlinePassed`, `isAdmin`): the note and the button are copied four times, the two getters and the `AuthService` injection three times, and no test covers the template logic (disabled for non-admins, note text per role). A later edit to one copy, e.g. flipping `[disabled]` in the suite view, fails no test. Fix: one `SubmitSolutionComponent` (input: the benchmark; output: the click) holding the note, the button and both checks, with a spec for no deadline / future / past, each as admin and not. Fixed in bc940f0e (S-3). | refactor(frontend): move the deadline note and the "Submit solution" button into one tested component. |
+| ✅ | F-2 | code review | robustness | low | `ts/frontend/src/app/views/benchmark/benchmark.view.ts:45`, `suite.view.ts:48`, `test.view.ts:44`: `deadlinePassed` reads the clock only when change detection runs. A page left open across the deadline keeps the button enabled; the click opens the modal and the `POST` answers 410, shown by the global handler as "HTTP Error 410 - Gone … - Submission deadline has passed." (`error-handler.service.ts:23-27`). Listed in §2.1. Fix: a timer to the deadline that marks the view for check (part of F-1's component). Fixed in bc940f0e (S-3). | refactor(frontend): move the deadline note and the "Submit solution" button into one tested component. |
+| ✅ | F-3 | code review | docs | low | `ts/frontend/src/app/features/resource/resource.service.ts:85-88`: benchmark definitions are cached with `maxAge: Infinity`, so a deadline changed or cleared in the database shows only after a full page reload. §2.2 assumes the cache is "short enough", which is wrong, and `docs/ADMINISTRATION.md` doesn't say it. Fix: say in both that users see a changed deadline after reloading the page (a finite `maxAge` would also refetch every other definition). Fixed in fb90692c (S-4). | docs: explain how the frontend picks up deadline changes and admin roles. |
+| ✅ | F-4 | code review | docs | low | `ts/frontend/src/app/features/auth/auth.service.ts:123`: `isAdmin` reads `resource_access[authConfig.clientId]`, the backend `resource_access[keycloak.audience]` (`auth-service.mts:87`). Both are `fab` today; a deployment with another backend audience shows admins the disabled button although the backend accepts them. An assumption in §2.2, but not in `docs/ADMINISTRATION.md`. Fix: document that the two must match. Fixed in fb90692c (S-4). | docs: explain how the frontend picks up deadline changes and admin roles. |
+| ✅ | F-5 | code review | performance | low | `ts/frontend/src/app/features/auth/auth.service.ts:122-135`: `isAdmin` splits, base64-decodes and parses the access token on every read; each view reads it up to twice per change-detection cycle. Not wrong, only wasted work. Fix: cache the result per token string. Fixed in bc940f0e (S-3). | refactor(frontend): move the deadline note and the "Submit solution" button into one tested component. |
+| ✅ | F-6 | code review | docs | low | `ts/common/utility-functions.ts:28-30`: the doc comment says "the same rule the backend uses", but the frontend uses the browser's clock and the backend the database's `NOW()`; with a skewed client clock they disagree near the deadline (§2.2 assumes the clock is roughly right). Fix: say so in the comment. Fixed in fb90692c (S-4). | docs: explain how the frontend picks up deadline changes and admin roles. |
+| ✅ | F-7 | code review | accessibility | low | `ts/frontend/src/app/views/benchmark/benchmark.view.html:26,44`, `suite.view.html:33`, `test.view.html:23`: the disabled button is not linked to the note that explains it, so a screen reader announces a dimmed "Submit solution" without the reason. Fix: an `id` on the note and `[attr.aria-describedby]` on the button (part of F-1's component). Fixed in bc940f0e (S-3). | refactor(frontend): move the deadline note and the "Submit solution" button into one tested component. |
+
+**Issue references:** the PR closes [#752](https://github.com/flatland-association/flatland-benchmarks/issues/752)
+("Closes #752" in 2de6ecc4); no code or comment in the PR references it.
 
 ## 10. Glossary
 
@@ -345,7 +369,9 @@ None yet.
 | ID | Findings | Step | Category | Severity | Commit message | Commit(s) | Needs | Blocked by |
 |---|---|---|---|---|---|---|---|---|
 | ✅ S-1 | - | `isDeadlinePassed` in `ts/common` and `AuthService.isAdmin` with unit tests; the three views disable "Submit solution" after the deadline for non-admins, with a note naming the deadline (admins: still enabled, with their own note); backend test for an admin's late `POST /submissions`; deadline paragraph in `docs/ADMINISTRATION.md` (§4.3). | bug | medium | `fix(frontend): disable "Submit solution" once the benchmark's deadline has passed, except for admins.` | 2de6ecc4 | - | - |
-| 💡 S-2 | - | After screenshots `2-competition-after.png` (participant) and `3-competition-after-admin.png`, §4.2 results. | docs | low | `docs(plans): plan disabling "Submit solution" after the deadline, with before and after screenshots.` |  | S-1 | - |
+| ✅ S-2 | - | After screenshots `2-competition-after.png` (participant) and `3-competition-after-admin.png`, §4.2 results. | docs | low | `docs(plans): plan disabling "Submit solution" after the deadline, with before and after screenshots.` | 36bc772e | S-1 | - |
+| ✅ S-3 | F-1, F-2, F-5, F-7 | `SubmitSolutionComponent` with spec replaces the four copies of note and button; a timer re-renders it when the deadline passes; `aria-describedby` to the note; `AuthService.isAdmin` cached per token, with a spec (§4.3). | refactor | medium | `refactor(frontend): move the deadline note and the "Submit solution" button into one tested component.` | bc940f0e | S-1 | - |
+| ✅ S-4 | F-3, F-4, F-6 | `docs/ADMINISTRATION.md`: a changed deadline shows after a page reload, the frontend's client ID must equal the backend's audience; `isDeadlinePassed`'s doc comment names the clock. | docs | low | `docs: explain how the frontend picks up deadline changes and admin roles.` | fb90692c | S-1 | - |
 
 ## 12. Change inventory
 
@@ -357,6 +383,8 @@ None yet.
 
 | File | Adds |
 |---|---|
+| `ts/frontend/src/app/components/submit-solution/submit-solution.component.ts`, `.html` | `SubmitSolutionComponent`: note, button, deadline timer, `aria-describedby` (S-3). |
+| `ts/frontend/src/app/components/submit-solution/submit-solution.component.spec.ts` | Its tests: no/future/past deadline as admin and not, click, deadline passing while open (S-3). |
 | `docs/plans/hide-submit-after-deadline/2-competition-after.png` | After screenshot, participant (S-2). |
 | `docs/plans/hide-submit-after-deadline/3-competition-after-admin.png` | After screenshot, admin (S-2). |
 
@@ -366,15 +394,15 @@ None yet.
 
 | File | Changes |
 |---|---|
-| `ts/common/utility-functions.ts` | `isDeadlinePassed` (S-1). |
+| `ts/common/utility-functions.ts` | `isDeadlinePassed` (S-1); its doc comment names the clock (S-4). |
 | `ts/common/utility-functions.spec.ts` | Its tests: `null`, `undefined`, past, future, boundary (S-1). |
-| `ts/frontend/src/app/features/auth/auth.service.ts` | `isAdmin` from the access token (S-1). |
-| `ts/frontend/src/app/features/auth/auth.service.spec.ts` | Its tests (S-1). |
+| `ts/frontend/src/app/features/auth/auth.service.ts` | `isAdmin` from the access token (S-1), cached per token (S-3). |
+| `ts/frontend/src/app/features/auth/auth.service.spec.ts` | Its tests (S-1), a new token after a refresh (S-3). |
 | `ts/backend/test/integration/submission.controller.spec.ts` | Admin may `POST /submissions` after the deadline (S-1). |
-| `ts/frontend/src/app/views/benchmark/benchmark.view.ts`, `.html` | `deadlinePassed`, `isAdmin`; both buttons (`COMPETITION`, `DEFAULT`) disabled after the deadline for non-admins, with the note (S-1). |
-| `ts/frontend/src/app/views/suite/suite.view.ts`, `.html` | Same, from `firstBenchmark` (S-1). |
-| `ts/frontend/src/app/views/test/test.view.ts`, `.html` | Same for the `CAMPAIGN` button (S-1). |
-| `docs/ADMINISTRATION.md` | How `benchmarks.deadline` works and how to set it (S-1). |
+| `ts/frontend/src/app/views/benchmark/benchmark.view.ts`, `.html` | Both buttons (`COMPETITION`, `DEFAULT`) disabled after the deadline for non-admins, with the note (S-1); `app-submit-solution` instead (S-3). |
+| `ts/frontend/src/app/views/suite/suite.view.ts`, `.html` | Same, from `firstBenchmark` (S-1, S-3). |
+| `ts/frontend/src/app/views/test/test.view.ts`, `.html` | Same for the `CAMPAIGN` button (S-1, S-3). |
+| `docs/ADMINISTRATION.md` | How `benchmarks.deadline` works and how to set it (S-1); page reload, client ID = audience (S-4). |
 
 Unchanged on purpose: `submission.controller.mts` (the 410 check and its admin bypass), `benchmark.controller.mts`, `ts/common/interfaces.ts`,
 `api-endpoints.ts`, the schema and `docs/ARCHITECTURE.md`'s ER diagram (no schema change), the seed data and the
