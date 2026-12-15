@@ -14,6 +14,8 @@ export class AuthService {
   private router = inject(Router)
 
   private _authState = new ReplaySubject<AuthState>(1)
+  /** `isAdmin` of the last access token read, so the token is decoded once, not on every change detection. */
+  private adminCache?: { token: string; isAdmin: boolean }
 
   constructor() {
     // expose service for debugging purposes
@@ -120,8 +122,15 @@ export class AuthService {
    * Only for showing or hiding UI; the backend authorizes every request itself.
    */
   get isAdmin(): boolean {
-    const clientId = environment.authConfig?.clientId
     const token = this.oauthService.getAccessToken()
+    if (this.adminCache?.token !== token) {
+      this.adminCache = { token, isAdmin: this.hasAdminRole(token) }
+    }
+    return this.adminCache.isAdmin
+  }
+
+  private hasAdminRole(token: string): boolean {
+    const clientId = environment.authConfig?.clientId
     if (!clientId || !token) return false
     try {
       const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')

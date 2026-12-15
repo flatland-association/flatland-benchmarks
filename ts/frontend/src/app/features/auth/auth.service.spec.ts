@@ -144,6 +144,14 @@ describe('AuthService', () => {
       expect(setupTestBed({ accessToken }).service.isAdmin).toBeFalse()
     })
 
+    it('should follow a new access token, e.g. after a refresh', () => {
+      const context = setupTestBed({ accessToken: fakeToken({ resource_access: { fab: { roles: ['User'] } } }) })
+      expect(context.service.isAdmin).toBeFalse()
+      const adminToken = fakeToken({ resource_access: { fab: { roles: ['User', 'Admin'] } } })
+      context.oauthServiceStub.getAccessToken = () => adminToken
+      expect(context.service.isAdmin).toBeTrue()
+    })
+
     it('should be false without or with a malformed access token', () => {
       expect(setupTestBed({ accessToken: '' }).service.isAdmin).toBeFalse()
       TestBed.resetTestingModule()
