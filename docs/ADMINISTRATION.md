@@ -28,3 +28,16 @@ The frontend tells admins by the `Admin` role in the access token's `resource_ac
 `resource_access[<keycloak.audience>]`. The frontend's `clientId` (`ts/frontend/src/environments/environment*.ts`) must
 therefore equal the backend's `keycloak.audience` (`ts/backend/src/config/config.jsonc`, `fab` in both today);
 otherwise admins see the button disabled, although the backend accepts their submissions.
+
+## Login (Keycloak client)
+
+The frontend logs users in with the Keycloak client `fab` (`authConfig` in `ts/frontend/src/environments/`), by the
+authorization code flow with PKCE. Its "Valid redirect URIs" must allow both:
+
+- `<origin>/silent-refresh.html`: the login popup, opened when a user clicks "Login".
+- `<origin>` itself: the full-page login, used when the login can't open a popup, because the browser allows popups
+  only after a click. This happens when a user reloads a page that needs a login (e.g. "My submissions") after the
+  access token expired, and the refresh token can't renew it.
+
+A wildcard such as `https://fab.example.org/*` covers both (the local realm in `docker/keycloak/flatland-realm.json`
+uses `http://localhost:4200/*`).

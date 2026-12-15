@@ -16,6 +16,12 @@ export class AuthService {
   private _authState = new ReplaySubject<AuthState>(1)
   /** `isAdmin` of the last access token read, so the token is decoded once, not on every change detection. */
   private adminCache?: { token: string; isAdmin: boolean }
+  /**
+   * Resolves when the login state is known after the app starts: the discovery document is loaded, a login redirect
+   * is processed, and an expired access token is refreshed if there is a refresh token. Never rejects.
+   * Await it before deciding on `isLoggedIn()` at startup, e.g. in a route guard.
+   */
+  ready: Promise<void> = Promise.resolve()
 
   constructor() {
     // expose service for debugging purposes
@@ -27,7 +33,13 @@ export class AuthService {
     this.oauthService.setupAutomaticSilentRefresh()
     // Try logging user in, don't start login flow if it doesn't work.
     // To start the login flow, call `logIn()`.
-    this.oauthService.loadDiscoveryDocumentAndTryLogin()
+    this.ready = this.oauthService
+      .loadDiscoveryDocumentAndTryLogin()
+      .then(() => this.refreshExpiredAccessToken())
+      .catch((error) => console.warn('Could not restore the login', error))
+      .then(() => {
+        if (!this.isLoggedIn()) this._authState.next('loggedout')
+      })
     // Update auth state when auth service events occur
     this.oauthService.events.subscribe((e) => {
       switch (e.type) {
@@ -74,18 +86,48 @@ export class AuthService {
   }
 
   /**
-   * Starts the login flow. This function will redirect the user to the login
-   * form.
+   * Refreshes an expired access token with the stored refresh token (scope `offline_access`).
+   * The automatic silent refresh only renews tokens that are still valid, so after a reload with an
+   * expired access token nothing else would. A failed refresh emits `token_refresh_error`.
+   */
+  private async refreshExpiredAccessToken() {
+    if (this.isLoggedIn() || !this.oauthService.getRefreshToken()) return
+    try {
+      await this.oauthService.refreshToken()
+    } catch {
+      // refresh token expired or revoked: the user stays logged out
+    }
+  }
+
+  /**
+   * Starts the login flow. After a user action (a click), the login form opens in a popup and the
+   * app stays as it is. Otherwise, e.g. in a route guard on a page load or after a 401 response,
+   * browsers block popups, so the whole page is redirected to the login form and comes back to
+   * `state` (see `token_received`).
    * @param state State passed around during login, used as redirect url on success.
-   * @returns {Promise} Promise resolving when login succeeded.
+   * @returns {Promise} Promise resolving when login succeeded in the popup; rejects with
+   * `popup_blocked` or `popup_closed` from angular-oauth2-oidc.
    */
   async logIn(state?: string) {
+    if (!this.mayOpenPopup()) {
+      this.oauthService.initCodeFlow(state ?? '')
+      return
+    }
     const keycloakTab = window.open('about:blank', 'keycloakTab')!
     await this.oauthService.initImplicitFlowInPopup({ windowRef: keycloakTab }).then(() => {
       if (state && state !== '/') {
         this.router.navigate([state])
       }
     })
+  }
+
+  /**
+   * Whether the browser lets the app open the login popup now: only during a user action
+   * (transient activation, https://developer.mozilla.org/en-US/docs/Glossary/Transient_activation).
+   * Browsers without `navigator.userActivation` keep the popup, as before.
+   */
+  private mayOpenPopup() {
+    return navigator.userActivation?.isActive ?? true
   }
 
   /**

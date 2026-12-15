@@ -19,7 +19,8 @@ export class ErrorHandlerService implements ErrorHandler {
     if (error instanceof HttpErrorResponse) {
       console.warn('Globally handling HttpErrorResponse', error)
       if (error.status === 401) {
-        this.authService.logIn()
+        // come back to this page after the login
+        this.authService.logIn(location.pathname).catch((error) => console.warn('Login did not complete', error))
       } else if (error.status >= 400) {
         this.errorMessageService.errorMessage.set({
           title: `HTTP Error ${error.status} - ${error.statusText}`,
