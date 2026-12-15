@@ -112,4 +112,25 @@ export class AuthService {
   get scopes(): string[] {
     return this.oauthService.getGrantedScopes() as string[]
   }
+
+  /**
+   * Returns whether the user has the `Admin` role, read from the access token's
+   * `resource_access[clientId].roles` like the backend does (`AuthService.authorization`,
+   * with `clientId` being the backend's `keycloak.audience`).
+   * Only for showing or hiding UI; the backend authorizes every request itself.
+   */
+  get isAdmin(): boolean {
+    const clientId = environment.authConfig?.clientId
+    const token = this.oauthService.getAccessToken()
+    if (!clientId || !token) return false
+    try {
+      const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+      const bytes = Uint8Array.from(atob(payload), (c) => c.charCodeAt(0))
+      const claims = JSON.parse(new TextDecoder().decode(bytes))
+      const roles = claims?.resource_access?.[clientId]?.roles
+      return Array.isArray(roles) && roles.includes('Admin')
+    } catch {
+      return false
+    }
+  }
 }

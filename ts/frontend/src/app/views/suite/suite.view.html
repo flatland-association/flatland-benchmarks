@@ -20,7 +20,17 @@
 @if (suite?.benchmark_ids?.length === 1 && firstBenchmark) {
   <lib-content>
     <h2>Submissions</h2>
-    <button class="bg-primary-500 hover:bg-primary-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="button"
+    @if (deadlinePassed) {
+      <p class="mb-4" data-deadline-passed>
+        The submission deadline passed on {{ firstBenchmark.deadline | date: 'dd/MM/yyyy HH:mm' : 'UTC' }} UTC.
+        @if (isAdmin) {
+          As an admin, you can still submit.
+        } @else {
+          New submissions are no longer accepted.
+        }
+      </p>
+    }
+    <button class="bg-primary-500 hover:bg-primary-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary-500" type="button" [disabled]="deadlinePassed && !isAdmin"
             (click)="showNewSubmissionModal = true">Submit solution
     </button>
     <app-benchmark-overview class="w-full my-8" [suite]="suite" [benchmark]="firstBenchmark"></app-benchmark-overview>

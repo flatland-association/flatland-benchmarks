@@ -1,6 +1,8 @@
+import { DatePipe } from '@angular/common'
 import { Component, inject, OnDestroy, OnInit } from '@angular/core'
 import { ActivatedRoute } from '@angular/router'
 import { BenchmarkDefinitionRow, SuiteDefinitionRow } from '@common/interfaces'
+import { isDeadlinePassed } from '@common/utility-functions'
 import { ContentComponent } from '@flatland-association/flatland-ui'
 import { Subscription } from 'rxjs'
 import { BenchmarkOverviewComponent } from '../../components/benchmark-overview/benchmark-overview.component'
@@ -9,6 +11,7 @@ import { NewSubmissionModalComponent } from '../../components/new-submission-mod
 import { SiteHeadingComponent } from '../../components/site-heading/site-heading.component'
 import { SuiteOverviewComponent } from '../../components/suite-overview/suite-overview.component'
 import { TabsComponent } from '../../components/tabs/tabs.component'
+import { AuthService } from '../../features/auth/auth.service'
 import { Customization, CustomizationService } from '../../features/customization/customization.service'
 import { ResourceService } from '../../features/resource/resource.service'
 import { PublicResourcePipe } from '../../pipes/public-resource/public-resource.pipe'
@@ -16,6 +19,7 @@ import { PublicResourcePipe } from '../../pipes/public-resource/public-resource.
 @Component({
   selector: 'view-suite',
   imports: [
+    DatePipe,
     ContentComponent,
     SiteHeadingComponent,
     PublicResourcePipe,
@@ -30,6 +34,7 @@ import { PublicResourcePipe } from '../../pipes/public-resource/public-resource.
 })
 export class SuiteView implements OnInit, OnDestroy {
   private resourceService = inject(ResourceService)
+  private authService = inject(AuthService)
   private customizationService = inject(CustomizationService)
   private route = inject(ActivatedRoute)
   private paramsSubscription?: Subscription
@@ -38,6 +43,15 @@ export class SuiteView implements OnInit, OnDestroy {
   customization?: Customization
   firstBenchmark?: BenchmarkDefinitionRow
   showNewSubmissionModal = false
+
+  /** Whether the submission deadline of the benchmark has passed (the backend then accepts submissions from admins only). */
+  get deadlinePassed() {
+    return isDeadlinePassed(this.firstBenchmark?.deadline)
+  }
+
+  get isAdmin() {
+    return this.authService.isAdmin
+  }
 
   ngOnInit(): void {
     this.customizationService.getCustomization().then((customization) => {

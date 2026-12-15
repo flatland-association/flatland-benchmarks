@@ -13,7 +13,7 @@ interface Context {
   routerSpy: jasmine.SpyObj<Router>
 }
 
-function setupTestBed(options?: { initialAccessToken?: boolean }): Context {
+function setupTestBed(options?: { initialAccessToken?: boolean; accessToken?: string }): Context {
   // stub OAuthService
   const oauthServiceEvents = new Subject<OAuthEvent>()
   const oauthServiceStub = {
@@ -21,6 +21,7 @@ function setupTestBed(options?: { initialAccessToken?: boolean }): Context {
     setupAutomaticSilentRefresh: () => undefined,
     loadDiscoveryDocumentAndTryLogin: async () => true,
     hasValidAccessToken: () => options?.initialAccessToken ?? false,
+    getAccessToken: () => options?.accessToken ?? '',
     initImplicitFlowInPopup: async (..._args: unknown[]) => true,
     state: undefined,
     events: oauthServiceEvents,
@@ -111,6 +112,42 @@ describe('AuthService', () => {
       spyOn(window, 'open').and.returnValue(null)
       await context.service.logIn('/test-route')
       expect(context.routerSpy.navigate).toHaveBeenCalledWith(['/test-route'])
+    })
+  })
+
+  describe('isAdmin', () => {
+    // unsigned JWT with the given payload, base64url-encoded as Keycloak does
+    function fakeToken(payload: object) {
+      const encode = (part: object) =>
+        btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(part))))
+          .replace(/\+/g, '-')
+          .replace(/\//g, '_')
+          .replace(/=+$/, '')
+      return `${encode({ alg: 'none' })}.${encode(payload)}.`
+    }
+
+    it('should be true with Admin in resource_access of the client', () => {
+      const accessToken = fakeToken({ name: 'Zoë', resource_access: { fab: { roles: ['User', 'Admin'] } } })
+      expect(setupTestBed({ accessToken }).service.isAdmin).toBeTrue()
+    })
+
+    it('should be false without Admin in resource_access of the client', () => {
+      const accessToken = fakeToken({ resource_access: { fab: { roles: ['User'] } } })
+      expect(setupTestBed({ accessToken }).service.isAdmin).toBeFalse()
+    })
+
+    it('should be false with Admin only for another client or as realm role', () => {
+      const accessToken = fakeToken({
+        realm_access: { roles: ['Admin'] },
+        resource_access: { other: { roles: ['Admin'] } },
+      })
+      expect(setupTestBed({ accessToken }).service.isAdmin).toBeFalse()
+    })
+
+    it('should be false without or with a malformed access token', () => {
+      expect(setupTestBed({ accessToken: '' }).service.isAdmin).toBeFalse()
+      TestBed.resetTestingModule()
+      expect(setupTestBed({ accessToken: 'not-a-jwt' }).service.isAdmin).toBeFalse()
     })
   })
 })

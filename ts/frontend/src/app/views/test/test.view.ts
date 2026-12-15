@@ -1,11 +1,14 @@
+import { DatePipe } from '@angular/common'
 import { Component, inject, OnDestroy, OnInit } from '@angular/core'
 import { ActivatedRoute, RouterModule } from '@angular/router'
 import { BenchmarkDefinitionRow, SuiteDefinitionRow, TestDefinitionRow } from '@common/interfaces'
+import { isDeadlinePassed } from '@common/utility-functions'
 import { ContentComponent } from '@flatland-association/flatland-ui'
 import { Subscription } from 'rxjs'
 import { NewSubmissionModalComponent } from '../../components/new-submission-modal/new-submission-modal.component'
 import { SiteHeadingComponent } from '../../components/site-heading/site-heading.component'
 import { TestOverviewComponent } from '../../components/test-overview/test-overview.component'
+import { AuthService } from '../../features/auth/auth.service'
 import { Customization, CustomizationService } from '../../features/customization/customization.service'
 import { ResourceService } from '../../features/resource/resource.service'
 import { PublicResourcePipe } from '../../pipes/public-resource/public-resource.pipe'
@@ -13,6 +16,7 @@ import { PublicResourcePipe } from '../../pipes/public-resource/public-resource.
 @Component({
   selector: 'view-test',
   imports: [
+    DatePipe,
     ContentComponent,
     RouterModule,
     SiteHeadingComponent,
@@ -25,6 +29,7 @@ import { PublicResourcePipe } from '../../pipes/public-resource/public-resource.
 })
 export class TestView implements OnInit, OnDestroy {
   private resourceService = inject(ResourceService)
+  private authService = inject(AuthService)
   private customizationService = inject(CustomizationService)
   private route = inject(ActivatedRoute)
   private paramsSubscription?: Subscription
@@ -34,6 +39,15 @@ export class TestView implements OnInit, OnDestroy {
   test?: TestDefinitionRow
   customization?: Customization
   showNewSubmissionModal = false
+
+  /** Whether the submission deadline of the benchmark has passed (the backend then accepts submissions from admins only). */
+  get deadlinePassed() {
+    return isDeadlinePassed(this.benchmark?.deadline)
+  }
+
+  get isAdmin() {
+    return this.authService.isAdmin
+  }
 
   ngOnInit(): void {
     this.customizationService.getCustomization().then((customization) => {

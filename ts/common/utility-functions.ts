@@ -23,3 +23,16 @@ export function splitArrayIntoChunks<T>(source: T[], chunkSize = 10): T[][] {
   }
   return chunks
 }
+
+/**
+ * Returns whether a benchmark's submission deadline has passed, by the same rule
+ * the backend uses to reject submissions (`deadline IS NOT NULL AND NOW() > deadline`,
+ * see `SubmissionController.isDeadlinePassed`).
+ * @param deadline The benchmark's `deadline` (ISO timestamp), `null`/`undefined` if none is set.
+ * @param now Reference time, defaults to the current time.
+ * @returns `true` if a deadline is set and `now` is after it, `false` otherwise.
+ */
+export function isDeadlinePassed(deadline: string | null | undefined, now: Date = new Date()): boolean {
+  if (!deadline) return false
+  return now.getTime() > new Date(deadline).getTime()
+}
