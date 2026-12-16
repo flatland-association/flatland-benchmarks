@@ -350,11 +350,11 @@ describe.sequential('Submission controller', () => {
     expect(res.body.body.at(0)?.published).toBeTruthy()
   })
 
-  test.each([
+  test.for([
     ['no user', undefined],
     ['other user', testOtherUserJwt],
-  ])('should hide submitter-only fields of a published submission (%s)', async (_, jwt) => {
-    if (!submissionUuid) return
+  ] as const)('should hide submitter-only fields of a published submission (%s)', async ([, jwt], { skip }) => {
+    if (!submissionUuid) skip()
     const res = await controller.testGet(
       '/submissions/:submission_ids',
       { params: { submission_ids: submissionUuid } },
@@ -375,11 +375,11 @@ describe.sequential('Submission controller', () => {
     res.body.body.forEach((submission) => expectSubmitterOnlyFieldsRedacted(submission))
   })
 
-  test.each([
+  test.for([
     ['submitter', testUserJwt],
     ['admin', testOtherAdminJwt],
-  ])('should return submitter-only fields of a published submission (%s)', async (_, jwt) => {
-    if (!submissionUuid) return
+  ] as const)('should return submitter-only fields of a published submission (%s)', async ([, jwt], { skip }) => {
+    if (!submissionUuid) skip()
     const res = await controller.testGet(
       '/submissions/:submission_ids',
       { params: { submission_ids: submissionUuid } },
@@ -598,21 +598,24 @@ describe.sequential('Submission controller', () => {
     expect(res.body.body.at(2)?.status).toBe('SUBMITTED')
   })
 
-  test.each([
+  test.for([
     ['no user', undefined],
     ['other user', testOtherUserJwt],
-  ])('should list only the latest status, without message, of a published submission (%s)', async (_, jwt) => {
-    if (!submissionUuid) return
-    const res = await controller.testGet(
-      `/submissions/:submission_ids/statuses`,
-      { params: { submission_ids: submissionUuid } },
-      jwt,
-    )
-    assertApiResponse(res)
-    expect(res.body.body).toHaveLength(1)
-    expect(res.body.body.at(0)?.status).toBe('STARTED')
-    expect(res.body.body.at(0)?.message).toBeNull()
-  })
+  ] as const)(
+    'should list only the latest status, without message, of a published submission (%s)',
+    async ([, jwt], { skip }) => {
+      if (!submissionUuid) skip()
+      const res = await controller.testGet(
+        `/submissions/:submission_ids/statuses`,
+        { params: { submission_ids: submissionUuid } },
+        jwt,
+      )
+      assertApiResponse(res)
+      expect(res.body.body).toHaveLength(1)
+      expect(res.body.body.at(0)?.status).toBe('STARTED')
+      expect(res.body.body.at(0)?.message).toBeNull()
+    },
+  )
 
   test('should list all statuses with messages to an admin who did not submit', async ({ skip }) => {
     if (!submissionUuid) skip()
