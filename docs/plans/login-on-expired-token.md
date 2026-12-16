@@ -2,8 +2,8 @@
 
 > **Status:** plan of 2026-12-15, built by 2026-12-15. Based on `main` `1208d1d3`. Issue
 > [#754](https://github.com/flatland-association/flatland-benchmarks/issues/754) ("Reloading a login-guarded page
-> with an expired token shows an empty page instead of the login"). Branch `fix/754-login-on-expired-token`, no PR
-> yet. Open questions: §9.1 (Q-1, Q-2: implemented as proposed, to be confirmed in review).
+> with an expired token shows an empty page instead of the login"). Branch `fix/754-login-on-expired-token`, PR
+> [#755](https://github.com/flatland-association/flatland-benchmarks/pull/755). Open questions: §9.1 (Q-1, Q-2: implemented as proposed, to be confirmed in review).
 >
 > **Why:** a user who reloads "My submissions" after the access token expired sees an empty page, with no login and no
 > error message. The access token lives 5 minutes (local realm), so this happens after any break. The user has to
@@ -82,6 +82,8 @@ Requirements:
   one answers 401 and the 401 handler starts the login (§1.4).
 - The full-page login leaves the page: unsaved input on it is lost. It happens only when no popup may open, where
   before nothing happened at all.
+- The end-to-end test fakes the user action (`UserActivation.prototype.isActive`), as Cypress clicks are synthetic:
+  it covers the popup login, not the full-page login (§1.4).
 
 ### 2.2 Assumptions
 
@@ -221,10 +223,10 @@ Notation: [flowchart in Mermaid](https://mermaid.js.org/syntax/flowchart.html); 
 | `AuthService` | Keeps the user's login and starts the login flow. Not for authorizing requests; the backend does that. | 🟨 modified: a reload with an expired token renews it or leads to the login; a login without a click opens in the whole page. |
 | `AuthGuard` | Lets only logged-in users open guarded pages. Not for roles. | 🟨 modified: decides after the login is restored, so a reload no longer ends on an empty page. |
 | `ErrorHandlerService` | Handles HTTP errors no caller handled. Not for errors a view handles itself. | 🟨 modified: after a 401 the login comes back to the current page. |
-| `NewSubmissionModalComponent` | Asks for a login before a submission. | ⬜ unchanged |
+| `NewSubmissionModalComponent` | Asks for a login before a submission. | 🟨 modified: after a full-page login the user comes back to the page of the form, and the form no longer flashes up while the page leaves (S-5). |
 
 **Important interfaces:** `AuthService.ready: Promise<void>` (new, awaited by `AuthGuard`); `AuthService.logIn(state)`
-now redirects the page instead of opening a popup when there is no user action (its promise then resolves at once).
+now redirects the page instead of opening a popup when there is no user action (its promise then never settles, as the page leaves; S-5).
 
 ## 6. Runtime view
 
@@ -278,7 +280,7 @@ Compared with `main` `1208d1d3`. What is reused, and what is not new on purpose,
 
 *What breaks for whom, and the migration path.*
 
-None for users and callers: `logIn()` keeps its signature. Without a user action its promise now resolves at once
+None for users and callers: `logIn()` keeps its signature. Without a user action its promise now never settles
 while the page leaves for Keycloak (before: it rejected with `popup_blocked`). Deployments need the app's origin as a
 Keycloak redirect URI (§2.2).
 
@@ -318,7 +320,13 @@ reading the `token_received` handler, not reproduced in the browser.
 
 *Findings from code reviews, PR comments and TODOs, with their status and the commits that fix them.*
 
-None yet.
+PR [#755](https://github.com/flatland-association/flatland-benchmarks/pull/755), based on `main` 1208d1d3. F-1 and F-2
+were added on 2026-12-16 from CI run 49674105343 (`test-e2e`), at 40175f6; their line numbers refer to it. Fixed: ✅.
+
+| Fixed | ID | Source | Category | Severity | Finding | Commit message |
+|---|---|---|---|---|---|---|
+| ✅ | F-1 | CI `test-e2e` | test-coverage | high | `ts/frontend/cypress/e2e/spec.cy.ts:25-27`: "Complete roundtrip" fails with "`cy.type()` failed because it targeted a disabled element" on `[data-input-submission-name]`. `cy.kcLogin` only opens Keycloak's session, so the app is logged out when the test clicks "New submission". Cypress clicks are synthetic, so `navigator.userActivation.isActive` is false and `logIn()` redirects the page instead of opening the popup that `main` opened there (§4.4). The test now fakes the user action a real click gives, as the unit tests do. Fixed in d75849b (S-4). | test(frontend): let the end-to-end test log in through the popup, as a real click does. |
+| ✅ | F-2 | CI `test-e2e` | bug | low | `ts/frontend/src/app/components/new-submission-modal/new-submission-modal.component.ts:47-50`: when `logIn()` redirects the page (no user action left, e.g. after a slow click handler), its promise resolves at once and the modal shows its form while the page leaves for Keycloak; after the login the user lands on `/`, not back on the modal. Fix: `logIn()` returns a promise that does not settle when it redirects, and the modal passes its page as `state`. Fixed in ff95069 (S-5). | fix(frontend): keep the submission form hidden while the page leaves for the login. |
 
 ## 10. Glossary
 
@@ -346,7 +354,9 @@ None yet.
 |---|---|---|---|---|---|---|---|---|
 | ✅ S-1 | - | `AuthService.ready` with the refresh, `logIn()` with popup or full-page login, the guard awaiting `ready`, the 401 handler passing the path; specs; admin guide section. | bug | high | fix(frontend): renew an expired token or open the login when a login-guarded page is reloaded. | 8bf6b5b4 | - | Q-1 |
 | ✅ S-2 | - | Clear the login state after navigating; spec. | bug | medium | fix(frontend): navigate to the page of the login once, not again on every token refresh. | aef181d2 | - | Q-2 |
-| 💡 S-3 | - | This plan, with before and after screenshots. | docs | low | docs(plans): plan the login on a reload with an expired token, with before and after screenshots. |  | S-1 | - |
+| ✅ S-3 | - | This plan, with before and after screenshots. | docs | low | docs(plans): plan the login on a reload with an expired token, with before and after screenshots. | 40175f6 | S-1 | - |
+| ✅ S-4 | F-1 | The end-to-end test fakes the user action before the app loads. | test-coverage | high | test(frontend): let the end-to-end test log in through the popup, as a real click does. | d75849b | S-1 | - |
+| ✅ S-5 | F-2 | `logIn()` does not settle when it redirects; the modal passes its page as `state`; specs. | bug | low | fix(frontend): keep the submission form hidden while the page leaves for the login. | ff95069 | S-1 | - |
 
 ## 12. Change inventory
 
@@ -360,6 +370,7 @@ None yet.
 |---|---|
 | `docs/plans/login-on-expired-token.md` | This plan. |
 | `docs/plans/login-on-expired-token/*.png` | Before and after screenshots (§4.2). |
+| `ts/frontend/src/app/components/new-submission-modal/new-submission-modal.component.spec.ts` | Specs: form hidden while the login redirects, page passed as `state`, form after a popup login (S-5). |
 
 ### 12.2 Modified files
 
@@ -367,12 +378,14 @@ None yet.
 
 | File | Changes |
 |---|---|
-| `ts/frontend/src/app/features/auth/auth.service.ts` | `ready`, `refreshExpiredAccessToken()`, `mayOpenPopup()`, `logIn()` with `initCodeFlow`, `loggedout` at startup (S-1); state cleared in `token_received` (S-2). |
+| `ts/frontend/src/app/features/auth/auth.service.ts` | `ready`, `refreshExpiredAccessToken()`, `mayOpenPopup()`, `logIn()` with `initCodeFlow`, `loggedout` at startup (S-1); state cleared in `token_received` (S-2); `logIn()` never settles when it redirects (S-5). |
 | `ts/frontend/src/app/features/auth/auth.service.spec.ts` | Stub with refresh and code flow; specs for §4.3, §4.4 (S-1) and §4.6 (S-2). |
 | `ts/frontend/src/app/guards/auth.guard.ts` | Awaits `ready`; catches a rejected login. |
 | `ts/frontend/src/app/guards/auth.guard.spec.ts` | Specs for waiting and for a rejected login. |
 | `ts/frontend/src/app/features/error-handler/error-handler.service.ts` | `logIn(location.pathname)`, rejection caught. |
 | `ts/frontend/src/app/features/error-handler/error-handler.service.spec.ts` | `logIn` resolves; checks the path. |
 | `docs/ADMINISTRATION.md` | "Login (Keycloak client)": the redirect URIs the client must allow. |
+| `ts/frontend/cypress/e2e/spec.cy.ts` | Fakes the user action before the app loads (S-4). |
+| `ts/frontend/src/app/components/new-submission-modal/new-submission-modal.component.ts` | Passes its page to `logIn()` (S-5). |
 
 Unchanged on purpose: routes, `environment*.ts`, `silent-refresh.html`, the Keycloak realm export, the backend.
