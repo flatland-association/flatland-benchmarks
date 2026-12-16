@@ -3,10 +3,7 @@ import { ChangeDetectorRef, Component, EventEmitter, inject, Input, OnChanges, O
 import { BenchmarkDefinitionRow } from '@common/interfaces'
 import { isDeadlinePassed } from '@common/utility-functions'
 import { AuthService } from '../../features/auth/auth.service'
-
-// setTimeout fires at once for delays above 2^31-1 ms (~24.8 days), see
-// https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout#maximum_delay_value
-const MAX_TIMEOUT_MS = 2 ** 31 - 1
+import { DeadlineTimer } from '../../features/deadline/deadline-timer'
 
 let nextId = 0
 
@@ -23,7 +20,8 @@ let nextId = 0
 export class UnpublishSubmissionComponent implements OnChanges, OnDestroy {
   private authService = inject(AuthService)
   private changeDetectorRef = inject(ChangeDetectorRef)
-  private deadlineTimer?: ReturnType<typeof setTimeout>
+  /** Re-renders when the deadline passes, so a page left open doesn't keep offering the button. */
+  private deadlineTimer = new DeadlineTimer(() => this.changeDetectorRef.markForCheck())
 
   @Input() benchmark?: BenchmarkDefinitionRow
   /** Emitted when the (enabled) button is clicked. */
@@ -41,25 +39,10 @@ export class UnpublishSubmissionComponent implements OnChanges, OnDestroy {
   }
 
   ngOnChanges() {
-    this.scheduleDeadlineCheck()
+    this.deadlineTimer.watch(this.benchmark?.deadline)
   }
 
   ngOnDestroy() {
-    clearTimeout(this.deadlineTimer)
-  }
-
-  /** Re-renders when the deadline passes, so a page left open doesn't keep offering the button. */
-  private scheduleDeadlineCheck() {
-    clearTimeout(this.deadlineTimer)
-    const deadline = this.benchmark?.deadline
-    if (!deadline || this.deadlinePassed) return
-    const delay = new Date(deadline).getTime() - Date.now() + 1
-    this.deadlineTimer = setTimeout(
-      () => {
-        this.changeDetectorRef.markForCheck()
-        this.scheduleDeadlineCheck()
-      },
-      Math.min(Math.max(delay, 0), MAX_TIMEOUT_MS),
-    )
+    this.deadlineTimer.stop()
   }
 }
