@@ -34,6 +34,24 @@ const testSubmissionWithTags: StripId<SubmissionRow> = {
   tags: 'ml',
 }
 
+// an admin who did not submit the test submissions (testAdminJwt shares testUserJwt's sub)
+const testOtherAdminJwt = { ...testAdminJwt, sub: '00000000-0000-0000-0000-000000000003' }
+
+const submitterOnlyFields = [
+  'submission_data_url',
+  'code_repository',
+  'submitted_by',
+  'submitted_by_username',
+  'scenario_ids',
+] as const
+
+function expectSubmitterOnlyFieldsRedacted(submission: SubmissionRow | undefined) {
+  expect(submission).toBeDefined()
+  for (const field of submitterOnlyFields) {
+    expect(submission?.[field], field).toBeNull()
+  }
+}
+
 const testQueue = 'blabla' // Set in ts\backend\src\migration\data\V8.1__override_queue.sql
 
 // one of the two scenarios of test 557d9a00-... (ts\backend\src\migration\data\V3.1__new_demo_data.sql)
@@ -337,6 +355,46 @@ describe.sequential('Submission controller', () => {
     assertApiResponse(res)
     expect(res.body.body).toHaveLength(1)
     expect(res.body.body.at(0)?.published).toBeTruthy()
+  })
+
+  test.each([
+    ['no user', undefined],
+    ['other user', testOtherUserJwt],
+  ])('should hide submitter-only fields of a published submission (%s)', async (_, jwt) => {
+    if (!submissionUuid) return
+    const res = await controller.testGet(
+      '/submissions/:submission_ids',
+      { params: { submission_ids: submissionUuid } },
+      jwt,
+    )
+    assertApiResponse(res)
+    expect(res.body.body).toHaveLength(1)
+    expectSubmitterOnlyFieldsRedacted(res.body.body.at(0))
+    expect(res.body.body.at(0)?.name).toBe(testSubmission.name)
+  })
+
+  test('should hide submitter-only fields when listing published submissions (no user)', async ({ skip }) => {
+    if (!submissionUuid) skip()
+    const res = await controller.testGet('/submissions', { query: { benchmark_ids: testSubmission.benchmark_id } })
+    assertApiResponse(res)
+    expect(res.body.body.length).toBeGreaterThan(0)
+    expectSubmitterOnlyFieldsRedacted(res.body.body.find((s) => s.id === submissionUuid))
+    res.body.body.forEach((submission) => expectSubmitterOnlyFieldsRedacted(submission))
+  })
+
+  test.each([
+    ['submitter', testUserJwt],
+    ['admin', testOtherAdminJwt],
+  ])('should return submitter-only fields of a published submission (%s)', async (_, jwt) => {
+    if (!submissionUuid) return
+    const res = await controller.testGet(
+      '/submissions/:submission_ids',
+      { params: { submission_ids: submissionUuid } },
+      jwt,
+    )
+    assertApiResponse(res)
+    expect(res.body.body.at(0)?.submission_data_url).toBe(testSubmission.submission_data_url)
+    expect(res.body.body.at(0)?.submitted_by).toBe(testUserJwt.sub)
   })
 
   test('should allow patching submission tags', async ({ skip }) => {

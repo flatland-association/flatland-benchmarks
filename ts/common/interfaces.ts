@@ -111,7 +111,8 @@ export interface SubmissionRow {
   scenario_ids?: Record<string, string[]> | null
   name: string
   description?: string | null
-  submission_data_url: string
+  // only for the submitter and admins, null for others
+  submission_data_url: string | null
   code_repository?: string | null
   tags?: string | null
   submitted_at?: string | null

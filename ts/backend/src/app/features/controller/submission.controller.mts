@@ -1,5 +1,6 @@
 import { AuthRole, SubmissionRow, SubmissionStatusRow, TestDefinitionRow } from '@common/interfaces.js'
 import { StripId } from '@common/utility-types'
+import { Request } from 'express'
 import { StatusCodes } from 'http-status-codes'
 import { JwtPayload } from 'jsonwebtoken'
 import { configuration } from '../config/config.mjs'
@@ -20,6 +21,37 @@ const PATCHABLE_FIELDS: ResourceFieldAccess<SubmissionRow> = {
   code_repository: ['User'],
   tags: ['User'],
   published: ['User'],
+}
+
+/**
+ * Fields of a submission that only its submitter and admins may read. Every endpoint returning submission rows
+ * passes them through `redactSubmissions`, which sets these fields to `null` for everyone else.
+ */
+const SUBMITTER_ONLY_FIELDS = [
+  'submission_data_url',
+  'code_repository',
+  'submitted_by',
+  'submitted_by_username',
+  'scenario_ids',
+] as const satisfies readonly (keyof SubmissionRow)[]
+
+/** Whether the caller is the submission's submitter or an admin, and may read all of it. */
+function isSubmitterOrAdmin(req: Request, auth: JwtPayload | null, submittedBy: string | null | undefined) {
+  if (!auth) return false
+  if (submittedBy && submittedBy === auth.sub) return true
+  return AuthService.getInstance().authorization(req, auth, ['Admin'])
+}
+
+/** Returns the rows with the submitter-only fields set to `null` where the caller may not read them. */
+export function redactSubmissions(req: Request, auth: JwtPayload | null, rows: SubmissionRow[]): SubmissionRow[] {
+  return rows.map((row) => {
+    if (isSubmitterOrAdmin(req, auth, row.submitted_by)) return row
+    const redacted = { ...row }
+    for (const field of SUBMITTER_ONLY_FIELDS) {
+      redacted[field] = null
+    }
+    return redacted
+  })
 }
 
 export class SubmissionController extends Controller {
@@ -418,15 +450,19 @@ export class SubmissionController extends Controller {
    *                              items:
    *                                type: string
    *                                format: uuid
-   *                            description: Scenario IDs run, per test ID; null when not restricted.
+   *                            description: Scenario IDs run, per test ID; null when not restricted. Only for the submitter and admins, null for others.
    *                          name:
    *                            type: string
    *                          description:
    *                            type: string
    *                          submission_data_url:
    *                            type: string
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          code_repository:
    *                            type: string
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          tags:
    *                            type: string
    *                          submitted_at:
@@ -434,14 +470,18 @@ export class SubmissionController extends Controller {
    *                          submitted_by:
    *                            type: string
    *                            format: uuid
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          submitted_by_username:
    *                            type: string
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          status:
    *                            type: string
    *                          published:
    *                            type: boolean
    */
-  getSubmissions: GetHandler<'/submissions'> = async (req, res) => {
+  getSubmissions: GetHandler<'/submissions'> = async (req, res, _next, auth) => {
     const benchmarkIds = req.query['benchmark_ids']?.split(',')
 
     const sql = SqlService.getInstance()
@@ -464,7 +504,7 @@ export class SubmissionController extends Controller {
           published = true AND
           ${whereBenchmark}
       `
-    this.respond(req, res, submissions)
+    this.respond(req, res, redactSubmissions(req, auth, submissions))
   }
 
   /**
@@ -508,15 +548,19 @@ export class SubmissionController extends Controller {
    *                              items:
    *                                type: string
    *                                format: uuid
-   *                            description: Scenario IDs run, per test ID; null when not restricted.
+   *                            description: Scenario IDs run, per test ID; null when not restricted. Only for the submitter and admins, null for others.
    *                          name:
    *                            type: string
    *                          description:
    *                            type: string
    *                          submission_data_url:
    *                            type: string
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          code_repository:
    *                            type: string
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          tags:
    *                            type: string
    *                          submitted_at:
@@ -524,8 +568,12 @@ export class SubmissionController extends Controller {
    *                          submitted_by:
    *                            type: string
    *                            format: uuid
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          submitted_by_username:
    *                            type: string
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          status:
    *                            type: string
    *                          published:
@@ -546,7 +594,7 @@ export class SubmissionController extends Controller {
         WHERE
           submitted_by = ${auth.sub}
       `
-    this.respond(req, res, submissions)
+    this.respond(req, res, redactSubmissions(req, auth, submissions))
   }
 
   /**
@@ -600,15 +648,19 @@ export class SubmissionController extends Controller {
    *                              items:
    *                                type: string
    *                                format: uuid
-   *                            description: Scenario IDs run, per test ID; null when not restricted.
+   *                            description: Scenario IDs run, per test ID; null when not restricted. Only for the submitter and admins, null for others.
    *                          name:
    *                            type: string
    *                          description:
    *                            type: string
    *                          submission_data_url:
    *                            type: string
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          code_repository:
    *                            type: string
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          tags:
    *                            type: string
    *                          submitted_at:
@@ -616,14 +668,18 @@ export class SubmissionController extends Controller {
    *                          submitted_by:
    *                            type: string
    *                            format: uuid
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          submitted_by_username:
    *                            type: string
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          status:
    *                            type: string
    *                          published:
    *                            type: boolean
    */
-  getAllSubmissions: GetHandler<'/submissions/all'> = async (req, res) => {
+  getAllSubmissions: GetHandler<'/submissions/all'> = async (req, res, _next, auth) => {
     const benchmarkIds = req.query['benchmark_ids']?.split(',')
 
     const sql = SqlService.getInstance()
@@ -639,7 +695,7 @@ export class SubmissionController extends Controller {
         WHERE
           ${whereBenchmark}
       `
-    this.respond(req, res, submissions)
+    this.respond(req, res, redactSubmissions(req, auth, submissions))
   }
 
   /**
@@ -694,15 +750,19 @@ export class SubmissionController extends Controller {
    *                              items:
    *                                type: string
    *                                format: uuid
-   *                            description: Scenario IDs run, per test ID; null when not restricted.
+   *                            description: Scenario IDs run, per test ID; null when not restricted. Only for the submitter and admins, null for others.
    *                          name:
    *                            type: string
    *                          description:
    *                            type: string
    *                          submission_data_url:
    *                            type: string
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          code_repository:
    *                            type: string
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          tags:
    *                            type: string
    *                          submitted_at:
@@ -710,16 +770,18 @@ export class SubmissionController extends Controller {
    *                          submitted_by:
    *                            type: string
    *                            format: uuid
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          submitted_by_username:
    *                            type: string
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          status:
    *                            type: string
    *                          published:
    *                            type: boolean
    */
-  getSubmissionByUuid: GetHandler<'/submissions/:submission_ids'> = async (req, res) => {
-    const authService = AuthService.getInstance()
-    const [auth, _] = await authService.authentication(req)
+  getSubmissionByUuid: GetHandler<'/submissions/:submission_ids'> = async (req, res, _next, auth) => {
     const uuids = req.params.submission_ids.split(',')
     const sql = SqlService.getInstance()
     // per default, list only public submissions
@@ -742,7 +804,7 @@ export class SubmissionController extends Controller {
         LIMIT ${uuids.length}
       `
     // return array - dev.002
-    this.respondAfterPresenceCheck(req, res, submissions, uuids)
+    this.respondAfterPresenceCheck(req, res, redactSubmissions(req, auth, submissions), uuids)
   }
 
   /**
@@ -812,15 +874,19 @@ export class SubmissionController extends Controller {
    *                              items:
    *                                type: string
    *                                format: uuid
-   *                            description: Scenario IDs run, per test ID; null when not restricted.
+   *                            description: Scenario IDs run, per test ID; null when not restricted. Only for the submitter and admins, null for others.
    *                          name:
    *                            type: string
    *                          description:
    *                            type: string
    *                          submission_data_url:
    *                            type: string
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          code_repository:
    *                            type: string
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          tags:
    *                            type: string
    *                          submitted_at:
@@ -828,8 +894,12 @@ export class SubmissionController extends Controller {
    *                          submitted_by:
    *                            type: string
    *                            format: uuid
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          submitted_by_username:
    *                            type: string
+   *                            nullable: true
+   *                            description: Only for the submitter and admins, null for others.
    *                          status:
    *                            type: string
    *                          published:
@@ -889,7 +959,7 @@ export class SubmissionController extends Controller {
       `
       logger.info(`rows ${submissions}`)
       // return array - dev.002
-      this.respond(req, res, submissions)
+      this.respond(req, res, redactSubmissions(req, auth, submissions))
     } else {
       this.respond(req, res, [])
     }
