@@ -1,9 +1,14 @@
 import { AuthRole } from '@common/interfaces'
 import type { Request } from 'express'
 import jwt, { JwtPayload } from 'jsonwebtoken'
-import { JwksClient } from 'jwks-rsa'
-import { beforeAll, describe, expect, test, vi } from 'vitest'
+import { JwksClient, SigningKey } from 'jwks-rsa'
+import { generateKeyPairSync } from 'node:crypto'
+import { createServer, Server } from 'node:http'
+import { AddressInfo } from 'node:net'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { configuration } from '../config/config.mjs'
 import { defaults } from '../config/defaults.mjs'
+import { Logger } from '../logger/logger.mjs'
 import { AuthService } from './auth-service.mjs'
 
 describe('Auth Service', () => {
@@ -105,11 +110,13 @@ describe('Auth Service', () => {
     },
   ])('$should', async (testCase) => {
     const authService = AuthService.getInstance()
-    if (testCase.mockStore) {
-      // mock JwksClient to return a storage that returns test secret as key
-      // @ts-expect-error argument
-      vi.spyOn(JwksClient.prototype, 'getSigningKey').mockResolvedValueOnce({ getPublicKey: () => testSecret })
-    }
+    // mock the key set fetch (below jwks-rsa's cache and rate limit, which wrap `getSigningKey` per instance) to
+    // return one key without kid whose public key is the test secret
+    const keySetMock = testCase.mockStore
+      ? vi
+          .spyOn(JwksClient.prototype, 'getSigningKeys')
+          .mockResolvedValue([{ kid: undefined, getPublicKey: () => testSecret } as unknown as SigningKey])
+      : undefined
     // mock an incoming request with test case's token
     const req = {
       headers: {},
@@ -131,6 +138,131 @@ describe('Auth Service', () => {
     } else {
       expect(authError).toBeNull()
     }
+    keySetMock?.mockRestore()
+  })
+
+  // Issue #740: the key set is served by a local HTTP server in place of Keycloak's certs endpoint, so these tests go
+  // through jwks-rsa's real fetch, cache and rate limit.
+  describe('signing key rotation', () => {
+    const makeKey = (kid: string) => {
+      const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
+      return { kid, privateKey, jwk: { ...publicKey.export({ format: 'jwk' }), kid, use: 'sig', alg: 'RS256' } }
+    }
+    const keyA = makeKey('key-a')
+    const keyB = makeKey('key-b')
+    const keyUnknown = makeKey('key-unknown')
+
+    let servedKeys: ReturnType<typeof makeKey>[] = []
+    let keySetFetches = 0
+    let server: Server
+    let config: configuration
+
+    beforeAll(async () => {
+      server = createServer((_req, res) => {
+        keySetFetches++
+        res.setHeader('content-type', 'application/json')
+        res.end(JSON.stringify({ keys: servedKeys.map((key) => key.jwk) }))
+      })
+      await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+      const { port } = server.address() as AddressInfo
+      config = {
+        ...defaults,
+        keycloak: {
+          ...defaults.keycloak,
+          url: `http://127.0.0.1:${port}`,
+          audience: testJwtPayload.aud,
+          timeout: 1000,
+        },
+      }
+    })
+
+    afterAll(async () => {
+      await new Promise<void>((resolve) => server.close(() => resolve()))
+    })
+
+    beforeEach(() => {
+      servedKeys = []
+      keySetFetches = 0
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    const sign = (key: ReturnType<typeof makeKey>) =>
+      jwt.sign({ exp: Math.floor(Date.now() / 1000) + 60, ...testJwtPayload }, key.privateKey, {
+        algorithm: 'RS256',
+        keyid: key.kid,
+      })
+
+    const authenticate = (authService: AuthService, token: string) =>
+      authService.authentication({
+        headers: { authorization: `Bearer ${token}` },
+        method: 'GET',
+        originalUrl: '/test',
+      } as Request)
+
+    test('should accept tokens signed with a new key without restart', async () => {
+      const authService = new AuthService(config)
+      const loggerWarnMock = vi.spyOn(Logger.prototype, 'warn')
+
+      servedKeys = [keyA]
+      const [authA, errorA] = await authenticate(authService, sign(keyA))
+      expect(errorA).toBeNull()
+      expect(authA!['data']).toBe(testJwtPayload.data)
+      expect(keySetFetches).toBe(1)
+      expect(loggerWarnMock).not.toHaveBeenCalled()
+
+      // Keycloak rotates its signing key
+      servedKeys = [keyB]
+      const [authB, errorB] = await authenticate(authService, sign(keyB))
+      expect(errorB).toBeNull()
+      expect(authB!['data']).toBe(testJwtPayload.data)
+      expect(keySetFetches).toBe(2)
+      // the rotation is logged once, as warning
+      expect(loggerWarnMock).toHaveBeenCalledOnce()
+      expect(loggerWarnMock.mock.calls[0][0]).toMatch(`new signing key ${keyB.kid}`)
+
+      // key A is still cached, no fetch, no further warning
+      const [, errorACached] = await authenticate(authService, sign(keyA))
+      expect(errorACached).toBeNull()
+      expect(keySetFetches).toBe(2)
+      await authenticate(authService, sign(keyB))
+      expect(loggerWarnMock).toHaveBeenCalledOnce()
+      loggerWarnMock.mockRestore()
+    })
+
+    test('should reject tokens signed with a removed key once its cache entry expired', async () => {
+      const authService = new AuthService(config)
+
+      servedKeys = [keyA]
+      const [, errorA] = await authenticate(authService, sign(keyA))
+      expect(errorA).toBeNull()
+
+      // key A is removed from the key set, and jwks-rsa's cache entry (10 min) expires
+      servedKeys = [keyB]
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(Date.now() + 11 * 60 * 1000)
+      const [auth, error] = await authenticate(authService, sign(keyA))
+      expect(auth).toBeNull()
+      expect(error?.message).toMatch(`Unable to find a signing key that matches '${keyA.kid}'`)
+    })
+
+    test('should reject tokens with an unknown kid and rate limit the key set fetches', async () => {
+      const authService = new AuthService(config)
+      servedKeys = [keyA]
+
+      const attempts = 2 * AuthService.JWKS_REQUESTS_PER_MINUTE
+      const errors: (string | undefined)[] = []
+      for (let i = 0; i < attempts; i++) {
+        const [auth, error] = await authenticate(authService, sign(keyUnknown))
+        expect(auth).toBeNull()
+        errors.push(error?.message)
+      }
+      expect(errors.every((message) => message?.startsWith('error in secret or public key callback'))).toBe(true)
+      expect(errors.at(-1)).toMatch('Too many requests to the JWKS endpoint')
+      expect(keySetFetches).toBe(AuthService.JWKS_REQUESTS_PER_MINUTE)
+    })
   })
 
   describe('authorization', () => {

@@ -9,37 +9,56 @@ import { Service } from './service.mjs'
 const logger = new Logger('auth-service')
 
 export class AuthService extends Service {
-  private publicKey?: string
+  /** Upper bound of key set fetches per minute for tokens whose kid is not cached. */
+  static readonly JWKS_REQUESTS_PER_MINUTE = 10
+
+  private readonly jwksUri: string
+  private readonly jwks: JwksClient
+  /** kids of the signing keys used so far; only keys from Keycloak's key set get here. */
+  private readonly usedKids = new Set<string>()
 
   constructor(config: configuration) {
     super(config)
+    // as-per-standard uri where JWT key set can be found
+    this.jwksUri = `${config.keycloak.url}/realms/${config.keycloak.realm}/protocol/openid-connect/certs`
+    // jwks-rsa caches signing keys per kid (default 5 entries, 10 min) and fetches the key set again when a token
+    // names an unknown kid, so a key rotation in Keycloak needs no restart. The rate limit bounds those fetches when
+    // tokens with unknown kids come in.
+    this.jwks = new JwksClient({
+      jwksUri: this.jwksUri,
+      timeout: config.keycloak.timeout,
+      cache: true,
+      rateLimit: true,
+      jwksRequestsPerMinute: AuthService.JWKS_REQUESTS_PER_MINUTE,
+    })
   }
 
-  // Used in jwt.verify to get the public key used to verify the JWT.
-  // The pkey is either taken from cache or retrieved from the open id endpoint
-  // and then cached.
+  // Used in jwt.verify to get the public key for the token's kid.
   private getKey = (header: jwt.JwtHeader, callback: jwt.SigningKeyCallback) => {
-    if (this.publicKey) {
-      callback(null, this.publicKey)
-      return
-    }
-
-    // as-per-standard uri where JWT key set can be found
-    const jwksUri = `${this.config.keycloak.url}/realms/${this.config.keycloak.realm}/protocol/openid-connect/certs`
-    logger.info(`fetching public key from  ${jwksUri}`)
-    // get the public key for the JWT in question
-    const client = new JwksClient({ jwksUri, timeout: this.config.keycloak.timeout })
-    client
+    this.jwks
       .getSigningKey(header.kid)
       .then((key) => {
-        this.publicKey = key.getPublicKey()
-        callback(null, this.publicKey)
-        logger.info(`fetched public key from  ${jwksUri}`)
+        this.logNewSigningKey(key.kid)
+        callback(null, key.getPublicKey())
       })
       .catch((err) => {
+        logger.error(`failed fetching signing key ${header.kid} from ${this.jwksUri}: ${err}`)
         callback(err)
-        logger.error(`failed fetching public key from  ${jwksUri}: ${JSON.stringify(err)}`)
       })
+  }
+
+  // The first key is logged as info, every later new kid as warning: it means Keycloak rotated its signing key (or
+  // has more than one active key).
+  private logNewSigningKey(kid: string) {
+    if (this.usedKids.has(kid)) return
+    if (this.usedKids.size === 0) {
+      logger.info(`verifying tokens with signing key ${kid} from ${this.jwksUri}`)
+    } else {
+      logger.warn(
+        `new signing key ${kid} from ${this.jwksUri} (key rotation in Keycloak?), keys used before: ${[...this.usedKids].join(', ')}`,
+      )
+    }
+    this.usedKids.add(kid)
   }
 
   /**
