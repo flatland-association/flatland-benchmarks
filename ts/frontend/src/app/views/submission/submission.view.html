@@ -21,6 +21,11 @@
   </button>
 </lib-content>
 }
+@if (ownSubmission) {
+  <lib-content>
+    <app-submitted-data class="w-full" [suite]="suite" [benchmark]="benchmark" [submission]="submission" [tests]="tests"></app-submitted-data>
+  </lib-content>
+}
   <lib-content>
     <div class="w-full pb-8">
       <h3 class="font-bold pb-2">Status</h3>

@@ -15,6 +15,7 @@ import { ContentComponent } from '@flatland-association/flatland-ui'
 import { Subscription } from 'rxjs'
 import { SiteHeadingComponent } from '../../components/site-heading/site-heading.component'
 import { SubmissionResultsComponent } from '../../components/submission-results/submission-results.component'
+import { SubmittedDataComponent } from '../../components/submitted-data/submitted-data.component'
 import { ApiService } from '../../features/api/api.service'
 import { AuthService } from '../../features/auth/auth.service'
 import { Customization, CustomizationService } from '../../features/customization/customization.service'
@@ -30,6 +31,7 @@ import { PublicResourcePipe } from '../../pipes/public-resource/public-resource.
     SiteHeadingComponent,
     PublicResourcePipe,
     SubmissionResultsComponent,
+    SubmittedDataComponent,
   ],
   templateUrl: './submission.view.html',
   styleUrl: './submission.view.scss',
@@ -44,7 +46,8 @@ export class SubmissionView implements OnInit, OnDestroy {
 
   suite?: SuiteDefinitionRow
   benchmark?: BenchmarkDefinitionRow
-  test?: TestDefinitionRow
+  /** The submission's tests, loaded for its own submitter only. */
+  tests: TestDefinitionRow[] = []
   submission?: SubmissionRow
   submissionScore?: SubmissionScore
   submissionStatuses?: SubmissionStatusRow[]
@@ -71,6 +74,13 @@ export class SubmissionView implements OnInit, OnDestroy {
         .then((submissions) => {
           this.submission = submissions?.at(0)
           this.ownSubmission = this.submission?.submitted_by === this.authService.userUuid
+          if (this.ownSubmission && this.submission?.test_ids.length) {
+            this.resourceService
+              .load('/definitions/tests/:test_ids', { params: { test_ids: this.submission.test_ids } })
+              .then((tests) => {
+                this.tests = (tests ?? []).filter((t) => !!t)
+              })
+          }
         })
       this.resourceService
         .load('/submissions/:submission_ids/statuses', { params: { submission_ids: submission_id } })
