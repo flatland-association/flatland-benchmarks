@@ -2,6 +2,7 @@ import { AuthRole } from '@common/interfaces'
 import type { Request } from 'express'
 import jwt, { JwtPayload } from 'jsonwebtoken'
 import { createHash, generateKeyPairSync, KeyObject } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { configuration } from '../config/config.mjs'
 import { defaults } from '../config/defaults.mjs'
@@ -161,7 +162,13 @@ describe('Auth Service', () => {
       expect(error?.message).not.toContain('\n')
     })
 
-    test.each<{ should: string; signingKeys: Record<string, string>; expected: string }>([
+    // the local realm's RSA certificate, as Keycloak's "Certificate" button shows it (vitest runs in ts/backend)
+    const realm = JSON.parse(readFileSync('../../docker/keycloak/flatland-realm.json', { encoding: 'utf8' }))
+    const realmCertificate: string = realm.components['org.keycloak.keys.KeyProvider'].find(
+      (component: { name: string }) => component.name === 'rsa-generated',
+    ).config.certificate[0]
+
+    test.each<{ should: string; signingKeys: unknown; expected: string }>([
       {
         should: 'should refuse to start without signing keys',
         signingKeys: {},
@@ -172,8 +179,24 @@ describe('Auth Service', () => {
         signingKeys: { 'some-kid': 'not a key' },
         expected: 'the value for kid "some-kid" is not a public key',
       },
+      {
+        should: 'should name the expected format for a certificate',
+        signingKeys: { 'some-kid': realmCertificate },
+        expected: 'expected the base64 SubjectPublicKeyInfo that Keycloak shows as "Public key", not its "Certificate"',
+      },
+      {
+        should: 'should refuse to start with a value that is not a string',
+        signingKeys: { 'some-kid': null },
+        expected:
+          'the value for kid "some-kid" is not a public key (expected the base64 SubjectPublicKeyInfo that Keycloak shows as "Public key", not its "Certificate"): got null',
+      },
+      {
+        should: 'should refuse to start when signing keys are not an object',
+        signingKeys: ['a-key'],
+        expected: 'keycloak.signingKeys must be an object that maps each kid to its public key',
+      },
     ])('$should', ({ signingKeys, expected }) => {
-      expect(() => new AuthService(configWith(signingKeys))).toThrow(expected)
+      expect(() => new AuthService(configWith(signingKeys as Record<string, string>))).toThrow(expected)
     })
 
     test('should warn when a key does not hash to its kid', () => {

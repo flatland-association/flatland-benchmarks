@@ -22,8 +22,11 @@ export class AuthService extends Service {
     logger.info(`verifying tokens with the signing keys ${[...this.signingKeys.keys()].join(', ')}`)
   }
 
-  private static parseSigningKeys(signingKeys: Record<string, string> | undefined) {
-    const entries = Object.entries(signingKeys ?? {})
+  private static parseSigningKeys(signingKeys: unknown) {
+    if (typeof signingKeys !== 'object' || signingKeys === null || Array.isArray(signingKeys)) {
+      throw new Error('keycloak.signingKeys must be an object that maps each kid to its public key')
+    }
+    const entries = Object.entries(signingKeys)
     if (entries.length === 0) {
       throw new Error(
         'keycloak.signingKeys is empty: add the realm\'s public signing key by kid (docs/ADMINISTRATION.md, "Rotating Keycloak\'s signing key")',
@@ -31,13 +34,20 @@ export class AuthService extends Service {
     }
     return new Map(
       entries.map(([kid, value]) => {
+        const notAPublicKey = (reason: string) =>
+          new Error(
+            `keycloak.signingKeys: the value for kid ${JSON.stringify(kid)} is not a public key (expected the base64 SubjectPublicKeyInfo that Keycloak shows as "Public key", not its "Certificate"): ${reason}`,
+          )
+        if (typeof value !== 'string') {
+          throw notAPublicKey(`got ${value === null ? 'null' : typeof value}`)
+        }
         // accept the bare base64 the admin console shows, and the same wrapped as a PEM public key
         const der = Buffer.from(value.replace(/-----(BEGIN|END) PUBLIC KEY-----|\s/g, ''), 'base64')
         let key: KeyObject
         try {
           key = createPublicKey({ key: der, format: 'der', type: 'spki' })
         } catch (err) {
-          throw new Error(`keycloak.signingKeys: the value for kid ${JSON.stringify(kid)} is not a public key: ${err}`)
+          throw notAPublicKey(`${err}`)
         }
         // Keycloak derives a generated key's kid from the key (base64url SHA-256 of its SubjectPublicKeyInfo); a
         // mismatch usually means a key pasted under the wrong kid. Keys imported with an explicit kid differ on purpose.
