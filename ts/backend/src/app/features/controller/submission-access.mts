@@ -2,9 +2,11 @@ import { SubmissionRow } from '@common/interfaces.js'
 import { Request } from 'express'
 import { JwtPayload } from 'jsonwebtoken'
 import { AuthService } from '../services/auth-service.mjs'
+import { SqlService } from '../services/sql-service.mjs'
 
 /**
- * Who may read what of a submission: only its submitter and admins read the fields below.
+ * Who may read what of a submission. Anyone reads published submissions, but only their submitter and admins read
+ * unpublished ones and the fields below.
  */
 
 /**
@@ -40,4 +42,15 @@ export function redactSubmissions(req: Request, auth: JwtPayload | null, rows: S
     }
     return redacted
   })
+}
+
+/** Returns those of the given submission IDs whose results the caller may read: published, own, or all for admins. */
+export async function readableSubmissionIds(req: Request, auth: JwtPayload | null, ids: string[]): Promise<string[]> {
+  if (isAdmin(req, auth)) return ids
+  const sql = SqlService.getInstance()
+  const rows = await sql.query<{ id: string }>`
+    SELECT id FROM submissions
+    WHERE id=ANY(${ids}) AND (published = true OR submitted_by = ${auth?.sub ?? null})
+  `
+  return rows.map((row) => row.id)
 }

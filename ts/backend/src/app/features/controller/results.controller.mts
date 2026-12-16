@@ -8,6 +8,7 @@ import { AuthService } from '../services/auth-service.mjs'
 import { SqlService } from '../services/sql-service.mjs'
 import { ControllerError } from './controller-utils.mjs'
 import { Controller, GetHandler, PostHandler } from './controller.mjs'
+import { readableSubmissionIds } from './submission-access.mjs'
 
 const logger = new Logger('results-controller')
 
@@ -31,7 +32,7 @@ export class ResultsController extends Controller {
    * @swagger
    * /results/submissions/{submission_ids}:
    *  get:
-   *    description: Get aggregated submission overall results.
+   *    description: Get aggregated submission overall results. Results of an unpublished submission only for its submitter and admins.
    *    parameters:
    *      - in: path
    *        name: submission_ids
@@ -95,11 +96,15 @@ export class ResultsController extends Controller {
    *                                        items:
    *                                          $ref: "#/components/schemas/Scoring"
    */
-  getSubmissionResults: GetHandler<'/results/submissions/:submission_ids'> = async (req, res) => {
-    const submissionIds = req.params.submission_ids.split(',')
+  getSubmissionResults: GetHandler<'/results/submissions/:submission_ids'> = async (req, res, _next, auth) => {
+    // unpublished submissions' results only for their submitter and admins
+    const submissionIds = await readableSubmissionIds(req, auth, req.params.submission_ids.split(','))
+    if (!submissionIds.length) {
+      this.respond(req, res, [])
+      return
+    }
 
     const authService = AuthService.getInstance()
-    const [auth, _] = await authService.authentication(req)
     const isAdmin = auth && authService.authorization(req, auth, ['Admin'])
 
     const aggregator = AggregatorService.getInstance()
@@ -129,7 +134,7 @@ export class ResultsController extends Controller {
    * @swagger
    * /results/submissions/{submission_id}/tests/{test_ids}:
    *  get:
-   *    description: Get submission results aggregated by test.
+   *    description: Get submission results aggregated by test. Results of an unpublished submission only for its submitter and admins.
    *    parameters:
    *      - in: path
    *        name: submission_id
@@ -186,16 +191,17 @@ export class ResultsController extends Controller {
    *                                  items:
    *                                    $ref: "#/components/schemas/Scoring"
    */
-  getTestResults: GetHandler<'/results/submissions/:submission_id/tests/:test_ids'> = async (req, res) => {
+  getTestResults: GetHandler<'/results/submissions/:submission_id/tests/:test_ids'> = async (req, res, _next, auth) => {
     const submissionId = req.params.submission_id
     const testIds = req.params.test_ids.split(',')
+    // unpublished submissions' results only for their submitter and admins
+    const readable = (await readableSubmissionIds(req, auth, [submissionId])).length > 0
 
     const authService = AuthService.getInstance()
-    const [auth, _] = await authService.authentication(req)
     const isAdmin = auth && authService.authorization(req, auth, ['Admin'])
 
     const aggregator = AggregatorService.getInstance()
-    const score = await aggregator.getSubmissionTestScore(submissionId, testIds)
+    const score = readable ? await aggregator.getSubmissionTestScore(submissionId, testIds) : []
 
     // filter child scores in COMPETITION
     const sql = SqlService.getInstance()
@@ -326,7 +332,7 @@ export class ResultsController extends Controller {
    * @swagger
    * /results/submissions/{submission_id}/scenarios/{scenario_ids}:
    *  get:
-   *    description: Get submission results for specific scenario.
+   *    description: Get submission results for specific scenario. Results of an unpublished submission only for its submitter and admins.
    *    parameters:
    *      - in: path
    *        name: submission_id
@@ -369,12 +375,19 @@ export class ResultsController extends Controller {
    *                            items:
    *                              $ref: "#/components/schemas/Scoring"
    */
-  getScenarioResults: GetHandler<'/results/submissions/:submission_id/scenarios/:scenario_ids'> = async (req, res) => {
+  getScenarioResults: GetHandler<'/results/submissions/:submission_id/scenarios/:scenario_ids'> = async (
+    req,
+    res,
+    _next,
+    auth,
+  ) => {
     const submissionId = req.params.submission_id
     const scenarioIds = req.params.scenario_ids.split(',')
+    // unpublished submissions' results only for their submitter and admins
+    const readable = (await readableSubmissionIds(req, auth, [submissionId])).length > 0
 
     const aggregator = AggregatorService.getInstance()
-    const score = await aggregator.getSubmissionScenarioScore(submissionId, scenarioIds)
+    const score = readable ? await aggregator.getSubmissionScenarioScore(submissionId, scenarioIds) : []
     this.respondAfterPresenceCheck(req, res, score, scenarioIds, 'scenario_id')
   }
 
