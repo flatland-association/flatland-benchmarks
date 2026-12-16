@@ -2,6 +2,7 @@ import { SubmissionRow } from '@common/interfaces'
 import { StripId } from '@common/utility-types'
 import { StatusCodes } from 'http-status-codes'
 import { MockInstance } from 'vitest'
+import { SUBMITTER_ONLY_FIELDS } from '../../src/app/features/controller/submission-access.mjs'
 import { SubmissionController } from '../../src/app/features/controller/submission.controller.mjs'
 import { Logger } from '../../src/app/features/logger/logger.mjs'
 import { CeleryService } from '../../src/app/features/services/celery-client-service.mjs'
@@ -37,17 +38,9 @@ const testSubmissionWithTags: StripId<SubmissionRow> = {
 // an admin who did not submit the test submissions (testAdminJwt shares testUserJwt's sub)
 const testOtherAdminJwt = { ...testAdminJwt, sub: '00000000-0000-0000-0000-000000000003' }
 
-const submitterOnlyFields = [
-  'submission_data_url',
-  'code_repository',
-  'submitted_by',
-  'submitted_by_username',
-  'scenario_ids',
-] as const
-
 function expectSubmitterOnlyFieldsRedacted(submission: SubmissionRow | undefined) {
   expect(submission).toBeDefined()
-  for (const field of submitterOnlyFields) {
+  for (const field of SUBMITTER_ONLY_FIELDS) {
     expect(submission?.[field], field).toBeNull()
   }
 }

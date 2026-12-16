@@ -1,6 +1,5 @@
 import { AuthRole, SubmissionRow, SubmissionStatusRow, TestDefinitionRow } from '@common/interfaces.js'
 import { StripId } from '@common/utility-types'
-import { Request } from 'express'
 import { StatusCodes } from 'http-status-codes'
 import { JwtPayload } from 'jsonwebtoken'
 import { configuration } from '../config/config.mjs'
@@ -10,6 +9,7 @@ import { CeleryService } from '../services/celery-client-service.mjs'
 import { SqlService } from '../services/sql-service.mjs'
 import { ControllerError } from './controller-utils.mjs'
 import { Controller, GetHandler, PatchHandler, PostHandler } from './controller.mjs'
+import { isAdmin, isSubmitter, redactSubmissions } from './submission-access.mjs'
 
 const logger = new Logger('submission-controller')
 
@@ -21,37 +21,6 @@ const PATCHABLE_FIELDS: ResourceFieldAccess<SubmissionRow> = {
   code_repository: ['User'],
   tags: ['User'],
   published: ['User'],
-}
-
-/**
- * Fields of a submission that only its submitter and admins may read. Every endpoint returning submission rows
- * passes them through `redactSubmissions`, which sets these fields to `null` for everyone else.
- */
-const SUBMITTER_ONLY_FIELDS = [
-  'submission_data_url',
-  'code_repository',
-  'submitted_by',
-  'submitted_by_username',
-  'scenario_ids',
-] as const satisfies readonly (keyof SubmissionRow)[]
-
-/** Whether the caller is the submission's submitter or an admin, and may read all of it. */
-function isSubmitterOrAdmin(req: Request, auth: JwtPayload | null, submittedBy: string | null | undefined) {
-  if (!auth) return false
-  if (submittedBy && submittedBy === auth.sub) return true
-  return AuthService.getInstance().authorization(req, auth, ['Admin'])
-}
-
-/** Returns the rows with the submitter-only fields set to `null` where the caller may not read them. */
-export function redactSubmissions(req: Request, auth: JwtPayload | null, rows: SubmissionRow[]): SubmissionRow[] {
-  return rows.map((row) => {
-    if (isSubmitterOrAdmin(req, auth, row.submitted_by)) return row
-    const redacted = { ...row }
-    for (const field of SUBMITTER_ONLY_FIELDS) {
-      redacted[field] = null
-    }
-    return redacted
-  })
 }
 
 export class SubmissionController extends Controller {
@@ -1132,10 +1101,11 @@ export class SubmissionController extends Controller {
       ORDER BY timestamp DESC
     `
     // newest first, so the first row seen per submission is its latest status
+    const admin = isAdmin(req, auth)
     const seen = new Set<string>()
     const statusRows: SubmissionStatusRow[] = []
     for (const { submitted_by, published, ...status } of rows) {
-      if (isSubmitterOrAdmin(req, auth, submitted_by)) {
+      if (admin || isSubmitter(auth, submitted_by)) {
         statusRows.push(status)
       } else if (published && !seen.has(status.submission_id)) {
         statusRows.push({ ...status, message: null })
