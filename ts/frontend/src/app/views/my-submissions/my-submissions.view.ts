@@ -77,9 +77,9 @@ export class MySubmissionsView implements OnInit {
             cells: [
               { text: submission.name },
               submittedForCell(submission, suite, benchmark, tests ?? []),
-              { text: submission.submission_data_url ?? 'N/A' },
+              { text: submission.submission_data_url || 'N/A' },
               { text: submittedAtStr },
-              { text: submission.tags ?? 'N/A' },
+              { text: submission.tags || 'N/A' },
               { text: statusStr },
               isSubmissionScored ? { scorings: score!.scorings } : { text: '⚠️' },
             ],

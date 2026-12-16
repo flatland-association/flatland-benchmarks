@@ -39,9 +39,9 @@ describe('submittedForCell', () => {
 })
 
 describe('MySubmissionsView', () => {
-  it('should show the submission data URL and the KPIs', async () => {
+  async function renderView(row: SubmissionRow) {
     const resourceService = {
-      load: (endpoint: string) => Promise.resolve(endpoint === '/submissions/own' ? [submission] : []),
+      load: (endpoint: string) => Promise.resolve(endpoint === '/submissions/own' ? [row] : []),
       loadGrouped: (endpoint: string) =>
         Promise.resolve(
           {
@@ -65,11 +65,22 @@ describe('MySubmissionsView', () => {
     fixture.detectChanges()
     await fixture.whenStable()
     await new Promise((resolve) => setTimeout(resolve))
-    const view = fixture.componentInstance
+    return fixture.componentInstance
+  }
+
+  it('should show the submission data URL and the KPIs', async () => {
+    const view = await renderView(submission)
     const titles = view.columns.map((c) => c.title)
     const row = view.rows[0]
     expect(row.cells[titles.indexOf('Submitted for')].text).toBe('Campaign / Objective / KPI 1, KPI 2')
     expect(row.cells[titles.indexOf('Submission data')].text).toBe('https://example.com/model.zip')
     expect(row.routerLink).toEqual(['/', 'suites', 's', 'b', 'submissions', 'x'])
+  })
+
+  it('should show "N/A" for an empty data URL and empty tags', async () => {
+    const view = await renderView({ ...submission, submission_data_url: '', tags: '' })
+    const titles = view.columns.map((c) => c.title)
+    expect(view.rows[0].cells[titles.indexOf('Submission data')].text).toBe('N/A')
+    expect(view.rows[0].cells[titles.indexOf('Track/Tags')].text).toBe('N/A')
   })
 })
