@@ -80,4 +80,5 @@ kid of a generated key): usually a key pasted under the wrong kid. Keys imported
 cause the same warning on purpose.
 
 The local stack (`docker-compose.yml`) imports `docker/keycloak/flatland-realm.json`, whose RSA key is pinned in
-`ts/backend/src/config/config.jsonc` and `docker/config-demo.jsonc`.
+`ts/backend/src/config/config.jsonc`, `docker/config-demo.jsonc` and `docker/config-isolated-services.jsonc`. A change
+of that key needs all three; the backend's integration tests derive it from the realm file.
