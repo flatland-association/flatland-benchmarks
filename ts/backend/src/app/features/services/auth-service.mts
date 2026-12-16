@@ -8,6 +8,12 @@ import { Service } from './service.mjs'
 
 const logger = new Logger('auth-service')
 
+/**
+ * The key ID (kid) Keycloak gives a generated key: base64url SHA-256 of its SubjectPublicKeyInfo (DER), as
+ * `KeyUtils.createKeyId` in Keycloak's source. Keys imported into Keycloak with an explicit kid differ.
+ */
+export const keycloakKeyId = (spki: Buffer) => createHash('sha256').update(spki).digest('base64url')
+
 export class AuthService extends Service {
   /** The public keys from `keycloak.signingKeys`, by kid. Fixed for the life of the process. */
   private readonly signingKeys: Map<string, KeyObject>
@@ -49,9 +55,8 @@ export class AuthService extends Service {
         } catch (err) {
           throw notAPublicKey(`${err}`)
         }
-        // Keycloak derives a generated key's kid from the key (base64url SHA-256 of its SubjectPublicKeyInfo); a
-        // mismatch usually means a key pasted under the wrong kid. Keys imported with an explicit kid differ on purpose.
-        if (createHash('sha256').update(der).digest('base64url') !== kid) {
+        // a mismatch usually means a key pasted under the wrong kid; keys imported with an explicit kid differ on purpose
+        if (keycloakKeyId(der) !== kid) {
           logger.warn(`keycloak.signingKeys: the key for kid ${JSON.stringify(kid)} does not hash to that kid`)
         }
         return [kid, key] as const

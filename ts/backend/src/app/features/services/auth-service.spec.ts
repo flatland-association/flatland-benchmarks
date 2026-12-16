@@ -1,13 +1,13 @@
 import { AuthRole } from '@common/interfaces'
 import type { Request } from 'express'
 import jwt, { JwtPayload } from 'jsonwebtoken'
-import { createHash, generateKeyPairSync, KeyObject } from 'node:crypto'
+import { generateKeyPairSync, KeyObject } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { configuration } from '../config/config.mjs'
 import { defaults } from '../config/defaults.mjs'
 import { Logger } from '../logger/logger.mjs'
-import { AuthService } from './auth-service.mjs'
+import { AuthService, keycloakKeyId } from './auth-service.mjs'
 
 describe('Auth Service', () => {
   const testJwtPayload = {
@@ -19,7 +19,7 @@ describe('Auth Service', () => {
   const makeKey = () => {
     const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
     const spki = publicKey.export({ type: 'spki', format: 'der' })
-    return { kid: createHash('sha256').update(spki).digest('base64url'), privateKey, spki: spki.toString('base64') }
+    return { kid: keycloakKeyId(spki), privateKey, spki: spki.toString('base64') }
   }
   type TestKey = ReturnType<typeof makeKey>
   const keyA = makeKey()

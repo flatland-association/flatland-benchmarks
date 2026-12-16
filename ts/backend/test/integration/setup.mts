@@ -1,10 +1,11 @@
 import { parse } from 'dotenv'
 import JSON5 from 'json5'
-import { createHash, X509Certificate } from 'node:crypto'
+import { X509Certificate } from 'node:crypto'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { DockerComposeEnvironment, StartedDockerComposeEnvironment } from 'testcontainers'
 import { defaults } from '../../src/app/features/config/defaults.mjs'
+import { keycloakKeyId } from '../../src/app/features/services/auth-service.mjs'
 
 /*
 This global setup file is used to boot a Docker environment that runs in
@@ -59,19 +60,22 @@ export async function getTestConfig() {
   return testConfig
 }
 
-// returns the RSA signing key of the realm the test stack imports, by kid as Keycloak derives it (base64url SHA-256
-// of the SubjectPublicKeyInfo), in the format of `keycloak.signingKeys`
+// returns the RSA signing key of the realm the test stack imports, by kid as Keycloak derives it, in the format of
+// `keycloak.signingKeys`
 async function getTestRealmSigningKeys() {
   const realmFile = path.join(composeFilePath, 'docker/keycloak/flatland-realm.json')
   const realm = JSON.parse(await fs.readFile(realmFile, { encoding: 'utf8' }))
   const provider = realm.components['org.keycloak.keys.KeyProvider'].find(
     (component: { name: string }) => component.name === 'rsa-generated',
   )
+  if (!provider) {
+    throw new Error(`${realmFile} has no "rsa-generated" key provider to pin for the tests`)
+  }
   const spki = new X509Certificate(Buffer.from(provider.config.certificate[0], 'base64')).publicKey.export({
     type: 'spki',
     format: 'der',
   })
-  return { [createHash('sha256').update(spki).digest('base64url')]: spki.toString('base64') }
+  return { [keycloakKeyId(spki)]: spki.toString('base64') }
 }
 
 // returns the base URL of the test broker's management API
