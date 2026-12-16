@@ -21,6 +21,11 @@
   </button>
 </lib-content>
 }
+@if (canUnpublishSubmission()) {
+<lib-content>
+  <app-unpublish-submission [benchmark]="benchmark" (unpublish)="unpublish()"></app-unpublish-submission>
+</lib-content>
+}
 @if (ownSubmission) {
   <lib-content>
     <app-submitted-data class="w-full" [suite]="suite" [benchmark]="benchmark" [submission]="submission" [tests]="tests"></app-submitted-data>

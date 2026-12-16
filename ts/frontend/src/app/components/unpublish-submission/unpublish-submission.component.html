@@ -1,0 +1,13 @@
+@if (deadlinePassed) {
+  <p class="mb-4" [id]="noteId" data-unpublish-deadline-passed>
+    The submission deadline passed on {{ benchmark?.deadline | date: 'dd/MM/yyyy HH:mm' : 'UTC' }} UTC.
+    @if (isAdmin) {
+      As an admin, you can still unpublish.
+    } @else {
+      Submissions can no longer be unpublished.
+    }
+  </p>
+}
+<button class="bg-primary-500 hover:bg-primary-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary-500"
+        type="button" [disabled]="deadlinePassed && !isAdmin" [attr.aria-describedby]="deadlinePassed ? noteId : null"
+        (click)="unpublish.emit()" data-btn-unpublish>Unpublish submission</button>
