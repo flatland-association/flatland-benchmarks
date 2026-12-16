@@ -3,7 +3,7 @@
 > **Status:** plan of 2026-12-16, draft. Based on `main` `02b3aa7` (local `origin/main` as of the user's last fetch).
 > Issue [#759](https://github.com/flatland-association/flatland-benchmarks/issues/759) ("Public API returns
 > submitters' submission data URLs, user IDs and status messages to anyone", chenkins). Branch
-> `759-redact-submission-fields`, no PR yet. Open questions: none (§9.1).
+> `759-redact-submission-fields`, PR [#761](https://github.com/flatland-association/flatland-benchmarks/pull/761). Open questions: none (§9.1).
 >
 > **Why:** the submission endpoints return every column of published submissions, and the full status history of
 > any submission, to anyone, also without logging in. A submission data URL can be a private download of a
@@ -43,6 +43,8 @@ Requirements:
   scenario page).
 - **REQ-7** The UI never shows a hidden or missing value as `null` or as an empty cell, but as "N/A" (added by chenkins,
   2026-12-16). Today that is the status message on other users' submission pages; #760 follows the same rule.
+- **REQ-8** The results of an unpublished submission are only for its submitter and admins, as the submission itself
+  (`GET /submissions/:submission_ids`) and its statuses (added from F-1, 2026-12-16).
 
 ### 1.2 Quality goals (non-functional requirements)
 
@@ -98,6 +100,8 @@ Not checked in code; they hold by construction of the deployments.
 
 - The orchestrators post statuses with an `Admin` client or as the submitter (as today, `postSubmissionStatus`), and
   read only their own submissions' statuses (the railway integration test submits and reads with the same client).
+- Whoever completes or reviews other users' unpublished submissions (e.g. a human factors researcher for an
+  interactive-loop KPI) has the `Admin` role; otherwise they no longer see those submissions' results (REQ-8).
 - No external tool relies on reading other users' submission data URLs or status messages through the public API.
 
 ## 3. Context and scope (checked 2026-12-16 on `main` `02b3aa7`)
@@ -134,8 +138,8 @@ Not checked in code; they hold by construction of the deployments.
 - Tests: `ts/backend/test/integration/submission.controller.spec.ts` (JWTs `testUserJwt`, `testOtherUserJwt`,
   `testAdminJwt` with the same `sub` as `testUserJwt`, and no user).
 
-Scope: the six handlers above and their tests, and the status message cell (REQ-7); no schema change, no frontend
-logic change.
+Scope: the six handlers above and their tests, the status message cell (REQ-7), and the three results endpoints for
+submissions (REQ-8, `results.controller.mts:98,189,372`); no schema change, no frontend logic change.
 
 ## 4. Solution strategy
 
@@ -188,6 +192,7 @@ tests and by opening a published submission without login on the local stack. Th
 | REQ-5 | Tests per caller | the rows above | ✅ integration tests | - |
 | REQ-6 | Frontend for others | frontend unit tests; a published submission's page without login on the local stack shows results and the latest status | ✅ frontend unit tests 51 of 51; the page check on the local stack is open | - |
 | REQ-7 | "N/A" instead of `null` | the status table's message cell falls back to "N/A" (`submission.view.html`) | ✅ code review | - |
+| REQ-8 | Results of unpublished submissions | the three results endpoints for the unpublished seed submission, as no user and another user: empty or 404; as its submitter and as an admin: the scores | ✅ integration tests; both "hide" tests fail with the check removed | - |
 | NFR-1 | Secure by default | the tests fail if a handler skips the redaction (checked by removing the call once) | ✅ 6 of the new tests fail with the redaction removed | - |
 | NFR-2 | Compatible | the existing integration tests (owner, admin) and the e2e test pass unchanged | ✅ integration tests 140 of 143 (the 3 failures need RabbitMQ, untouched code); e2e open | - |
 
@@ -212,6 +217,16 @@ tests and by opening a published submission without login on the local stack. Th
 - The frontend's status table then shows one row (the latest status) on other users' pages; the owner's page is
   unchanged. A missing message shows as "N/A" (REQ-7), for the owner too (e.g. the automatic `SUBMITTED`). #760
   builds on this.
+
+### 4.5 Results of unpublished submissions (REQ-8; F-1)
+
+- `readableSubmissionIds(req, auth, ids)` keeps the IDs of published submissions, the caller's own, and all of them
+  for admins. The three results endpoints for one or more submissions use it: the overall results leave unreadable
+  submissions out; the test and scenario results answer as for a missing submission (404, dev.002).
+- The leaderboards and campaign overviews already count only published submissions (`AggregatorService`); unchanged.
+- The access helpers (`SUBMITTER_ONLY_FIELDS`, `isAdmin`, `isSubmitter`, `redactSubmissions`,
+  `readableSubmissionIds`) live in `submission-access.mts`, shared by the submission and results controllers and the
+  tests (F-2, F-5); the admin role is checked once per request.
 
 ## 5. Building block view
 
@@ -244,6 +259,8 @@ second in one function next to the handlers makes it hard to forget (DP-1, DP-3)
 |---|---|---|
 | `redactSubmissions` | Decides which fields of a submission the caller may see. Not for deciding which submissions are listed; the queries do that. | 🟩 added: other users and anonymous visitors no longer see a submission's data URL, repository, submitter or scenario restriction. |
 | `SubmissionController` handlers | Serve and change submissions. Not for scoring or results. | 🟨 modified: every response with submissions goes through the redaction. |
+| `submission-access` | Decides who may read a submission, its submitter-only fields and its results. Not for writes; the handlers check those. | 🟩 added: one place for the read rules of submissions, statuses and results. |
+| `ResultsController` submission results | Serve the scores of one or more submissions. Not the leaderboards. | 🟨 modified: the scores of an unpublished submission are only for its submitter and admins. |
 | `getStubmissionStatuses` | Serves a submission's status history. Not for posting statuses. | 🟨 modified: only the submitter and admins see the history and messages; others see the latest status of published submissions. |
 
 **Important interfaces:** `GET /submissions`, `GET /submissions/:submission_ids` (fields `null` for others),
@@ -275,6 +292,10 @@ other users:
   models accept `null`. Compatibility is deliberately not kept: the exposure is the bug.
 - `GET /submissions/:submission_ids/statuses`: only the latest status, without message, of published submissions;
   nothing for unpublished ones. The frontend shows that one row (§4.4).
+- `GET /results/submissions/:submission_ids` leaves out, and the test and scenario results endpoints answer 404 for,
+  unpublished submissions of other users. Affected: users without the `Admin` role who view or evaluate others'
+  unpublished submissions, e.g. a human factors researcher completing an interactive-loop submission (§2.2). The
+  orchestrators read results with the client that submitted, or after publishing. S-5.
 - TypeScript: `SubmissionRow.submission_data_url` is `string | null`; code that reads it must handle `null` (none in
   the repo today). Steps S-2 and S-3.
 
@@ -310,7 +331,21 @@ None open.
 
 *Findings from code reviews, PR comments and TODOs, with their status and the commits that fix them.*
 
-None yet.
+PR [#761](https://github.com/flatland-association/flatland-benchmarks/pull/761), based on `main` 02b3aa7. Code review
+findings (F-1–F-5) were added on 2026-12-16, at 729a4b5; their line numbers refer to it. Fixed: ✅ fixed, ⏭️ taken
+over by a follow-up (§1.4), `—` dropped, `⚠️` resolved on GitHub without a code change and without a reason; empty
+is open. "resolved" in Source marks threads resolved and checkboxes ticked on GitHub; ❌ next to ✅ marks a finding
+fixed in the code whose PR comment is not resolved yet.
+
+| Fixed | ID | Source | Category | Severity | Finding | Commit message |
+|---|---|---|---|---|---|---|
+| ✅ | F-1 | code review | security | medium | `ts/backend/src/app/features/controller/results.controller.mts:98,189,372`: the results endpoints return the scores of an unpublished submission to anyone who knows its ID; they don't check `published` or the submitter, as `getSubmissionByUuid` and now the statuses do. Not changed by this PR (on `main` too); the IDs are random UUIDs, so it needs a leaked ID. Fixed in 5fc4cae (S-5). | fix(backend): return results of unpublished submissions only to the submitter and admins. |
+| ✅ | F-2 | code review | performance | low | `ts/backend/src/app/features/controller/submission.controller.mts:39-42,48,1138`: `isSubmitterOrAdmin` checks the admin role once per row, so a list of 500 submissions makes 500 role checks and 500 debug log lines for anonymous callers. Check the role once per request and pass the result. Fixed in d65295e (S-4). | refactor(backend): check the admin role once per request when redacting submissions. |
+| ✅ | F-3 | code review | test-coverage | low | `ts/backend/test/integration/submission.controller.spec.ts:364,389,612`: the `test.each` tests `return` when the submission wasn't created, so they pass silently instead of being skipped like the other tests. Use `test.for`, which passes the test context, and call `skip()`. Fixed in e6a84a0 (S-6). | test(backend): skip the caller tests when the test submission is missing, as the other tests do. |
+| ✅ | F-4 | code review | docs | low | `ts/backend/src/app/features/controller/submission.controller.mts:1118`: the swagger of `GET /submissions/{submission_ids}/statuses` doesn't mark `message` as nullable, though it is `null` for other callers now (and for statuses posted without one). fab-clientlib's model already accepts `null` (`Optional`), so only the docs are off. Fixed in bf3eaa8 (S-7). | docs(backend): mark the status message nullable in the statuses API docs. |
+| ✅ | F-5 | code review | style | low | `ts/backend/test/integration/submission.controller.spec.ts:40`: the test repeats the list of submitter-only fields instead of importing the controller's, so a field added to one list is missed by the other. Export the list and import it in the test. Fixed in d65295e (S-4). | refactor(backend): share the list of submitter-only fields between the controller and its tests. |
+
+Issue references: the PR fixes #759 ("Fixes #759" in the PR body); no code or comment on the branch references it.
 
 ## 10. Glossary
 
@@ -336,7 +371,11 @@ None yet.
 |---|---|---|---|---|---|---|---|---|
 | ✅ S-1 | - | This plan. | docs | low | docs(plans): plan returning submitters' data and status messages only to the submitter and admins. | 1d324bd | - | - |
 | ✅ S-2 | - | `redactSubmissions` in every handler returning submissions, `submission_data_url` nullable, swagger, integration tests per caller, `docs/ARCHITECTURE.md` access rows; breaking for anonymous readers (§8.2). | security | high | fix(backend): return submission data URLs, repositories and submitters only to the submitter and admins. | dbe9402 | S-1 | - |
-| 💡 S-3 | - | Statuses by caller, "N/A" for a missing message (REQ-7), integration tests, `docs/ARCHITECTURE.md` row; breaking for anonymous readers (§8.2). | security | high | fix(backend): return the full status history only to the submitter and admins. |  | S-1 | - |
+| ✅ S-3 | - | Statuses by caller, "N/A" for a missing message (REQ-7), integration tests, `docs/ARCHITECTURE.md` row; breaking for anonymous readers (§8.2). | security | high | fix(backend): return the full status history only to the submitter and admins. | 729a4b5 | S-1 | - |
+| ✅ S-4 | F-2, F-5 | Move the read rules into `submission-access.mts`, check the admin role once per request, import the field list in the tests. | refactor | low | refactor(backend): check the admin role once per request when redacting submissions. | d65295e | S-3 | - |
+| ✅ S-5 | F-1 | Results of unpublished submissions only for the submitter and admins (§4.5), integration tests; breaking for non-admin readers of others' unpublished results (§8.2). | security | medium | fix(backend): return results of unpublished submissions only to the submitter and admins. | 5fc4cae | S-4 | - |
+| ✅ S-6 | F-3 | `test.for` with `skip()` for the caller tests. | test-coverage | low | test(backend): skip the caller tests when the test submission is missing, as the other tests do. | e6a84a0 | S-4 | - |
+| ✅ S-7 | F-4 | Status `message` nullable in the statuses API docs. | docs | low | docs(backend): mark the status message nullable in the statuses API docs. | bf3eaa8 | S-3 | - |
 
 ## 12. Change inventory
 
@@ -349,6 +388,7 @@ None yet.
 | File | Adds |
 |---|---|
 | `docs/plans/redact-submission-fields.md` | This plan. |
+| `ts/backend/src/app/features/controller/submission-access.mts` | `SUBMITTER_ONLY_FIELDS`, `isAdmin`, `isSubmitter`, `redactSubmissions`, `readableSubmissionIds` (§4.5). |
 
 ### 12.2 Modified files
 
@@ -357,10 +397,12 @@ None yet.
 | File | Changes |
 |---|---|
 | `ts/backend/src/app/features/controller/submission.controller.mts` | `redactSubmissions`, called in the five handlers; `getStubmissionStatuses` by caller; swagger JSDoc; `getSubmissionByUuid` uses the passed `auth`. |
+| `ts/backend/src/app/features/controller/results.controller.mts` | `getSubmissionResults`, `getTestResults`, `getScenarioResults` use `readableSubmissionIds` and the `auth` passed by the base controller; swagger descriptions. |
+| `ts/backend/test/integration/results.controller.spec.ts` | Results of an unpublished submission per caller. |
 | `ts/common/interfaces.ts` | `SubmissionRow.submission_data_url: string \| null`. |
 | `ts/backend/test/integration/submission.controller.spec.ts` | Tests for no user, other user, owner and admin, per endpoint. |
 | `ts/frontend/src/app/views/submission/submission.view.html` | Status message cell: "N/A" instead of an empty cell. |
-| `docs/ARCHITECTURE.md` | "Setups" table: rows for reading submission details and status messages. |
+| `docs/ARCHITECTURE.md` | "Setups" table: rows for reading submission details, status messages and results of unpublished submissions. |
 
 Unchanged on purpose: the rest of the frontend (it reads only `submitted_by`, for its owner), fab-clientlib (fields already
 `Optional`), the database schema, the routes and their roles, the orchestrators.
