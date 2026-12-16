@@ -847,6 +847,26 @@ describe.sequential('Submission controller', () => {
       expect(row.published).toBe(true)
     })
 
+    test('should accept unpublishing an unpublished submission after the deadline', async () => {
+      const sql = SqlService.getInstance()
+      const createRes = await deadlineController.testPost(
+        '/submissions/skip_enqueue',
+        { body: testSubmission },
+        testUserJwt,
+      )
+      assertApiResponse(createRes)
+      const id = createRes.body.body.id
+      await sql.query`UPDATE benchmarks SET deadline = NOW() - INTERVAL '1 second' WHERE id = ${deadlineBenchmarkId}`
+      const res = await deadlineController.testPatch(
+        '/submissions/:submission_ids',
+        { params: { submission_ids: id }, body: { published: false, tags: 'late' } },
+        testUserJwt,
+      )
+      assertApiResponse(res)
+      expect(res.body.body.at(0)?.published).toBe(false)
+      expect(res.body.body.at(0)?.tags).toBe('late')
+    })
+
     test('should allow admin to unpublish after the deadline', async () => {
       const sql = SqlService.getInstance()
       const id = await createPublishedSubmission()

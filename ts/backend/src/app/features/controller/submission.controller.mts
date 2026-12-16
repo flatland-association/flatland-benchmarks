@@ -926,12 +926,14 @@ export class SubmissionController extends Controller {
           throw new ControllerError('Cannot patch field', key, StatusCodes.FORBIDDEN)
         }
       })
-      // once a benchmark's deadline passed, its submissions stay published, unless an admin unpublishes them
+      // once a benchmark's deadline passed, its submissions stay published, unless an admin unpublishes them;
+      // submissions that are already unpublished stay so without an error
       if (submissionRow.published === false && !authService.authorization(req, auth, ['Admin'])) {
         const closed = await sql.query`
           SELECT submissions.id FROM submissions
           JOIN benchmarks ON benchmarks.id = submissions.benchmark_id
-          WHERE submissions.id=ANY(${uuids}) AND benchmarks.deadline IS NOT NULL AND NOW() > benchmarks.deadline
+          WHERE submissions.id=ANY(${uuids}) AND submissions.published
+            AND benchmarks.deadline IS NOT NULL AND NOW() > benchmarks.deadline
         `
         if (closed.length) {
           this.respondError(
