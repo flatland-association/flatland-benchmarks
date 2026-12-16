@@ -605,6 +605,52 @@ describe.sequential('Submission controller', () => {
     expect(res.body.body.at(2)?.status).toBe('SUBMITTED')
   })
 
+  test.each([
+    ['no user', undefined],
+    ['other user', testOtherUserJwt],
+  ])('should list only the latest status, without message, of a published submission (%s)', async (_, jwt) => {
+    if (!submissionUuid) return
+    const res = await controller.testGet(
+      `/submissions/:submission_ids/statuses`,
+      { params: { submission_ids: submissionUuid } },
+      jwt,
+    )
+    assertApiResponse(res)
+    expect(res.body.body).toHaveLength(1)
+    expect(res.body.body.at(0)?.status).toBe('STARTED')
+    expect(res.body.body.at(0)?.message).toBeNull()
+  })
+
+  test('should list all statuses with messages to an admin who did not submit', async ({ skip }) => {
+    if (!submissionUuid) skip()
+    const res = await controller.testGet(
+      `/submissions/:submission_ids/statuses`,
+      { params: { submission_ids: submissionUuid } },
+      testOtherAdminJwt,
+    )
+    assertApiResponse(res)
+    expect(res.body.body).toHaveLength(3)
+    expect(res.body.body.at(0)?.message).toBe('continuing')
+  })
+
+  test('should list no statuses of an unpublished submission to another user', async ({ skip }) => {
+    if (!restrictedSubmissionUuid) skip()
+    const own = await controller.testGet(
+      `/submissions/:submission_ids/statuses`,
+      { params: { submission_ids: restrictedSubmissionUuid } },
+      testUserJwt,
+    )
+    assertApiResponse(own)
+    expect(own.body.body.length).toBeGreaterThan(0)
+    const other = await controller.testGet(
+      `/submissions/:submission_ids/statuses`,
+      { params: { submission_ids: restrictedSubmissionUuid } },
+      testOtherUserJwt,
+    )
+    assertApiResponse(other)
+    expect(other.body.body).toHaveLength(0)
+  })
+
   test('should fail post submissions with two large value', async () => {
     const testSubmission: StripId<SubmissionRow> = {
       benchmark_id: '20ccc7c1-034c-4880-8946-bffc3fed1359',

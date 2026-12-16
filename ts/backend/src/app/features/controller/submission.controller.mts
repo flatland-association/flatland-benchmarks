@@ -1076,7 +1076,12 @@ export class SubmissionController extends Controller {
    * @swagger
    * /submissions/{submission_ids}/statuses:
    *  get:
-   *    description: Returns submission statuses.
+   *    description: Returns submission statuses, newest first. The submitter and admins get all statuses with their
+   *      messages; others get only the newest status of a published submission, without its message, and nothing for
+   *      an unpublished one.
+   *    security:
+   *      - {}
+   *      - oauth2: [user]
    *    parameters:
    *      - in: path
    *        name: submission_ids
@@ -1116,14 +1121,27 @@ export class SubmissionController extends Controller {
    *                          timestamp:
    *                            type: string
    */
-  getStubmissionStatuses: GetHandler<'/submissions/:submission_ids/statuses'> = async (req, res) => {
+  getStubmissionStatuses: GetHandler<'/submissions/:submission_ids/statuses'> = async (req, res, _next, auth) => {
     const uuids = req.params.submission_ids.split(',')
     const sql = SqlService.getInstance()
-    const statusRows = await sql.query<SubmissionStatusRow>`
-      SELECT * FROM submission_statuses
+    const rows = await sql.query<SubmissionStatusRow & { submitted_by: string | null; published: boolean | null }>`
+      SELECT submission_statuses.*, submissions.submitted_by, submissions.published
+      FROM submission_statuses
+      JOIN submissions ON submissions.id = submission_statuses.submission_id
       WHERE submission_id=ANY(${uuids})
       ORDER BY timestamp DESC
     `
+    // newest first, so the first row seen per submission is its latest status
+    const seen = new Set<string>()
+    const statusRows: SubmissionStatusRow[] = []
+    for (const { submitted_by, published, ...status } of rows) {
+      if (isSubmitterOrAdmin(req, auth, submitted_by)) {
+        statusRows.push(status)
+      } else if (published && !seen.has(status.submission_id)) {
+        statusRows.push({ ...status, message: null })
+      }
+      seen.add(status.submission_id)
+    }
     this.respond(req, res, statusRows)
   }
 

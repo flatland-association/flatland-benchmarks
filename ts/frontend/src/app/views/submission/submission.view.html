@@ -30,7 +30,7 @@
         <tr>
           <td>{{ status.timestamp | date:'dd/MM/yyyy HH:mm' }} [{{ status.timestamp | date:'z' }}]</td>
           <td> {{ status.status }}</td>
-          <td>{{status.message ?? '' }}</td>
+          <td>{{ status.message ?? 'N/A' }}</td>
         </tr>
         }
         </tbody>

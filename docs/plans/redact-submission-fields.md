@@ -41,6 +41,8 @@ Requirements:
 - **REQ-5** Integration tests for anonymous, other-user, owner and admin callers.
 - **REQ-6** The frontend keeps working for other users and anonymous visitors (leaderboards, submission page,
   scenario page).
+- **REQ-7** The UI never shows a hidden or missing value as `null` or as an empty cell, but as "N/A" (added by chenkins,
+  2026-12-16). Today that is the status message on other users' submission pages; #760 follows the same rule.
 
 ### 1.2 Quality goals (non-functional requirements)
 
@@ -132,7 +134,8 @@ Not checked in code; they hold by construction of the deployments.
 - Tests: `ts/backend/test/integration/submission.controller.spec.ts` (JWTs `testUserJwt`, `testOtherUserJwt`,
   `testAdminJwt` with the same `sub` as `testUserJwt`, and no user).
 
-Scope: the six handlers above and their tests; no schema change, no frontend logic change.
+Scope: the six handlers above and their tests, and the status message cell (REQ-7); no schema change, no frontend
+logic change.
 
 ## 4. Solution strategy
 
@@ -173,18 +176,20 @@ Not new on purpose: no new endpoint, no schema change, no new role; the routes a
 *How each requirement and quality goal is shown to work: tests, CI checks, before and after screenshots.*
 
 Screenshots: none; the visible effect (statuses on other users' submission pages) is checked by the integration
-tests and by opening a published submission without login on the local stack.
+tests and by opening a published submission without login on the local stack. The integration tests ran on
+2026-12-16 with `test-integration-no-setup` against a local PostgreSQL with the Flyway migrations applied.
 
 | ID | Requirement | Test or check | Result | Screenshots |
 |---|---|---|---|---|
-| REQ-1 | Fields hidden from others | `GET /submissions` and `GET /submissions/:id` of a published submission, as no user and as `testOtherUserJwt`: the five fields are `null` |  | - |
-| REQ-2 | Owner and admin see them | the same requests as `testUserJwt` (owner) and as `testAdminJwt` on another user's submission: the fields are set; `/own`, `/all`, `PATCH` unchanged |  | - |
-| REQ-3 | Statuses by caller | owner: full history (the existing test); admin on another user's submission: full; other user and no user on a published submission: one status, `message` `null`; on an unpublished one: `[]` |  | - |
-| REQ-4 | One function | code review: every handler returning submission rows calls it; a unit test of the function |  | - |
-| REQ-5 | Tests per caller | the rows above |  | - |
-| REQ-6 | Frontend for others | frontend unit tests; a published submission's page without login on the local stack shows results and the latest status |  | - |
-| NFR-1 | Secure by default | the tests fail if a handler skips the redaction (checked by removing the call once) |  | - |
-| NFR-2 | Compatible | the existing integration tests (owner, admin) and the e2e test pass unchanged |  | - |
+| REQ-1 | Fields hidden from others | `GET /submissions` and `GET /submissions/:id` of a published submission, as no user and as `testOtherUserJwt`: the five fields are `null` | ✅ integration tests | - |
+| REQ-2 | Owner and admin see them | the same requests as `testUserJwt` (owner) and as `testAdminJwt` on another user's submission: the fields are set; `/own`, `/all`, `PATCH` unchanged | ✅ integration tests | - |
+| REQ-3 | Statuses by caller | owner: full history (the existing test); admin on another user's submission: full; other user and no user on a published submission: one status, `message` `null`; on an unpublished one: `[]` | ✅ integration tests | - |
+| REQ-4 | One function | code review: every handler returning submission rows calls `redactSubmissions`; the rows above fail when it is skipped | ✅ the five handlers call it | - |
+| REQ-5 | Tests per caller | the rows above | ✅ integration tests | - |
+| REQ-6 | Frontend for others | frontend unit tests; a published submission's page without login on the local stack shows results and the latest status | ✅ frontend unit tests 51 of 51; the page check on the local stack is open | - |
+| REQ-7 | "N/A" instead of `null` | the status table's message cell falls back to "N/A" (`submission.view.html`) | ✅ code review | - |
+| NFR-1 | Secure by default | the tests fail if a handler skips the redaction (checked by removing the call once) | ✅ 6 of the new tests fail with the redaction removed | - |
+| NFR-2 | Compatible | the existing integration tests (owner, admin) and the e2e test pass unchanged | ✅ integration tests 140 of 143 (the 3 failures need RabbitMQ, untouched code); e2e open | - |
 
 ### 4.3 Redacting submission rows (REQ-1, REQ-2, REQ-4; Q-1)
 
@@ -205,7 +210,8 @@ tests and by opening a published submission without login on the local stack.
   submission: owner or `Admin` get all its statuses; others get only the newest, with `message` `null`, if the
   submission is published, and none otherwise.
 - The frontend's status table then shows one row (the latest status) on other users' pages; the owner's page is
-  unchanged. #760 builds on this.
+  unchanged. A missing message shows as "N/A" (REQ-7), for the owner too (e.g. the automatic `SUBMITTED`). #760
+  builds on this.
 
 ## 5. Building block view
 
@@ -297,6 +303,7 @@ None open.
 | Date | Decision | Why | Consequences |
 |---|---|---|---|
 | 2026-12-16 | ✅ Fields and statuses as in issue #759 (chenkins): five fields for owner and admins only; other callers get the latest status of published submissions, without message. | The exposure verified on both live sites (§3). | REQ-1–REQ-3; breaking for anonymous API readers (§8.2). |
+| 2026-12-16 | ✅ The UI shows "N/A" for a hidden or missing value, never `null` or an empty cell (chenkins, REQ-7). | A blank or `null` reads as an error. | The status message cell changes in S-3; #760 follows the rule. |
 | 2026-12-16 | ✅ Hidden fields are `null`, not left out (Q-1, §4.3). | Keeps one `SubmissionRow` type for all callers; fab-clientlib already reads the fields as `Optional`. Leaving them out would need a second response type. | `submission_data_url` becomes nullable in `ts/common/interfaces.ts` (§8.2). |
 
 ### 9.3 Code Review Findings
@@ -327,9 +334,9 @@ None yet.
 
 | ID | Findings | Step | Category | Severity | Commit message | Commit(s) | Needs | Blocked by |
 |---|---|---|---|---|---|---|---|---|
-| 💡 S-1 | - | This plan. | docs | low | docs(plans): plan returning submitters' data and status messages only to the submitter and admins. |  | - | - |
-| 💡 S-2 | - | `redactSubmissions` in every handler returning submissions, `submission_data_url` nullable, swagger, integration tests per caller, `docs/ARCHITECTURE.md` access rows; breaking for anonymous readers (§8.2). | security | high | fix(backend): return submission data URLs, repositories and submitters only to the submitter and admins. |  | S-1 | - |
-| 💡 S-3 | - | Statuses by caller, integration tests, `docs/ARCHITECTURE.md` row; breaking for anonymous readers (§8.2). | security | high | fix(backend): return the full status history only to the submitter and admins. |  | S-1 | - |
+| ✅ S-1 | - | This plan. | docs | low | docs(plans): plan returning submitters' data and status messages only to the submitter and admins. | 1d324bd | - | - |
+| ✅ S-2 | - | `redactSubmissions` in every handler returning submissions, `submission_data_url` nullable, swagger, integration tests per caller, `docs/ARCHITECTURE.md` access rows; breaking for anonymous readers (§8.2). | security | high | fix(backend): return submission data URLs, repositories and submitters only to the submitter and admins. | dbe9402 | S-1 | - |
+| 💡 S-3 | - | Statuses by caller, "N/A" for a missing message (REQ-7), integration tests, `docs/ARCHITECTURE.md` row; breaking for anonymous readers (§8.2). | security | high | fix(backend): return the full status history only to the submitter and admins. |  | S-1 | - |
 
 ## 12. Change inventory
 
@@ -352,7 +359,8 @@ None yet.
 | `ts/backend/src/app/features/controller/submission.controller.mts` | `redactSubmissions`, called in the five handlers; `getStubmissionStatuses` by caller; swagger JSDoc; `getSubmissionByUuid` uses the passed `auth`. |
 | `ts/common/interfaces.ts` | `SubmissionRow.submission_data_url: string \| null`. |
 | `ts/backend/test/integration/submission.controller.spec.ts` | Tests for no user, other user, owner and admin, per endpoint. |
+| `ts/frontend/src/app/views/submission/submission.view.html` | Status message cell: "N/A" instead of an empty cell. |
 | `docs/ARCHITECTURE.md` | "Setups" table: rows for reading submission details and status messages. |
 
-Unchanged on purpose: the frontend (it reads only `submitted_by`, for its owner), fab-clientlib (fields already
+Unchanged on purpose: the rest of the frontend (it reads only `submitted_by`, for its owner), fab-clientlib (fields already
 `Optional`), the database schema, the routes and their roles, the orchestrators.
