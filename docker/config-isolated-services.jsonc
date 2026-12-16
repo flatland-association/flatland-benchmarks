@@ -32,6 +32,11 @@
   "keycloak": {
     "url": "http://localhost:8081", // http[s]://[host][:port]
     "realm": "flatland",
+    // realm public signing keys by kid (docs/ADMINISTRATION.md, "Rotating Keycloak's signing key"); this one is the
+    // RSA key of docker/keycloak/flatland-realm.json
+    "signingKeys": {
+      "6-4Sb6R5hEDz9RTp7rslN-1vPwZZXF-QhwBMXedVigM": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwYi64iKg9LTV6RLea6/veGU532Yfppe3OSqpuRzw4t2V0K0yjuyWdVHE4MvE7jKASrKhSgHMcwpVmLSjr7b57ZP6EKfFGYmO083cjhZ8xTJkNlZLLfohWIq1M3LIeC/NQejjqrsK+IREuom4ESYfmi3LciDMy5/woakDJDzg+lNID2wdjlzT4ktcpC/cPMbD/MAK7n7fL80ssmnXVUYmseVhhWzitolGigbs051dpoXtJ5C7MibCib8HeE0ggH5pVPkEUfLOm5RC4GW4+pg5H+o3Vvam2r/CC5ISxQq8MbTIP/ieI6ge6J/E6eTHnUmSg3lEjTXe6hGv0BVMo8cb5QIDAQAB"
+    },
     "timeout": 30000 // ms
   }
 }

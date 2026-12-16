@@ -29,7 +29,9 @@ describe('Config', () => {
     const config = loadConfig('../backend/src/config/config.jsonc')
     // ensure file was loaded from disk
     expect(json5ParseMock).toBeCalledTimes(1)
-    // ensure contents are fine
-    expect(config).toEqual(defaults)
+    // ensure contents are fine: they match the defaults, except for the local realm's signing key, which has no
+    // default, so that a deployment without keys fails at startup
+    expect(Object.keys(config.keycloak.signingKeys)).toHaveLength(1)
+    expect({ ...config, keycloak: { ...config.keycloak, signingKeys: {} } }).toEqual(defaults)
   })
 })

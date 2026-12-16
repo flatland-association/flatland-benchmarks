@@ -1,7 +1,7 @@
 import { AuthRole } from '@common/interfaces'
 import type { Request } from 'express'
 import jwt, { JwtPayload, VerifyCallback } from 'jsonwebtoken'
-import { JwksClient } from 'jwks-rsa'
+import { createHash, createPublicKey, KeyObject } from 'node:crypto'
 import { configuration } from '../config/config.mjs'
 import { Logger } from '../logger/logger.mjs'
 import { Service } from './service.mjs'
@@ -9,56 +9,55 @@ import { Service } from './service.mjs'
 const logger = new Logger('auth-service')
 
 export class AuthService extends Service {
-  /** Upper bound of key set fetches per minute for tokens whose kid is not cached. */
-  static readonly JWKS_REQUESTS_PER_MINUTE = 10
+  /** The public keys from `keycloak.signingKeys`, by kid. Fixed for the life of the process. */
+  private readonly signingKeys: Map<string, KeyObject>
 
-  private readonly jwksUri: string
-  private readonly jwks: JwksClient
-  /** kids of the signing keys used so far; only keys from Keycloak's key set get here. */
-  private readonly usedKids = new Set<string>()
-
+  /**
+   * @throws Error if `keycloak.signingKeys` is empty or holds a value that is not a public key, so a misconfigured
+   * backend fails at startup instead of rejecting every token.
+   */
   constructor(config: configuration) {
     super(config)
-    // as-per-standard uri where JWT key set can be found
-    this.jwksUri = `${config.keycloak.url}/realms/${config.keycloak.realm}/protocol/openid-connect/certs`
-    // jwks-rsa caches signing keys per kid (default 5 entries, 10 min) and fetches the key set again when a token
-    // names an unknown kid, so a key rotation in Keycloak needs no restart. The rate limit bounds those fetches when
-    // tokens with unknown kids come in.
-    this.jwks = new JwksClient({
-      jwksUri: this.jwksUri,
-      timeout: config.keycloak.timeout,
-      cache: true,
-      rateLimit: true,
-      jwksRequestsPerMinute: AuthService.JWKS_REQUESTS_PER_MINUTE,
-    })
+    this.signingKeys = AuthService.parseSigningKeys(config.keycloak.signingKeys)
+    logger.info(`verifying tokens with the signing keys ${[...this.signingKeys.keys()].join(', ')}`)
   }
 
-  // Used in jwt.verify to get the public key for the token's kid.
-  private getKey = (header: jwt.JwtHeader, callback: jwt.SigningKeyCallback) => {
-    this.jwks
-      .getSigningKey(header.kid)
-      .then((key) => {
-        this.logNewSigningKey(key.kid)
-        callback(null, key.getPublicKey())
-      })
-      .catch((err) => {
-        logger.error(`failed fetching signing key ${header.kid} from ${this.jwksUri}: ${err}`)
-        callback(err)
-      })
-  }
-
-  // The first key is logged as info, every later new kid as warning: it means Keycloak rotated its signing key (or
-  // has more than one active key).
-  private logNewSigningKey(kid: string) {
-    if (this.usedKids.has(kid)) return
-    if (this.usedKids.size === 0) {
-      logger.info(`verifying tokens with signing key ${kid} from ${this.jwksUri}`)
-    } else {
-      logger.warn(
-        `new signing key ${kid} from ${this.jwksUri} (key rotation in Keycloak?), keys used before: ${[...this.usedKids].join(', ')}`,
+  private static parseSigningKeys(signingKeys: Record<string, string> | undefined) {
+    const entries = Object.entries(signingKeys ?? {})
+    if (entries.length === 0) {
+      throw new Error(
+        'keycloak.signingKeys is empty: add the realm\'s public signing key by kid (docs/ADMINISTRATION.md, "Rotating Keycloak\'s signing key")',
       )
     }
-    this.usedKids.add(kid)
+    return new Map(
+      entries.map(([kid, value]) => {
+        // accept the bare base64 the admin console shows, and the same wrapped as a PEM public key
+        const der = Buffer.from(value.replace(/-----(BEGIN|END) PUBLIC KEY-----|\s/g, ''), 'base64')
+        let key: KeyObject
+        try {
+          key = createPublicKey({ key: der, format: 'der', type: 'spki' })
+        } catch (err) {
+          throw new Error(`keycloak.signingKeys: the value for kid ${JSON.stringify(kid)} is not a public key: ${err}`)
+        }
+        // Keycloak derives a generated key's kid from the key (base64url SHA-256 of its SubjectPublicKeyInfo); a
+        // mismatch usually means a key pasted under the wrong kid. Keys imported with an explicit kid differ on purpose.
+        if (createHash('sha256').update(der).digest('base64url') !== kid) {
+          logger.warn(`keycloak.signingKeys: the key for kid ${JSON.stringify(kid)} does not hash to that kid`)
+        }
+        return [kid, key] as const
+      }),
+    )
+  }
+
+  // Used in jwt.verify to get the public key for the token's kid. Tokens with another kid are rejected without
+  // contacting Keycloak.
+  private getKey = (header: jwt.JwtHeader, callback: jwt.SigningKeyCallback) => {
+    const key = header.kid === undefined ? undefined : this.signingKeys.get(header.kid)
+    if (key) {
+      callback(null, key)
+    } else {
+      callback(new Error(`no signing key with kid ${JSON.stringify(header.kid)} in keycloak.signingKeys`))
+    }
   }
 
   /**

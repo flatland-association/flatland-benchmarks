@@ -1,13 +1,16 @@
-# Accept new Keycloak signing keys without a backend restart (#740)
+# Verify tokens only with the signing keys pinned in the configuration (#740)
 
-> **Status:** plan of 2026-12-15, built by 2026-12-15 (tests green, uncommitted, unreviewed). Based on `main` `1208d1d3`. Issue
+> **Status:** plan of 2026-12-15, revised 2026-12-16 (pinned keys, Q-1 revisited), built by 2026-12-16 (S-1
+> committed; S-2, S-3 built, uncommitted). Based on `main` `1208d1d3`. Issue
 > [#740](https://github.com/flatland-association/flatland-benchmarks/issues/740) ("Backend caches the first Keycloak
 > signing key forever, so tokens fail with "invalid signature" after a key rotation", chenkins). Branch
-> `fix/740-jwks-key-rotation`, PR: none yet. Open questions: none (§9.1).
+> `fix/740-jwks-key-rotation`, PR [#756](https://github.com/flatland-association/flatland-benchmarks/pull/756). Open
+> questions: none (§9.1).
 >
-> **Why:** after a signing key rotation in Keycloak every request fails with "invalid signature" until each backend
-> deployment (fab, fab-int, ai4realnet, ai4realnet-int, …) is restarted by hand. The backend should pick up the new
-> key by itself.
+> **Why:** the backend keeps the first Keycloak key it fetched and ignores the token's `kid`, so after a key rotation
+> every request fails with "invalid signature" until each deployment is restarted, and nobody sees it coming. With
+> the keys pinned in the configuration, a rotation becomes a planned rollout: the new key is deployed before Keycloak
+> signs with it, and the backend never fetches keys at runtime.
 
 ## 1. Introduction and goals
 
@@ -21,23 +24,22 @@
 > against that key, and its `kid` header is never checked […] When the realm's signing key changes (a key rotation in
 > Keycloak, or a new active key provider), every request fails until the backend is restarted […]
 >
-> **Proposed fix:** Drop the self-made cache. `jwks-rsa` already caches keys per `kid` and fetches the key set again
-> when an unknown `kid` comes in. Create the client once […]
->
-> **Tests:** A token signed with key A verifies. Then the key set served by the mocked endpoint switches to key B, and
-> a token signed with B (with B's `kid`) verifies without restarting the service. A token with an unknown `kid` is
-> rejected, and the number of key set fetches stays within the rate limit.
->
 > **Acceptance criteria:** After a signing key rotation in Keycloak, new tokens are accepted without restarting the
 > backend. Tokens signed with a key that is no longer in the key set are rejected.
 
-Requirements:
+Requirements (changed 2026-12-16 by Q-1 revisited: the issue's first acceptance criterion is replaced by a planned
+rollout, REQ-1):
 
-- **REQ-1** After a signing key rotation in Keycloak, tokens signed with the new key are accepted without a restart.
-- **REQ-2** Tokens signed with a key that is no longer in the key set are rejected (once its cache entry expired, §2.1).
-- **REQ-3** Tokens with an unknown `kid` are rejected, and the key set fetches they cause are rate limited.
-- **REQ-4** Unit tests show REQ-1 to REQ-3 against a served key set that changes.
-- **REQ-5** A key rotation is logged once per process at warning level (added 2026-12-16 by chenkins, Q-1).
+- **REQ-1** A token is verified with the key its `kid` names, from the keys pinned in `keycloak.signingKeys`. A new
+  Keycloak key is accepted once it is pinned and rolled out, without a code change; old and new key work side by side
+  during a rotation.
+- **REQ-2** Tokens with a `kid` that is not pinned (or without `kid`) are rejected, without contacting Keycloak.
+- **REQ-3** The backend refuses to start when `keycloak.signingKeys` is empty or holds a value that is not a public
+  key.
+- **REQ-4** Unit tests show REQ-1 to REQ-3.
+- **REQ-5** ~~A key rotation is logged once per process at warning level~~ (added 2026-12-16, superseded the same day
+  by Q-1 revisited): the backend logs the pinned `kid`s at startup, and warns when a key does not hash to its `kid`.
+- **REQ-6** The rotation procedure is documented for administrators (added 2026-12-16 with Q-1 revisited).
 
 ### 1.2 Quality goals (non-functional requirements)
 
@@ -45,8 +47,8 @@ Requirements:
 
 | ID | Priority | Quality goal | Scenario |
 |---|---|---|---|
-| NFR-1 | 1 | Bounded load on Keycloak | A client sending tokens with random `kid`s makes the backend fetch the key set at most 10 times per minute. |
-| NFR-2 | 2 | No extra latency for known keys | A token whose `kid` was seen in the last 10 minutes is verified without a request to Keycloak. |
+| NFR-1 | 1 | No runtime dependency on Keycloak for verification | Keycloak is down or slow: tokens it issued before keep verifying; tokens with junk `kid`s cause no request to Keycloak. |
+| NFR-2 | 2 | Misconfiguration fails loudly | A deployment rolled out without `keycloak.signingKeys` does not start, instead of rejecting every token. |
 
 ### 1.3 Stakeholders
 
@@ -54,8 +56,8 @@ Requirements:
 
 | Role | Name | Expectations |
 |---|---|---|
-| Reporter, operator of the deployments | chenkins | Key rotations in Keycloak need no `kubectl rollout restart` of the backends. |
-| Backend maintainers / reviewers | FAB maintainers | A small fix with tests, no change to the API or the configuration. |
+| Reporter, operator of the deployments | chenkins | Key rotations are a documented, controlled rollout instead of an outage. |
+| Backend maintainers / reviewers | FAB maintainers | A small fix with tests; one new configuration key. |
 | Users of the web UI and `fab-clientlib` | - | No "invalid signature" errors after a key rotation. |
 
 ### 1.4 Follow-ups (not in this PR)
@@ -64,8 +66,7 @@ Requirements:
 
 | Follow-up | Why not in this PR | From | Findings | Issue |
 |---|---|---|---|---|
-| Revoke a removed key at once instead of after the cache's 10 minutes. | Needs a cache flush on rotation or a shorter `cacheMaxAge`; key removal after a compromise is rare and done together with a restart anyway. | §2.1 | - | - |
-| Make cache age and rate limit configurable in `config.jsonc`. | The library defaults fit Keycloak's rotation; no deployment needs other values yet (Q-1). | Q-1 | - | - |
+| Remove `keycloak.url`, `realm` and `timeout` from the backend's configuration. | The backend no longer reads them; `ts/backend/test/integration/setup.mts` still rewrites `keycloak.url`, and the deployments' configurations carry them. A cleanup across repos. | §2.1 | - | - |
 
 ## 2. Constraints
 
@@ -73,22 +74,21 @@ Requirements:
 
 | ID | Constraint | Kind | Explanation |
 |---|---|---|---|
-| C-1 | `jwks-rsa` `^3.2.0` (installed 3.2.2) and `jsonwebtoken` `^9.0.3` stay. | technical | Both are already dependencies; the fix uses only options `jwks-rsa` documents. |
-| C-2 | `AuthService.authentication(req)` keeps its signature and result `[payload, error]`. | technical | `Controller` and the test adapters (`controller.test-adapter.mts`, `server.spec.ts`, `controller.spec.ts`) rely on it. |
-| C-3 | Keycloak's key set stays at `<url>/realms/<realm>/protocol/openid-connect/certs`. | technical | Standard OIDC endpoint; built from `config.keycloak.url`/`realm` as before. |
+| C-1 | `jsonwebtoken` `^9.0.3` stays the verifier. | technical | Its key callback gets the token header, so the `kid` lookup fits in; it refuses `HS*` tokens for an RSA public key. |
+| C-2 | `AuthService.authentication(req)` keeps its signature and result `[payload, error]`. | technical | `Controller` and the test adapters rely on it. |
+| C-3 | The backend's settings come from `config.jsonc` only, merged with `defaults.mts`. | technical | There is no environment variable mechanism (only `FAB_VERSION`); each deployment mounts its own `config.jsonc`. |
+| C-4 | Each deployment's `config.jsonc` lives outside this repo. | organisational | The operator adds the key to every deployment before rolling out this change (§8.2). |
 
 ### 2.1 Limitations
 
 *What the built code gets wrong or ignores, each with the TODO or issue that tracks it.*
 
-The code keeps no list of its own (no `TODO`s); the constructor's comment names the cache and the rate limit.
+The code keeps no list of its own (no `TODO`s).
 
-- A key removed from the key set is still accepted for up to 10 minutes (`jwks-rsa`'s `cacheMaxAge` default) after it
-  was last fetched. §1.4, first row.
-- A flood of tokens with unknown `kid`s uses up the 10 fetches per minute; a legitimately new key arriving in that
-  minute is rejected ("Too many requests to the JWKS endpoint") until the next minute. The backend fetches only on
-  demand, so this can hit right after a rotation.
-- The cache holds 5 keys (`cacheMaxEntries` default); more active keys than that cause extra fetches, not errors.
+- A key activated in Keycloak before it is pinned and rolled out makes every new token fail, as today. The procedure
+  in `docs/ADMINISTRATION.md` prevents it; nothing checks it.
+- A removed or compromised key is rejected only once each backend runs with the new configuration.
+- `keycloak.url`, `realm` and `timeout` stay in the configuration but are unused by the backend (§1.4).
 
 ### 2.2 Assumptions
 
@@ -96,13 +96,14 @@ The code keeps no list of its own (no `TODO`s); the constructor's comment names 
 
 Not checked in code; they hold by construction of Keycloak's realm keys and of the deployments.
 
-- Keycloak sets a `kid` on every token and every key of the key set (it does for all its key providers). A token
-  without `kid` is accepted only while the key set has exactly one key (`jwks-rsa`'s rule).
-- Keycloak changes the signing key only by an admin or setup action (a new or regenerated key provider, a changed
-  priority, a disabled key, a re-created realm); it has no scheduled rotation. So the warning (REQ-5) means such an
-  action, not a fault.
-- One `AuthService` per process (`AuthService.create(config)` in `main.mts`); each backend replica has its own cache
-  and its own rate limit.
+- Keycloak sets a `kid` on every token (it does for all its key providers).
+- Keycloak changes the signing key only by an admin action (a new or regenerated key provider, a changed priority, a
+  disabled key, a re-created realm); it has no scheduled rotation
+  ([Keycloak: Rotating keys](https://www.keycloak.org/docs/latest/server_admin/index.html#rotating-keys)). So every
+  rotation can be prepared by a rollout.
+- The local stack imports `docker/keycloak/flatland-realm.json`, whose RSA key carries no explicit `kid`; Keycloak
+  derives it as base64url SHA-256 of the public key's SubjectPublicKeyInfo (`KeyUtils.createKeyId` in Keycloak's
+  source). The pinned local `kid` relies on that; CI's integration tests check it.
 
 ## 3. Context and scope (checked 2026-12-15 on `main` `1208d1d3`)
 
@@ -110,94 +111,102 @@ Not checked in code; they hold by construction of Keycloak's realm keys and of t
 
 - `ts/backend/src/app/features/services/auth-service.mts`, `AuthService`:
   - `getKey(header, callback)` is the key callback of `jwt.verify`. If `this.publicKey` is set it returns it, whatever
-    `header.kid` says. Otherwise it creates a new `JwksClient` (`jwksUri`, `timeout`), calls
-    `getSigningKey(header.kid)` and keeps the result in `this.publicKey` until the process ends.
+    `header.kid` says. Otherwise it creates a `JwksClient` (`jwks-rsa`) for `<keycloak.url>/realms/<realm>/protocol/
+    openid-connect/certs`, fetches the key for `header.kid` and keeps it until the process ends. This is the only
+    call from the backend to Keycloak; nothing else reads `config.keycloak.url`/`realm`/`timeout`.
   - `authentication(req)` reads the bearer token and resolves `[payload, null]` or `[null, error]`;
     `authorization(...)` checks roles. Both stay.
-- `jwks-rsa` 3.2.2 `JwksClient`: with `cache: true` (its default) it memoizes `getSigningKey` per `kid`
-  (`lru-memoizer`, 5 entries, 10 min; errors are not cached); with `rateLimit: true` the uncached calls go through a
-  token bucket (`jwksRequestsPerMinute`, default 10). Both wrappers are bound per instance in the constructor, which
-  is why a client created per call (as today) has an empty cache every time.
-- `auth-service.spec.ts` mocks `JwksClient.prototype.getSigningKey` with `mockResolvedValueOnce`. Once the client is
-  built in the constructor, that prototype spy no longer reaches the instance's wrapped `getSigningKey`.
-- Callers: `Controller` via `AuthService.getInstance().authentication(...)`; tests mock `authentication` or
-  `getInstance`, never `getKey`.
+- `defaults.mts` and `config.jsonc` hold `keycloak.url`, `realm`, `audience`, `timeout`; `loadConfig` fills missing
+  keys from the defaults. `docker/config-demo.jsonc` is the backend's configuration in `docker-compose.yml`;
+  `docker/config-isolated-services.jsonc` is a variant of it. The image ships no `config.jsonc`.
+- Tests: `auth-service.spec.ts` (HS256 tokens, mocked `JwksClient`); the integration tests build their configuration
+  from the defaults (`getTestConfig()` in `test/integration/setup.mts`) and create an `AuthService`;
+  `config.spec.ts` checks that `config.jsonc` equals the defaults.
+- `jwks-rsa` is a root dependency used only by `AuthService`.
 
-Scope: the change replaces `getKey`'s cache and moves the `JwksClient` into the constructor; `authentication` and
-`authorization` only read it. The configuration (`config.jsonc`'s `keycloak`) is unchanged.
+Scope: the change replaces the key lookup and its configuration; `authentication` and `authorization` only use it.
+The frontend's login (`angular-oauth2-oidc` against Keycloak) is not touched.
 
 ## 4. Solution strategy
 
 *The fundamental choices and why, the rules the design follows, how it is verified, and the design of each part.*
 
-Use `jwks-rsa` as it is meant to be used: one `JwksClient` per `AuthService`, with its per-`kid` cache and rate
-limit, as the issue proposes.
+The realm's public keys are configuration, like the database password: pinned per deployment, read and checked at
+startup, never fetched. A rotation is the procedure of §4.4.
 
 | Quality goal | Scenario | Solution approach | Details |
 |---|---|---|---|
-| NFR-1 | Random `kid`s | `rateLimit: true`, `jwksRequestsPerMinute: 10` | §4.3 |
-| NFR-2 | Known `kid` | `cache: true`, one client per service | §4.3 |
+| NFR-1 | Keycloak down, junk `kid`s | Keys from `config.jsonc`, a `kid` → key map in memory | §4.3 |
+| NFR-2 | Configuration without keys | Constructor throws, `main.mts` exits | §4.3 |
 
 ### 4.1 Design principles
 
 *The rules the design follows, each with its decision, the concepts it reuses instead of building new ones, and what
 is not new on purpose.*
 
-- **DP-1 The token's `kid` selects the key.** No key is used for a token that names another `kid`.
-- **DP-2 Key caching belongs to `jwks-rsa`.** `AuthService` keeps no key state of its own, only the client. (Q-1)
-- **DP-3 Library defaults unless a deployment needs otherwise.** Cache size and age are `jwks-rsa`'s; only the rate
-  limit is spelled out, as `AuthService.JWKS_REQUESTS_PER_MINUTE`, so the test can name it. (Q-1)
+- **DP-1 The token's `kid` selects the key.** No key is used for a token that names another `kid`, or none.
+- **DP-2 The deployment decides which keys it trusts.** The backend never learns keys at runtime; a new key is trusted
+  only after it is pinned and rolled out. (Q-1 revisited)
+- **DP-3 Fail at startup, not per request.** A missing or malformed key stops the backend with an error naming the
+  setting. (Q-1 revisited)
 
 Reused concepts:
 
 | Need | Reused concept | Instead of |
 |---|---|---|
-| Cache keys per `kid` with expiry | `jwks-rsa`'s `cache` option (`lru-memoizer`) | the field `publicKey`, or a map of our own |
-| Bound fetches for unknown `kid`s | `jwks-rsa`'s `rateLimit` option (`limiter`) | a throttle of our own |
-| Serve a changing key set in tests | `node:http` server on a random port, `node:crypto` RSA keys | a new dev dependency (`nock`, `msw`) (Q-2) |
+| Per-deployment key list | `config.jsonc` with `defaults.mts` (`loadConfig`) | an environment variable mechanism of its own |
+| Key parsing and checks | `node:crypto` `createPublicKey` (SubjectPublicKeyInfo DER) | `jwks-rsa`, a JWK parser |
+| Algorithm check | `jsonwebtoken`'s key type check (RSA key → RS/PS algorithms only) | an `algorithms` list of our own |
+| Key format | the "Public key" Keycloak's admin console shows (base64 SubjectPublicKeyInfo; PEM also accepted) | JWK or certificate formats |
 
-Not new on purpose: no new configuration keys, no new endpoint, no new dependency; `authentication`'s result shape and
-error messages (`jsonwebtoken`'s) stay.
+Not new on purpose: no new endpoint, no new dependency (one removed), `authentication`'s result shape and
+`jsonwebtoken`'s error messages stay.
 
 ### 4.2 Verification
 
 *How each requirement and quality goal is shown to work: tests, CI checks, before and after screenshots.*
 
-Screenshots: none, nothing visible changes. All checks are unit tests in `auth-service.spec.ts` (vitest), run by
-`npm run test-unit` in `ts/backend/` and CI's backend job. Run 2026-12-15: 91 of 91 unit tests pass, `npm run check`
-(swagger, `tsc`, ESLint) clean. Against `main`'s `auth-service.mts` the three new tests fail (B rejected, removed A
-accepted, no rate limit), so they cover the bug.
+Screenshots: none, nothing visible changes. Unit tests in `auth-service.spec.ts` and `config.spec.ts` (vitest), run
+by `npm run test-unit` in `ts/backend/` and CI's backend job; the integration tests and the compose-based jobs run
+against the local realm with its pinned key. Run 2026-12-16: 97 of 97 unit tests pass, `npm run check` and
+`npm run build` clean. Integration tests not run locally (no Docker); CI shows whether the pinned local `kid` matches
+Keycloak's.
 
 | ID | Requirement | Test or check | Result | Screenshots |
 |---|---|---|---|---|
-| REQ-1 | New key accepted without restart | "should accept tokens signed with a new key without restart" | pass | - |
-| REQ-2 | Removed key rejected | "should reject tokens signed with a removed key once its cache entry expired" (fakes `Date` 11 min ahead) | pass | - |
-| REQ-3 | Unknown `kid` rejected, fetches limited | "should reject tokens with an unknown kid and rate limit the key set fetches" (20 tokens, exactly 10 fetches) | pass | - |
-| REQ-4 | Tests | the three tests above, plus the existing table adapted (§4.4) | pass | - |
-| REQ-5 | Rotation logged as warning | REQ-1's test spies on `Logger.prototype.warn`: no warning for the first key, one for key B, none for later tokens | pass | - |
-| NFR-1 | ≤ 10 fetches per minute | REQ-3's test | pass | - |
-| NFR-2 | Known `kid` without fetch | REQ-1's test (third token: fetch count stays 2) | pass | - |
+| REQ-1 | Token verified with the pinned key its `kid` names | "should accept valid token", "should accept tokens of every pinned key, e.g. the old and the new one during a rotation", "should accept a key given as PEM"; CI's integration and compose jobs | unit: pass; CI: pending | - |
+| REQ-2 | Unpinned or missing `kid` rejected | "should reject token with a kid that is not pinned", "should reject token without kid", "should reject tokens of a key removed from the configuration", "should reject forged token" | pass | - |
+| REQ-3 | Refuses to start | "should refuse to start without signing keys", "should refuse to start with a value that is not a public key" | pass | - |
+| REQ-4 | Tests | the tests above, plus "should reject token signed with HS256 and a pinned public key as secret", "should quote the kid of a rejected token in its error" | pass | - |
+| REQ-5 | Startup log, `kid` check | "should warn when a key does not hash to its kid" | pass | - |
+| REQ-6 | Rotation documented | `docs/ADMINISTRATION.md`, "Rotating Keycloak's signing key" | review | - |
+| NFR-1 | No call to Keycloak | `jwks-rsa` removed; `AuthService` imports no HTTP client | pass | - |
+| NFR-2 | Fails loudly | REQ-3's tests; `main.mts` creates `AuthService` at startup | pass | - |
 
-### 4.3 One `JwksClient` per `AuthService` (REQ-1, REQ-2, REQ-3; Q-1)
+### 4.3 Pinned keys in `AuthService` (REQ-1, REQ-2, REQ-3, REQ-5; Q-1)
 
-- The constructor builds `jwksUri` and `this.jwks = new JwksClient({ jwksUri, timeout, cache: true, rateLimit: true,
-  jwksRequestsPerMinute: AuthService.JWKS_REQUESTS_PER_MINUTE })`.
-- `getKey` calls `this.jwks.getSigningKey(header.kid)` and hands the public key or the error to `jwt.verify`'s
-  callback.
-- `logNewSigningKey(kid)` keeps the `kid`s used so far (`usedKids`): the first one is logged as info, every later new
-  one as warning ("new signing key … (key rotation in Keycloak?), keys used before: …"), once per process (REQ-5). Only
-  keys found in Keycloak's key set reach it, so the set stays as small as the realm's keys over the process's life.
-- The error log now names the `kid` and logs the error as text (`${err}`): `JSON.stringify` of an `Error` drops its
-  message. The info logs "fetching/fetched public key" go, since the client decides when it fetches.
+- `defaults.mts`: `keycloak.signingKeys: {}` (`Record<string, string>`, `kid` → base64 SubjectPublicKeyInfo). The
+  default is empty on purpose, so a deployment without keys fails (DP-3).
+- `AuthService`'s constructor parses each value with `createPublicKey` (PEM headers and whitespace stripped first)
+  into `signingKeys: Map<string, KeyObject>`, throws on an empty list or a value that is not a public key, warns when
+  a key's base64url SHA-256 differs from its `kid`, and logs the pinned `kid`s.
+- `getKey` looks up `header.kid` and calls back with the key, or with "no signing key with kid `<kid as JSON>` in
+  keycloak.signingKeys". The JSON quoting keeps a `kid` with newlines out of the log lines (F-3).
+- `jwks-rsa` is removed from `package.json` (S-3).
 
-### 4.4 Tests (REQ-4; Q-2)
+### 4.4 Rotation procedure (REQ-6)
 
-- New `describe('signing key rotation')`: a `node:http` server on `127.0.0.1:0` serves `{ keys: [...] }` from
-  `servedKeys` and counts requests; three RSA keys (`key-a`, `key-b`, `key-unknown`) from `generateKeyPairSync`; each
-  test builds its own `new AuthService(config)`, so cache and rate limit start empty.
-- Existing table: the spy moves from `JwksClient.prototype.getSigningKey` to `getSigningKeys` (called through `this`
-  below the per-instance wrappers), as `mockResolvedValue` with a `mockRestore()` after each case, so no leftover
-  `Once` value leaks into the next test.
+`docs/ADMINISTRATION.md`, "Rotating Keycloak's signing key": add the new key in Keycloak with a lower priority, pin
+it in every deployment next to the old one and roll out, raise its priority, and remove the old key after the access
+tokens signed with it expired. A compromised key is removed from Keycloak and from the configuration at once.
+
+### 4.5 Tests (REQ-4)
+
+- `auth-service.spec.ts`: RSA key pairs with `kid`s derived as Keycloak does; every case builds its own
+  `AuthService` from `configWith(pinned(...))`; `vi.restoreAllMocks()` after each test (F-4).
+- `test/integration/setup.mts`: `getTestConfig()` pins the key of `docker/keycloak/flatland-realm.json`, derived from
+  its certificate, so the key is not copied into the tests.
+- `config.spec.ts`: `config.jsonc` matches the defaults except for its one pinned key.
 
 ## 5. Building block view
 
@@ -212,26 +221,42 @@ Notation: [flowchart in Mermaid](https://mermaid.js.org/syntax/flowchart.html); 
 
 ```mermaid
 flowchart LR
-  Controller["⬜ Controller"] -->|"authentication(req)"| AuthService["🟨 AuthService"]
+  Config["🟨 config.jsonc (keycloak.signingKeys)"] -->|"at startup"| AuthService["🟨 AuthService"]
+  Controller["⬜ Controller"] -->|"authentication(req)"| AuthService
   AuthService -->|"jwt.verify(token, getKey)"| Jwt["⬜ jsonwebtoken"]
-  AuthService -->|"getSigningKey(kid)"| Jwks["⬜ JwksClient (one per service, cache and rate limit)"]
-  Jwks -->|"GET certs"| Keycloak["⬜ Keycloak"]
+  Keycloak["⬜ Keycloak"] -.->|"tokens, via the browser"| Controller
 ```
 
-**Motivation:** the key cache moves from `AuthService` into the library that already has one (DP-2).
+**Motivation:** the keys move from a runtime fetch into the configuration the deployment already owns (DP-2).
 
 **Contained building blocks:**
 
 | Component | Responsibility | Change |
 |---|---|---|
-| `AuthService` | Verifies bearer tokens and checks roles for the controllers. Not for issuing tokens or managing users, which stays with Keycloak. | 🟨 modified: tokens signed with a new Keycloak key are accepted without a restart. |
-| `JwksClient` (`jwks-rsa`) | Fetches and caches Keycloak's public signing keys by `kid`. | ⬜ unchanged |
+| `AuthService` | Verifies bearer tokens and checks roles for the controllers. Not for issuing tokens or managing users, which stays with Keycloak. | 🟨 modified: accepts tokens of every pinned key, so a rotation is a rollout instead of an outage; refuses to start without keys. |
+| `keycloak.signingKeys` (`config.jsonc`, `defaults.mts`) | The realm public keys a deployment trusts, by `kid`. Not the Keycloak URL or credentials. | 🟩 added: operators choose which keys are trusted. |
+
+**Important interfaces:** `config.jsonc`, `keycloak.signingKeys`:
+
+```diff
+ "keycloak": {
+   "url": "http://localhost:8081",
+   "realm": "flatland",
+   "audience": "fab",
++  "signingKeys": {                                            // added
++    "6-4Sb6R5hEDz9RTp7rslN-1vPwZZXF-QhwBMXedVigM": "MIIBIjANBg…IDAQAB"
++  },
+   "timeout": 30000
+ }
+```
+
+The key is the local realm's (shortened here). Nothing is removed.
 
 ## 6. Runtime view
 
 *How the components work together at runtime: the flows and modes the change adds or changes, when it changes behaviour.*
 
-### 6.1 Verifying a token (REQ-1, REQ-2, REQ-3)
+### 6.1 Startup and verifying a token (REQ-1, REQ-2, REQ-3)
 
 *One flow or mode, as a sequence or state diagram.*
 
@@ -239,28 +264,37 @@ Notation: [sequence diagram in Mermaid](https://mermaid.js.org/syntax/sequenceDi
 
 ```mermaid
 sequenceDiagram
-  participant Controller
+  participant main
   participant AuthService
+  participant Controller
   participant jsonwebtoken
-  participant JwksClient
-  participant Keycloak
+  main->>AuthService: create(config)
+  alt signingKeys empty or not a public key
+    AuthService-->>main: throws, the backend does not start
+  else valid
+    AuthService-->>main: kid to key map, pinned kids logged
+  end
   Controller->>AuthService: authentication(req)
   AuthService->>jsonwebtoken: verify(token, getKey)
   jsonwebtoken->>AuthService: getKey(header)
-  AuthService->>JwksClient: getSigningKey(kid)
-  alt kid cached (less than 10 min)
-    JwksClient-->>AuthService: cached key
-  else not cached and rate limit not reached
-    JwksClient->>Keycloak: GET certs
-    Keycloak-->>JwksClient: key set
-    JwksClient-->>AuthService: key, or "Unable to find a signing key"
-  else rate limit reached
-    JwksClient-->>AuthService: "Too many requests to the JWKS endpoint"
+  alt kid pinned
+    AuthService-->>jsonwebtoken: public key
+    jsonwebtoken-->>AuthService: payload, or signature, expiry or audience error
+  else kid not pinned or missing
+    AuthService-->>jsonwebtoken: error naming the quoted kid
+    jsonwebtoken-->>AuthService: error
   end
-  AuthService-->>jsonwebtoken: key or error
-  jsonwebtoken-->>AuthService: payload or error
   AuthService-->>Controller: payload and error
 ```
+
+## 7. Deployment view
+
+*Where the components run and how they are delivered, when the change touches it.*
+
+- Every backend deployment (fab, fab-int, ai4realnet, ai4realnet-int, …) needs `keycloak.signingKeys` in its mounted
+  `config.jsonc` before it runs this version (§8.2): the realm's current key, copied from Keycloak's admin console.
+- `docker-compose.yml`'s backend mounts `docker/config-demo.jsonc`, which pins the local realm's key; the image itself
+  ships no configuration and does not start without one.
 
 ## 8. Crosscutting concepts
 
@@ -274,19 +308,23 @@ Compared with `main` `1208d1d3`. What is reused, and what is not new on purpose,
 
 | ID | New | Defined in |
 |---|---|---|
-| PAT-1 | Backend unit tests serve an external HTTP endpoint from a `node:http` server in the spec, instead of mocking the client library. | §4.4 |
+| PAT-1 | A configuration value without a usable default: the service validates it at startup and throws, so `main.mts` exits. | §4.3 |
+| PAT-2 | The integration tests derive configuration from the files the test stack imports (the realm's key from `flatland-realm.json`) instead of copying it. | §4.5 |
 
 ### 8.2 Breaking changes
 
 *What breaks for whom, and the migration path.*
 
-None for callers: `authentication` and `authorization` keep their signatures and results.
-
-- `AuthService`'s private `publicKey` field is gone; nothing outside the class read it.
-- The constructor now reads `config.keycloak.url`/`realm`/`timeout`; every construction site (`main.mts`,
-  `controller.test-adapter.mts`, `auth-service.spec.ts`) passes a full configuration already.
-- Tests spying on `JwksClient.prototype.getSigningKey` no longer reach the client; only `auth-service.spec.ts` did,
-  and it moves to `getSigningKeys` (§4.4).
+- **Deployments: `keycloak.signingKeys` is required.** A backend whose `config.jsonc` lacks it no longer starts
+  ("keycloak.signingKeys is empty: …"). Who: every deployment, and local setups with their own `config.jsonc` (the
+  dev server copies `config.jsonc` only if none exists). Migration: before rolling out, add the realm's current
+  `kid` and public key (Realm settings → Keys) to each deployment's `config.jsonc`; the repo's `config.jsonc`,
+  `docker/config-demo.jsonc` and `docker/config-isolated-services.jsonc` pin the local realm's key (S-2).
+  Compatibility is not kept on purpose (Q-1 revisited: a silent fallback would hide the misconfiguration).
+- **Behaviour: keys are no longer fetched.** A new Keycloak key is rejected until it is pinned and rolled out;
+  `docs/ADMINISTRATION.md` describes the procedure (S-2).
+- **Dependency: `jwks-rsa` is removed** (S-3). Nothing else in the repo imports it.
+- None for callers: `authentication` and `authorization` keep their signatures and results.
 
 ## 9. Decisions
 
@@ -297,22 +335,16 @@ None for callers: `authentication` and `authorization` keep their signatures and
 *Choices not made yet, each with its options and a proposal.*
 
 ✅ ~~**(Q-1) Cache and rate limit settings: library defaults in code, or configurable?**~~ **Decided 2026-12-16:** a),
-plus a warning log on key rotation (REQ-5).
-- a) `cache: true` with `jwks-rsa`'s defaults (5 keys, 10 min), 10 fetches per minute as a constant, as the issue
-  proposes. No configuration change.
-- b) New `config.jsonc` keys (`keycloak.jwksCacheMaxAge`, `keycloak.jwksRequestsPerMinute`) for each deployment.
+plus a warning log on key rotation. Revisited the same day, see below.
 
-*Proposal:* a), built so. A new key is picked up at once (unknown `kid`), so the 10 minutes only delay the removal
-of an old key (§2.1); b) can follow when a deployment needs it (§1.4).
+✅ ~~**(Q-2) How do the tests serve a changing key set?**~~ **Decided 2026-12-16:** a), a local `node:http` server.
+Superseded the same day: with pinned keys nothing is served.
 
-✅ ~~**(Q-2) How do the tests serve a changing key set?**~~ **Decided 2026-12-16:** a), the local `node:http` server.
-- a) A `node:http` server in the spec on a random port, real `JwksClient` fetch, cache and rate limit.
-- b) Mock `JwksClient.prototype.getSigningKeys` per test; no network, but cache and rate limit are tested only
-  indirectly and the mock must build `SigningKey` objects.
-- c) Add `nock` or `msw` as a dev dependency.
-
-*Proposal:* a), built so; the existing table keeps a mock (b) because its tokens are HS256 with a shared secret,
-which a JWKS cannot serve.
+✅ ~~**(Q-1) revisited 2026-12-16: how does the backend get Keycloak's keys without an unauthenticated lockout
+(F-2)?**~~ **Decided 2026-12-16:** d), the public keys pinned in `config.jsonc` (`keycloak.signingKeys`, `kid` →
+base64 public key); the backend refuses to start without them. Options were: a) a whole-key-set cache with a fetch
+cooldown, b) `jose`'s `createRemoteJWKSet`, c) `jwks-rsa` without rate limit, d) pinned keys (public keys or only
+`kid`s).
 
 ### 9.2 Decision log
 
@@ -320,28 +352,49 @@ which a JWKS cannot serve.
 
 | Date | Decision | Why | Consequences |
 |---|---|---|---|
-| 2026-12-16 | ✅ Q-1: `jwks-rsa`'s cache defaults and 10 fetches per minute stay in code; a new signing key is logged as warning (§4.3). | A new key is picked up at once either way; the cache age only delays rejecting a removed key, and no deployment needs other values. The settings would be backend-only (`config.jsonc` is not exposed to the frontend). Not b), `config.jsonc` keys: four edits and a "Using defaults" startup warning on every deployment without them. | Configurability stays a follow-up (§1.4). Operators see rotations in the backend log (REQ-5). |
-| 2026-12-16 | ✅ Q-2: the rotation tests serve the key set from a `node:http` server in the spec (§4.4). | Goes through `jwks-rsa`'s real fetch, cache and rate limit, so the fetch count is observable; no new dependency. Not a `getSigningKeys` mock per test (cache and rate limit only indirect), not `nock`/`msw` (same coverage, new dependency). | PAT-1. The existing HS256 table keeps its `getSigningKeys` mock. S-1 waits only for Q-1. |
+| 2026-12-16 | ~~✅ Q-1: `jwks-rsa`'s cache defaults and 10 fetches per minute stay in code; a new signing key is logged as warning.~~ Replaced by Q-1 revisited (2026-12-16). | A new key would be picked up at once; no deployment needed other values. | - |
+| 2026-12-16 | ~~✅ Q-2: the rotation tests serve the key set from a `node:http` server.~~ Replaced by Q-1 revisited (2026-12-16). | Real fetch, cache and rate limit under test. | - |
+| 2026-12-16 | ✅ Q-1 revisited: pin the realm's public keys in `config.jsonc`; fail at startup without them (§4.3, §4.4). | F-2: `jwks-rsa`'s rate limit below its per-`kid` cache let anyone lock all users out. Keycloak rotates only by admin action, every three to six months as recommended, so a planned rollout per rotation is acceptable, and the deployment then controls which keys it trusts. Public keys rather than only `kid`s: the same rotation work, but no runtime call to Keycloak and no `jwks-rsa`. Not a), b) or c): they keep a runtime fetch whose limits need tuning; not a silent fallback when unset: it would hide the misconfiguration. | Breaking for deployments (§8.2); rotation procedure in `docs/ADMINISTRATION.md`; `jwks-rsa` removed; the issue's "without restarting" becomes "after a rollout" (REQ-1); REQ-5 superseded; F-2, F-3, F-5, F-6, F-7 fixed by S-2. |
 
 ### 9.3 Code Review Findings
 
 *Findings from code reviews, PR comments and TODOs, with their status and the commits that fix them.*
 
-None yet (no PR).
+PR [#756](https://github.com/flatland-association/flatland-benchmarks/pull/756), based on `main` 1208d1d3, checked at
+460d3d2 on 2026-12-16. No review threads, conversation comments or reviews yet; the PR adds no TODOs. F-1 comes from
+the issue-reference check. Code review findings (F-2–F-7) were added on 2026-12-16, at 460d3d2; their line numbers
+refer to it. Fixed: ✅ fixed, ⏭️ taken over by a follow-up (§1.4), empty while open; "resolved" in
+Source marks threads resolved and checkboxes ticked on GitHub; ⚠️ marks a comment resolved on GitHub without a code
+change and without a reason; ❌ next to ✅ marks a finding fixed in the code whose PR comment is not resolved yet.
 
 | Fixed | ID | Source | Category | Severity | Finding | Commit message |
 |---|---|---|---|---|---|---|
+|  | F-1 | issue reference | style | low | `ts/backend/src/app/features/services/auth-service.spec.ts:144`: the comment above `describe('signing key rotation')` starts with "Issue #740:", but the PR closes #740, so the code should not refer to it. Open: planned in S-2 (the rewritten spec has no such comment). | `fix(backend): verify tokens only with the signing keys pinned in the configuration.` |
+|  | F-2 | code review | security | high | `ts/backend/src/app/features/services/auth-service.mts:27-33`: anyone without a login can lock all users out. `jwks-rsa`'s rate limiter sits below its cache, and a fetch caches only the requested `kid`. `jwt.verify` asks for the key before it checks the signature, so more than 10 tokens per minute with random `kid`s keep the bucket empty; when the current key's entry expires (every 10 minutes) or Keycloak rotates, its re-fetch fails and every request fails while the flood lasts. `main` had no such lockout. Reversed Q-1 and DP-2; Q-1 revisited decided pinned keys. Open: planned in S-2 (no fetch at all). | `fix(backend): verify tokens only with the signing keys pinned in the configuration.` |
+|  | F-3 | code review | security | low | `ts/backend/src/app/features/services/auth-service.mts:45`: the token's `kid` comes from the client and is logged as-is at error level; newlines in it forge log lines, and every bad token writes two error lines. Open: planned in S-2 (one error, `kid` JSON-quoted). | `fix(backend): verify tokens only with the signing keys pinned in the configuration.` |
+|  | F-4 | code review | test-coverage | low | `ts/backend/src/app/features/services/auth-service.spec.ts:141,207`: spies restored only if every assertion passes; the table shares one `AuthService` and its key cache, so case order matters. Open: planned in S-2 (`afterEach` restores, one `AuthService` per case). | `fix(backend): verify tokens only with the signing keys pinned in the configuration.` |
+|  | F-5 | code review | robustness | low | `ts/backend/src/app/features/services/auth-service.mts:41`: the "new signing key" warning is written before the signature check, so a forged token naming another key of the key set triggers it. Open: planned in S-2 (the runtime warning goes; pinned `kid`s are logged at startup). | `fix(backend): verify tokens only with the signing keys pinned in the configuration.` |
+|  | F-6 | code review | type-hints | low | `ts/backend/src/app/features/services/auth-service.mts:52`: `logNewSigningKey(kid: string)` gets `undefined` for a key without `kid`. Open: planned in S-2 (method removed; a token without `kid` is rejected). | `fix(backend): verify tokens only with the signing keys pinned in the configuration.` |
+|  | F-7 | code review | design | low | `ts/backend/src/app/features/services/auth-service.mts:24-30`, `auth-service.spec.ts:217`: the 10-minute cache age is only `jwks-rsa`'s default. Open: planned in S-2 (no cache any more). | `fix(backend): verify tokens only with the signing keys pinned in the configuration.` |
+
+**Issue references:** the PR closes [#740](https://github.com/flatland-association/flatland-benchmarks/issues/740)
+(commit message "Closes #740."). The code refers to it once (F-1), removed in S-2.
+
+Not a finding of the PR: an uncommitted edit of `docker-compose.yml` (a pasted prompt in the Keycloak comment) is
+outside the branch and stays out of every commit.
 
 ## 10. Glossary
 
 *The domain and technical words the plan uses, with their code symbols.*
 
-- **Key set** (JWKS, Keycloak's `.../protocol/openid-connect/certs`): the realm's public keys as JSON. Not the
-  private keys, which never leave Keycloak.
-- **`kid`** (`header.kid`): the key ID in a token's header and in each key of the key set; selects the key to verify
-  with.
-- **Key rotation**: Keycloak signs new tokens with a new key; the old one stays in the key set (passive) for a while,
-  then is removed. Not a change of the realm or the audience.
+- **Signing key** (`keycloak.signingKeys`, `AuthService.signingKeys`): a realm key pair whose private half Keycloak
+  signs tokens with; the backend holds only the public half. Not the HMAC or encryption keys of the realm.
+- **`kid`** (`header.kid`): the key ID in a token's header; selects the pinned key to verify with. Keycloak derives it
+  from the public key unless the key was imported with an explicit one.
+- **Pinned key**: a public key listed in a deployment's `keycloak.signingKeys`; only these are trusted.
+- **Key rotation**: replacing the realm's active signing key (§4.4). Not a change of the realm or the audience.
+- **Key set** (JWKS, `.../protocol/openid-connect/certs`): Keycloak's published public keys; the backend no longer
+  reads it.
 
 ## 11. Execution plan and status
 
@@ -353,7 +406,9 @@ None yet (no PR).
 
 | ID | Findings | Step | Category | Severity | Commit message | Commit(s) | Needs | Blocked by |
 |---|---|---|---|---|---|---|---|---|
-| 💡 S-1 | - | One `JwksClient` per `AuthService` with cache and rate limit (§4.3); rotation, removal and rate limit tests, existing table moved to `getSigningKeys` (§4.4); warning on a new signing key (REQ-5). | bug | high | `fix(backend): verify tokens with the signing key named by their kid, so key rotations need no restart.` |  | - | - |
+| ✅ S-1 | - | One `JwksClient` per `AuthService` with cache and rate limit; rotation tests; warning on a new signing key. Superseded by S-2. | bug | high | `fix(backend): verify tokens with the signing key named by their kid, so key rotations need no restart.` | 460d3d2 | - | - |
+| 💡 S-2 | F-1–F-7 | Pinned keys: `keycloak.signingKeys` in the defaults and the three configurations, `AuthService` checks them at startup and looks up the `kid` (§4.3); spec rewritten, integration setup and `config.spec.ts` adapted (§4.5); rotation procedure in `docs/ADMINISTRATION.md` (§4.4). Breaking for deployments (§8.2), migration documented there. | security | high | `fix(backend): verify tokens only with the signing keys pinned in the configuration.` |  | S-1 | - |
+| 💡 S-3 | - | Remove `jwks-rsa` from `package.json` and the lockfile. | build | low | `build(deps): remove jwks-rsa, the backend no longer fetches keys.` |  | S-2 | - |
 
 ## 12. Change inventory
 
@@ -373,8 +428,14 @@ None yet (no PR).
 
 | File | Changes |
 |---|---|
-| `ts/backend/src/app/features/services/auth-service.mts` | `AuthService`: `publicKey` removed; `jwksUri`, `jwks`, `usedKids`, `logNewSigningKey` and `JWKS_REQUESTS_PER_MINUTE` added, client built in the constructor; `getKey` asks the client per `kid`, logs a new key (warning after the first) and errors as text. |
-| `ts/backend/src/app/features/services/auth-service.spec.ts` | Table spies on `getSigningKeys` and restores it; new `describe('signing key rotation')` with a local key set server and three tests; the rotation test checks the warning. |
+| `ts/backend/src/app/features/services/auth-service.mts` | `AuthService`: `publicKey` and the `JwksClient` removed; `signingKeys` map and `parseSigningKeys` added, checked in the constructor; `getKey` looks up the pinned key by `kid`. |
+| `ts/backend/src/app/features/config/defaults.mts` | `keycloak.signingKeys: {}`. |
+| `ts/backend/src/config/config.jsonc`, `docker/config-demo.jsonc`, `docker/config-isolated-services.jsonc` | `keycloak.signingKeys` with the local realm's key. |
+| `ts/backend/src/app/features/services/auth-service.spec.ts` | Rewritten for pinned RSA keys; one `AuthService` per case; startup and `kid` tests. |
+| `ts/backend/src/app/features/config/config.spec.ts` | `config.jsonc` matches the defaults except for its pinned key. |
+| `ts/backend/test/integration/setup.mts` | `getTestConfig()` pins the test realm's key, derived from `flatland-realm.json`. |
+| `docs/ADMINISTRATION.md` | "Rotating Keycloak's signing key". |
+| `package.json`, `package-lock.json` | `jwks-rsa` removed (S-3). |
 
-Unchanged on purpose: `config.jsonc`/`defaults.mts` (no new keys), `package.json` (no new dependency),
-`authentication`/`authorization`, `Controller`, the test adapters.
+Unchanged on purpose: `authentication`/`authorization`, `Controller`, the test adapters, `docker-compose.yml`,
+`docker/keycloak/flatland-realm.json`, the frontend.
