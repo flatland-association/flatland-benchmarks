@@ -5,6 +5,7 @@ import { ContentComponent } from '@flatland-association/flatland-ui'
 import { Subscription } from 'rxjs'
 import { NewSubmissionModalComponent } from '../../components/new-submission-modal/new-submission-modal.component'
 import { SiteHeadingComponent } from '../../components/site-heading/site-heading.component'
+import { SubmitSolutionComponent } from '../../components/submit-solution/submit-solution.component'
 import { TestOverviewComponent } from '../../components/test-overview/test-overview.component'
 import { Customization, CustomizationService } from '../../features/customization/customization.service'
 import { ResourceService } from '../../features/resource/resource.service'
@@ -19,6 +20,7 @@ import { PublicResourcePipe } from '../../pipes/public-resource/public-resource.
     PublicResourcePipe,
     TestOverviewComponent,
     NewSubmissionModalComponent,
+    SubmitSolutionComponent,
   ],
   templateUrl: './test.view.html',
   styleUrl: './test.view.scss',

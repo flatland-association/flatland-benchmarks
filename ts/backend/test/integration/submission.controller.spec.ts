@@ -588,6 +588,13 @@ describe.sequential('Submission controller', () => {
       assertApiResponse(res, StatusCodes.GONE)
     })
 
+    test('should allow admin to POST /submissions after deadline has passed', async () => {
+      const sql = SqlService.getInstance()
+      await sql.query`UPDATE benchmarks SET deadline = NOW() - INTERVAL '1 second' WHERE id = ${deadlineBenchmarkId}`
+      const res = await deadlineController.testPost('/submissions', { body: testSubmission }, testAdminJwt)
+      assertApiResponse(res)
+    })
+
     test('should allow admin to POST /submissions/skip_enqueue after deadline has passed', async () => {
       const sql = SqlService.getInstance()
       await sql.query`UPDATE benchmarks SET deadline = NOW() - INTERVAL '1 second' WHERE id = ${deadlineBenchmarkId}`

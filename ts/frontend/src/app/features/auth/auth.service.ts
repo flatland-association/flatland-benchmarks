@@ -14,6 +14,8 @@ export class AuthService {
   private router = inject(Router)
 
   private _authState = new ReplaySubject<AuthState>(1)
+  /** `isAdmin` of the last access token read, so the token is decoded once, not on every change detection. */
+  private adminCache?: { token: string; isAdmin: boolean }
 
   constructor() {
     // expose service for debugging purposes
@@ -111,5 +113,33 @@ export class AuthService {
 
   get scopes(): string[] {
     return this.oauthService.getGrantedScopes() as string[]
+  }
+
+  /**
+   * Returns whether the user has the `Admin` role, read from the access token's
+   * `resource_access[clientId].roles` like the backend does (`AuthService.authorization`,
+   * with `clientId` being the backend's `keycloak.audience`).
+   * Only for showing or hiding UI; the backend authorizes every request itself.
+   */
+  get isAdmin(): boolean {
+    const token = this.oauthService.getAccessToken()
+    if (this.adminCache?.token !== token) {
+      this.adminCache = { token, isAdmin: this.hasAdminRole(token) }
+    }
+    return this.adminCache.isAdmin
+  }
+
+  private hasAdminRole(token: string): boolean {
+    const clientId = environment.authConfig?.clientId
+    if (!clientId || !token) return false
+    try {
+      const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+      const bytes = Uint8Array.from(atob(payload), (c) => c.charCodeAt(0))
+      const claims = JSON.parse(new TextDecoder().decode(bytes))
+      const roles = claims?.resource_access?.[clientId]?.roles
+      return Array.isArray(roles) && roles.includes('Admin')
+    } catch {
+      return false
+    }
   }
 }

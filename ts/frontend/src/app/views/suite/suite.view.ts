@@ -7,6 +7,7 @@ import { BenchmarkOverviewComponent } from '../../components/benchmark-overview/
 import { CampaignOverviewComponent } from '../../components/campaign-overview/campaign-overview.component'
 import { NewSubmissionModalComponent } from '../../components/new-submission-modal/new-submission-modal.component'
 import { SiteHeadingComponent } from '../../components/site-heading/site-heading.component'
+import { SubmitSolutionComponent } from '../../components/submit-solution/submit-solution.component'
 import { SuiteOverviewComponent } from '../../components/suite-overview/suite-overview.component'
 import { TabsComponent } from '../../components/tabs/tabs.component'
 import { Customization, CustomizationService } from '../../features/customization/customization.service'
@@ -24,6 +25,7 @@ import { PublicResourcePipe } from '../../pipes/public-resource/public-resource.
     TabsComponent,
     BenchmarkOverviewComponent,
     NewSubmissionModalComponent,
+    SubmitSolutionComponent,
   ],
   templateUrl: './suite.view.html',
   styleUrl: './suite.view.scss',
