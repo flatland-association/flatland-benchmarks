@@ -32,7 +32,14 @@
         @for (cell of row.cells; track $index; let ci = $index) {
           @let column = columns()[ci];
           <td class="px-3 py-3 border-b border-neutral-100" [ngClass]="{'text-right': column.align === 'right', 'text-center': column.align === 'center'}">
-            @if ('text' in cell) {
+            @if ('text' in cell && cell.links?.length) {
+              @for (link of cell.links; track $index) {
+                @if (link.separator) {
+                  <span>{{ link.separator }}</span>
+                }
+                <a class="text-primary-600 hover:underline" [routerLink]="link.routerLink" (click)="$event.stopPropagation()" data-cell-link>{{ link.text }}</a>
+              }
+            } @else if ('text' in cell) {
               {{ cell.text }}
             } @else if ('scorings' in cell) {
               {{ getPrimaryScoring(cell)?.score | number:'1.2-2' }}
@@ -102,4 +109,4 @@
       <button type="button" class="bg-primary-500 hover:bg-primary-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline" (click)="applyFilter()">Apply</button>
     </div>
   </div>
-</lib-modal>
+</lib-modal>
