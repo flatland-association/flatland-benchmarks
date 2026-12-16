@@ -199,9 +199,13 @@ describe('AuthService', () => {
     it('should redirect the page to the login form instead of opening a popup', async () => {
       spyOnProperty(UserActivation.prototype, 'isActive').and.returnValue(false)
       const openSpy = spyOn(window, 'open')
-      await context.service.logIn('/my-submissions')
+      const settled = jasmine.createSpy('settled')
+      context.service.logIn('/my-submissions').then(settled, settled)
+      await new Promise((resolve) => setTimeout(resolve))
       expect(openSpy).not.toHaveBeenCalled()
       expect(context.oauthServiceStub.initCodeFlow).toHaveBeenCalledWith('/my-submissions')
+      // the page leaves for the login form: callers must not go on
+      expect(settled).not.toHaveBeenCalled()
     })
   })
 

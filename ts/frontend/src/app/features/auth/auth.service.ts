@@ -108,12 +108,13 @@ export class AuthService {
    * `state` (see `token_received`).
    * @param state State passed around during login, used as redirect url on success.
    * @returns {Promise} Promise resolving when login succeeded in the popup; rejects with
-   * `popup_blocked` or `popup_closed` from angular-oauth2-oidc.
+   * `popup_blocked` or `popup_closed` from angular-oauth2-oidc. When the page is redirected, it
+   * never settles: the page leaves, so callers must not go on as if the user were logged in.
    */
   async logIn(state?: string) {
     if (!this.mayOpenPopup()) {
       this.oauthService.initCodeFlow(state ?? '')
-      return
+      return new Promise<never>(() => undefined)
     }
     const keycloakTab = window.open('about:blank', 'keycloakTab')!
     await this.oauthService.initImplicitFlowInPopup({ windowRef: keycloakTab }).then(() => {

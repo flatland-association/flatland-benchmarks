@@ -45,7 +45,8 @@ export class NewSubmissionModalComponent implements OnInit, OnChanges {
     effect(async () => {
       if (this.open()) {
         if (!this.authService.isLoggedIn()) {
-          await this.authService.logIn()
+          // back to this page if the login redirects the page instead of opening a popup
+          await this.authService.logIn(this.router.routerState.snapshot.url)
         }
         this.showForm = true
       } else {
