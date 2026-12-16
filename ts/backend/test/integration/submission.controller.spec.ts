@@ -803,6 +803,76 @@ describe.sequential('Submission controller', () => {
       assertApiResponse(res)
     })
 
+    async function createPublishedSubmission() {
+      const createRes = await deadlineController.testPost(
+        '/submissions/skip_enqueue',
+        { body: testSubmission },
+        testUserJwt,
+      )
+      assertApiResponse(createRes)
+      const id = createRes.body.body.id
+      const publishRes = await deadlineController.testPatch(
+        '/submissions/:submission_ids',
+        { params: { submission_ids: id }, body: { published: true } },
+        testUserJwt,
+      )
+      assertApiResponse(publishRes)
+      return id
+    }
+
+    test('should allow the submitter to unpublish before the deadline', async () => {
+      const sql = SqlService.getInstance()
+      const id = await createPublishedSubmission()
+      await sql.query`UPDATE benchmarks SET deadline = NOW() + INTERVAL '1 day' WHERE id = ${deadlineBenchmarkId}`
+      const res = await deadlineController.testPatch(
+        '/submissions/:submission_ids',
+        { params: { submission_ids: id }, body: { published: false } },
+        testUserJwt,
+      )
+      assertApiResponse(res)
+      expect(res.body.body.at(0)?.published).toBe(false)
+    })
+
+    test('should reject unpublishing after the deadline', async () => {
+      const sql = SqlService.getInstance()
+      const id = await createPublishedSubmission()
+      await sql.query`UPDATE benchmarks SET deadline = NOW() - INTERVAL '1 second' WHERE id = ${deadlineBenchmarkId}`
+      const res = await deadlineController.testPatch(
+        '/submissions/:submission_ids',
+        { params: { submission_ids: id }, body: { published: false } },
+        testUserJwt,
+      )
+      assertApiResponse(res, StatusCodes.GONE)
+      const [row] = await sql.query<{ published: boolean }>`SELECT published FROM submissions WHERE id = ${id}`
+      expect(row.published).toBe(true)
+    })
+
+    test('should allow admin to unpublish after the deadline', async () => {
+      const sql = SqlService.getInstance()
+      const id = await createPublishedSubmission()
+      await sql.query`UPDATE benchmarks SET deadline = NOW() - INTERVAL '1 second' WHERE id = ${deadlineBenchmarkId}`
+      const res = await deadlineController.testPatch(
+        '/submissions/:submission_ids',
+        { params: { submission_ids: id }, body: { published: false } },
+        testAdminJwt,
+      )
+      assertApiResponse(res)
+      expect(res.body.body.at(0)?.published).toBe(false)
+    })
+
+    test('should still allow publishing and other changes after the deadline', async () => {
+      const sql = SqlService.getInstance()
+      const id = await createPublishedSubmission()
+      await sql.query`UPDATE benchmarks SET deadline = NOW() - INTERVAL '1 second' WHERE id = ${deadlineBenchmarkId}`
+      const res = await deadlineController.testPatch(
+        '/submissions/:submission_ids',
+        { params: { submission_ids: id }, body: { published: true, tags: 'late' } },
+        testUserJwt,
+      )
+      assertApiResponse(res)
+      expect(res.body.body.at(0)?.tags).toBe('late')
+    })
+
     test('should allow POST status update after deadline has passed', async () => {
       const sql = SqlService.getInstance()
       // create submission before setting past deadline
