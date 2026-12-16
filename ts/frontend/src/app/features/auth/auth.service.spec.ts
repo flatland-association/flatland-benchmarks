@@ -8,22 +8,43 @@ import { AuthService } from './auth.service'
 
 interface Context {
   service: AuthService
-  oauthServiceStub: Partial<OAuthService>
+  oauthServiceStub: Partial<OAuthService> & { refreshToken: jasmine.Spy; initCodeFlow: jasmine.Spy }
   oauthServiceEvents: Subject<OAuthEvent>
   routerSpy: jasmine.SpyObj<Router>
 }
 
-function setupTestBed(options?: { initialAccessToken?: boolean; accessToken?: string }): Context {
+function setupTestBed(options?: {
+  initialAccessToken?: boolean
+  refreshToken?: string
+  refreshSucceeds?: boolean
+  loadFails?: boolean
+  accessToken?: string
+}): Context {
   // stub OAuthService
   const oauthServiceEvents = new Subject<OAuthEvent>()
+  let validAccessToken = options?.initialAccessToken ?? false
   const oauthServiceStub = {
     configure: () => undefined,
     setupAutomaticSilentRefresh: () => undefined,
-    loadDiscoveryDocumentAndTryLogin: async () => true,
-    hasValidAccessToken: () => options?.initialAccessToken ?? false,
+    loadDiscoveryDocumentAndTryLogin: async () => {
+      if (options?.loadFails) throw new Error('discovery document not loaded')
+      return true
+    },
+    hasValidAccessToken: () => validAccessToken,
     getAccessToken: () => options?.accessToken ?? '',
+    getRefreshToken: () => options?.refreshToken ?? '',
+    refreshToken: jasmine.createSpy('refreshToken').and.callFake(async () => {
+      if (!options?.refreshSucceeds) {
+        oauthServiceEvents.next(new OAuthSuccessEvent('token_refresh_error'))
+        throw new Error('invalid_grant')
+      }
+      validAccessToken = true
+      oauthServiceEvents.next(new OAuthSuccessEvent('token_received'))
+      return {}
+    }),
     initImplicitFlowInPopup: async (..._args: unknown[]) => true,
-    state: undefined,
+    initCodeFlow: jasmine.createSpy('initCodeFlow'),
+    state: undefined as string | undefined,
     events: oauthServiceEvents,
   }
   // spy on router
@@ -109,9 +130,18 @@ describe('AuthService', () => {
     })
 
     it('should navigate after login', async () => {
+      spyOnProperty(UserActivation.prototype, 'isActive').and.returnValue(true)
       spyOn(window, 'open').and.returnValue(null)
       await context.service.logIn('/test-route')
       expect(context.routerSpy.navigate).toHaveBeenCalledWith(['/test-route'])
+    })
+
+    it('should navigate only once after login, not again on a token refresh', async () => {
+      context.oauthServiceStub.state = '/some-route'
+      context.oauthServiceEvents.next(new OAuthSuccessEvent('token_received'))
+      context.oauthServiceEvents.next(new OAuthSuccessEvent('token_received'))
+      await Promise.resolve()
+      expect(context.routerSpy.navigate).toHaveBeenCalledTimes(1)
     })
   })
 
@@ -156,6 +186,65 @@ describe('AuthService', () => {
       expect(setupTestBed({ accessToken: '' }).service.isAdmin).toBeFalse()
       TestBed.resetTestingModule()
       expect(setupTestBed({ accessToken: 'not-a-jwt' }).service.isAdmin).toBeFalse()
+    })
+  })
+
+  describe('login without a user action', () => {
+    let context: Context
+
+    beforeEach(() => {
+      context = setupTestBed()
+    })
+
+    it('should redirect the page to the login form instead of opening a popup', async () => {
+      spyOnProperty(UserActivation.prototype, 'isActive').and.returnValue(false)
+      const openSpy = spyOn(window, 'open')
+      const settled = jasmine.createSpy('settled')
+      context.service.logIn('/my-submissions').then(settled, settled)
+      await new Promise((resolve) => setTimeout(resolve))
+      expect(openSpy).not.toHaveBeenCalled()
+      expect(context.oauthServiceStub.initCodeFlow).toHaveBeenCalledWith('/my-submissions')
+      // the page leaves for the login form: callers must not go on
+      expect(settled).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('restoring the login after a page load', () => {
+    it('should refresh an expired access token with the refresh token', async () => {
+      const context = setupTestBed({ refreshToken: 'r', refreshSucceeds: true })
+      await context.service.ready
+      expect(context.oauthServiceStub.refreshToken).toHaveBeenCalledTimes(1)
+      expect(context.service.isLoggedIn()).toBe(true)
+      expect(await firstValueFrom(context.service.getAuthState())).toBe('loggedin')
+    })
+
+    it('should be logged out when the refresh fails', async () => {
+      const context = setupTestBed({ refreshToken: 'r', refreshSucceeds: false })
+      await context.service.ready
+      expect(context.oauthServiceStub.refreshToken).toHaveBeenCalledTimes(1)
+      expect(await firstValueFrom(context.service.getAuthState())).toBe('loggedout')
+    })
+
+    it('should be logged out without a refresh token', async () => {
+      const context = setupTestBed()
+      await context.service.ready
+      expect(context.oauthServiceStub.refreshToken).not.toHaveBeenCalled()
+      expect(await firstValueFrom(context.service.getAuthState())).toBe('loggedout')
+    })
+
+    it('should not refresh a valid access token', async () => {
+      const context = setupTestBed({ initialAccessToken: true, refreshToken: 'r' })
+      await context.service.ready
+      expect(context.oauthServiceStub.refreshToken).not.toHaveBeenCalled()
+      expect(await firstValueFrom(context.service.getAuthState())).toBe('loggedin')
+    })
+
+    it('should resolve, logged out, when the discovery document cannot be loaded', async () => {
+      spyOn(console, 'warn')
+      const context = setupTestBed({ loadFails: true, refreshToken: 'r' })
+      await context.service.ready
+      expect(context.oauthServiceStub.refreshToken).not.toHaveBeenCalled()
+      expect(await firstValueFrom(context.service.getAuthState())).toBe('loggedout')
     })
   })
 })

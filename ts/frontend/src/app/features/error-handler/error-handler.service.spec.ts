@@ -10,6 +10,7 @@ describe('ErrorHandlerService', () => {
 
   beforeEach(() => {
     authServiceSpy = jasmine.createSpyObj('AuthService', ['logIn'])
+    authServiceSpy.logIn.and.resolveTo()
 
     TestBed.configureTestingModule({
       providers: [{ provide: AuthService, useValue: authServiceSpy }],
@@ -23,7 +24,7 @@ describe('ErrorHandlerService', () => {
 
   it('should start login on HttpErrorResponse status 401', () => {
     expect(() => service.handleError(new HttpErrorResponse({ status: 401 }))).not.toThrow()
-    expect(authServiceSpy.logIn).toHaveBeenCalled()
+    expect(authServiceSpy.logIn).toHaveBeenCalledWith(location.pathname)
   })
 
   it('should pass through other errors', () => {

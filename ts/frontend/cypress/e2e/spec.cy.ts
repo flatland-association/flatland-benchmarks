@@ -14,7 +14,13 @@ describe('Complete roundtrip', () => {
     const timeSuffix = new Date().toISOString().substring(11, 19)
     const submissionName = `${submission.name} (${timeSuffix})`
     cy.kcLogin('user')
-    cy.visit('/')
+    // Cypress clicks are synthetic, so the browser sees no user action, and the app's login would redirect
+    // the page instead of opening the popup that a real click opens (AuthService.logIn).
+    cy.visit('/', {
+      onBeforeLoad(win) {
+        Object.defineProperty(win.UserActivation.prototype, 'isActive', { get: () => true })
+      },
+    })
     // navigate to suite (by id for test stability, because the name is shared)
     cy.get(`[data-link*=${submission.suiteId}]`).click()
     // navigate to benchmark
