@@ -1086,7 +1086,8 @@ export class SubmissionController extends Controller {
    *                            enum: [SUBMITTED, STARTED, SUCCESS, FAILURE]
    *                          message:
    *                            type: string
-   *                            description: Submission status message.
+   *                            nullable: true
+   *                            description: Submission status message; null when there is none, and for callers other than the submitter and admins.
    *                          timestamp:
    *                            type: string
    */
