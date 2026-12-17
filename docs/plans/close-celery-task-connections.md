@@ -82,10 +82,12 @@ Requirements:
 
 - The backend no longer learns a task's Celery outcome; a worker that crashes before it posts a status leaves the
   submission at its last status, as today in practice (§3). Statuses and results come through the API only.
-- A confirm lost after the broker took the task (the connection drops in between) gives the submission a `FAILURE`
-  status and a 503, although the worker runs the task; the worker's statuses then follow the `FAILURE` (comment at
-  the `catch` in `postSubmission`).
-- The timeouts of `sendTask` (10 s each for connecting, queueing and closing) are fixed in code, not configurable.
+- A confirm that doesn't come after publishing (a timeout or a dropped connection) gives the submission a `FAILURE`
+  status and a 503, although the broker may have taken the task and the worker may run it; the status text says so
+  ("Could not confirm that the evaluation was queued; please check this submission before submitting again."), and
+  the worker's statuses then follow the `FAILURE` (comment at the `catch` in `postSubmission`; S-10, S-16).
+- The timeout of `sendTask` (10 s for connecting, queueing and closing together, at least 1 s for the close) and of
+  `isReady()`'s connect is fixed in code, not configurable.
 
 ### 2.2 Assumptions
 
@@ -230,9 +232,17 @@ async sendTask(queue: string, payload: json, uuid: string): Promise<void> {
   listener (reproduced with a queue declared with other properties: `PRECONDITION_FAILED`). `sendTask` adds a
   listener to both that only logs; the awaited call that failed rejects anyway (S-5).
 - A broker in a memory or disk alarm blocks publishers: it never confirms and doesn't read the close. `sendTask`
-  bounds connecting (amqplib's `timeout` socket option), publishing and closing with `taskTimeoutMs` (10 s) each;
-  a close that times out destroys the socket (S-6). Checked against the local broker with its memory alarm set.
-- `sendTask` and `isReady()` open their named connections through one private `connect(name, timeout?)` (S-11).
+  bounds connecting (amqplib's `timeout` socket option), publishing and closing by one deadline, `taskTimeoutMs`
+  (10 s), so the request answers within about 10 s (S-6, S-17). Checked against the local broker with its memory
+  alarm set.
+- When queueing fails, the connection is dropped at once (its socket destroyed) instead of closed: a broker that
+  failed the task may not answer a close. After a queued task a graceful close gets the time left, at least a tenth
+  of `taskTimeoutMs`, and a close that doesn't finish drops the connection (S-17).
+- Once published, only a nack (amqplib: "message nacked") says that the broker didn't take the task. A timeout or a
+  closed channel ("channel closed") leaves it open: `sendTask` then rejects with `TaskNotConfirmedError`, and the
+  controller words the status accordingly (S-16, §4.4).
+- `sendTask` and `isReady()` open their named connections through one private `connect(name, timeout)`, both with
+  `taskTimeoutMs`, so the health check doesn't wait minutes for a host that drops packets (S-11, S-18).
 
 ### 4.4 Answer `POST /submissions` after queueing (REQ-3, REQ-4; Q-2)
 
@@ -242,8 +252,14 @@ async sendTask(queue: string, payload: json, uuid: string): Promise<void> {
 - On failure: log the error, add a `FAILURE` status with the fixed message "Could not queue the evaluation; please
   try again later.", and answer 503 Service Unavailable with the same text and the submission's ID (Q-2). The
   error itself goes to the log only: it names the broker's host and port (S-7).
+- A `TaskNotConfirmedError` (§4.3) gets the text "Could not confirm that the evaluation was queued; please check
+  this submission before submitting again." instead, as the worker may still run the task (S-16).
 - If that status can't be stored either (e.g. the database is down too), log it and still answer 503 with the ID
   (S-8).
+- The info log names the task, its tests and the queue; the full payload, with the submission data URL that may
+  carry credentials, only goes to the debug log (S-19).
+- The frontend's "new submission" dialog shows the error as before, then opens the kept submission, so the submitter
+  sees its `FAILURE` status instead of retrying blindly (S-20).
 - An insert that returns no ID throws a `ControllerError` (500) inside the transaction, in `postSubmission` and in
   the `skip_enqueue` handler; a `return` there only left the callback, and the handler went on without an ID and
   answered twice (S-13, also on `main`).
@@ -405,6 +421,7 @@ None open.
 | 2026-12-17 | ✅ `sendTask` publishes with amqplib on a named confirm channel and closes the connection in `finally`; no Celery result is awaited (Q-1 a), chenkins). | With the workers' `rpc://` backend no result ever comes (§3); celery-node's publish can't be awaited, and its internals are not API; a timeout would hold the connections for hours. | S-2; the backend writes the task message itself (PAT-1, C-1); `sendTask` returns `Promise<void>` (§8.2); `celery-node` only in tests (§1.4). |
 | 2026-12-17 | ✅ A submission whose task can't be queued answers 503 and gets a `FAILURE` status with the error (Q-2 a), chenkins). | The submitter sees why it never started; leaving it `SUBMITTED` waits forever; deleting it needs a second transaction in the error path. | S-3; changed behaviour for `POST /submissions` (§8.2); the daily limit counts such a submission; confirmed on 2026-12-17 against F-6, the general question is [#666](https://github.com/flatland-association/flatland-benchmarks/issues/666). |
 | 2026-12-17 | ✅ The `FAILURE` status and the 503 of a submission that can't be queued carry a fixed text, not the error (F-4, chenkins: "fix all findings"). | The error names the broker's host and port, and a submission's statuses can be read by others; the log keeps the error. | Refines Q-2's "with the error"; S-7. |
+| 2026-12-17 | ✅ A submission whose task the broker may have taken without confirming it gets `FAILURE` with a text that says so, not "not queued" (F-15, chenkins: "fix all findings"; first of the finding's two proposals). | Keeps one rule for the submitter (503 and `FAILURE`), with no new status value; leaving it `SUBMITTED` for an admin would need a way to find such submissions. | S-16; the worker's statuses may follow the `FAILURE` (§2.1). |
 | 2026-12-17 | ✅ One connection per task (Q-3 a), chenkins). | Submissions are rare (§2.2); a shared connection needs reconnect handling and could leak again. | S-2; one handshake per submission. |
 
 ### 9.3 Code Review Findings
@@ -413,7 +430,7 @@ None open.
 
 PR [#766](https://github.com/flatland-association/flatland-benchmarks/pull/766), based on `main` 4185850. F-1 comes
 from the issue-references check on 2026-12-17, at c04c501. Code review findings (F-2–F-14) were added on 2026-12-17,
-at c04c501; their line numbers refer to it. No PR review threads, conversation comments or reviews
+at c04c501; their line numbers refer to it. Code review findings (F-15–F-22) were added on 2026-12-17, at ba1ba20; their line numbers refer to it. No PR review threads, conversation comments or reviews
 yet; no TODOs added in the PR. Fixed: ✅ fixed, ⏭️ taken over by a follow-up (§1.4), — dropped, `⚠️` resolved on
 GitHub without a code change and without a reason; empty is open.
 
@@ -432,6 +449,14 @@ GitHub without a code change and without a reason; empty is open.
 | ✅ | F-12 | code review | bug | low | `ts/backend/src/app/features/controller/submission.controller.mts:172-174`: the `return` after "could not insert submission" only leaves the transaction callback; the handler goes on with `id` undefined, sends the task, and answers a second time (`ERR_HTTP_HEADERS_SENT`); with this PR it also tries to insert a `FAILURE` status for it. On `main` the same, without the status insert. Fix: throw a `ControllerError` in the callback instead. Fixed in 99d28f5 (S-13). | fix(backend): stop a submission request whose insert returned no ID. |
 | ✅ | F-13 | code review | style | low | `ts/backend/src/app/features/controller/submission.controller.mts:210`: `Sending ${payload} to celery ...` logs `[object Object]`. On `main` the same. Fix: `JSON.stringify(payload)`. Fixed in 7d79942 (S-14). | fix(backend): log the payload of a queued task. |
 | ✅ | F-14 | code review | build | low | `package.json:39`: `celery-node` stays in `dependencies` although only the spec's worker uses it now. Corrected: moving it doesn't take it out of the backend image, whose `npm ci` installs dev dependencies too and which copies all of `node_modules`; the move only declares it test-only. Fixed in 663d53c (S-15). | build(deps): move celery-node to devDependencies. |
+|  | F-15 | code review | correctness | medium | `ts/backend/src/app/features/services/celery-client-service.mts:41`, `ts/backend/src/app/features/controller/submission.controller.mts:216-218`: a confirm timeout is treated as "not queued", but the publish frame may already sit in the broker's socket buffer. A broker under a short memory alarm reads it once the alarm clears (within the close's 10 s or later), queues the task, and the worker runs it, while the submission got `FAILURE`, a 503 and "please try again later"; the retry evaluates the same model twice. F-7 documents only the dropped-connection case; S-6's timeout makes this one more likely. Fix: on a publish timeout, word the status as uncertain ("Could not confirm that the evaluation was queued ...") and widen the comment, or keep `SUBMITTED` and leave the decision to an admin. Open: planned in S-16. | fix(backend): mark a submission whose task the broker didn't confirm in time as uncertain, not as not queued. |
+|  | F-16 | code review | robustness | low | `ts/backend/src/app/features/services/celery-client-service.mts:35,41,46`: connecting, publishing and closing each get their own 10 s, one after the other, so a request can take about 30 s before it answers 503. A reverse proxy with a shorter read timeout answers 504 first, and the client gets neither the 503 nor the submission ID. Fix: one deadline across the three, or destroy the socket right away when the publish already failed or timed out (also helps F-15). Open: planned in S-17. | fix(backend): bound queueing a task by one overall deadline. |
+|  | F-17 | code review | security | low | `ts/backend/src/app/features/controller/submission.controller.mts:211`: since S-14 the info log shows the full payload, including `submission_data_url`, which #761 now hides from everyone but the submitter and admins. An image URL with embedded credentials (`https://user:token@registry/...`) ends up in the backend's info log. Before, the line logged `[object Object]`. Fix: log the queue and the test IDs at info, and the full payload at debug. Open: planned in S-19. | fix(backend): keep submission data URLs out of the info log when queueing a task. |
+|  | F-18 | code review | robustness | low | `ts/backend/src/app/features/services/celery-client-service.mts:84`: `isReady()` connects without a timeout, so `/health/live` waits for the OS TCP timeout (minutes) when the broker's host drops packets. On `main` the same; S-11's `connect(name, timeout?)` makes the fix one argument. Fix: pass `taskTimeoutMs` (or a health-specific timeout). Open: planned in S-18. | fix(backend): give the broker health check a connect timeout. |
+|  | F-19 | code review | design | low | `ts/frontend/src/app/components/new-submission-modal/new-submission-modal.component.ts:170,180`: on the new 503 the frontend never reads the submission ID in the body: `apiService.post` rejects, the global error handler shows a toast, and the modal stays open. The user doesn't learn that a `FAILURE` submission was kept, and each retry adds another. On `main` a broker failure gave a 500 without an ID and the same toast. Fix: catch the 503 and navigate to the kept submission, or say that it was kept. Open: planned in S-20. | fix(frontend): show the submission that was kept when its evaluation could not be queued. |
+|  | F-20 | code review | docs | low | `ts/backend/src/app/features/controller/submission.controller.mts:107-108`, `fab-clientlib/openapi.json`: the swagger gains the 503 response of `POST /submissions`, but the committed `openapi.json` and the generated clientlib don't; on `main` the two were identical. CI regenerates the clientlib itself, so nothing fails, but the committed clientlib drifts. Fix: regenerate `openapi.json` and the clientlib. Open: planned in S-21. | build(clientlib): regenerate the client for the 503 answer of posting a submission. |
+|  | F-21 | code review | style | low | `ts/backend/test/integration/submission.controller.spec.ts:284-286`: the new `test.each` sits between the comment "data set in V4.1__ai4realnet_example.sql / V5.2__publishable_submission.sql" and the test it describes ("should list published submissions (no user)"). Fix: move the new tests above the comment. Open: planned in S-22. | test(backend): keep the seed data comment on the test it describes. |
+|  | F-22 | code review | test-coverage | low | `ts/backend/test/integration/submission.controller.spec.ts:303`: the test waits a fixed 500 ms before checking that no task was sent; on a slow machine the old handler's late `sendTask` could come after it, so the test would pass without catching the bug, and every run pays the wait. Fix: wait until the handler has finished (e.g. a spy on `respond` or the controller's handler promise) instead of a fixed time. Open: planned in S-23. | test(backend): wait for the submission handler instead of a fixed time. |
 | — | F-6 | code review | design | medium | `ts/backend/src/app/features/controller/submission.controller.mts:123`: `isDailyLimitReached` counts a submission that could not be queued, so with a daily limit of 1 a submitter who got 503 during a broker outage gets 429 on retry. Q-2's decision accepts this ("the daily limit counts it"); this finding asks to reconsider it. Fix: leave submissions whose newest status is this `FAILURE` out of the count. Dropped: kept as decided in Q-2 a): such a submission counts, as worker-side failures do today; whether technical failures should count is [#666](https://github.com/flatland-association/flatland-benchmarks/issues/666) (chenkins, 2026-12-17). | fix(backend): don't count submissions that could not be queued against the daily limit. |
 
 Issue references: the PR fixes #765 ("Fixes #765" in the PR body, S-1); the `sendTask` docstring references it (F-1).
@@ -476,6 +501,14 @@ Issue references: the PR fixes #765 ("Fixes #765" in the PR body, S-1); the `sen
 | ✅ S-13 | F-12 | An insert without an ID throws a `ControllerError` in the transaction, in `postSubmission` and the `skip_enqueue` handler (§4.4); test for both endpoints with the transaction mocked (the `/submissions` case fails on the old code). | bug | low | fix(backend): stop a submission request whose insert returned no ID. | 99d28f5 | S-3 | - |
 | ✅ S-14 | F-13 | Log the queued payload with `JSON.stringify`. | style | low | fix(backend): log the payload of a queued task. | 7d79942 | S-3 | - |
 | ✅ S-15 | F-14 | `celery-node` to `devDependencies` in `package.json`; `package-lock.json` only marks it and its dependencies `dev` (§4.3). | build | low | build(deps): move celery-node to devDependencies. | 663d53c | S-2 | - |
+| 💡 S-16 | F-15 | `TaskNotConfirmedError` when the broker may have taken the task (a timeout or a closed channel after publishing, not a nack); the controller's status text for it (§4.3, §4.4); unit tests for the timeout, the closed channel, a timeout before publishing and a nack; controller test for the text. | correctness | medium | fix(backend): mark a submission whose task the broker didn't confirm in time as uncertain, not as not queued. |  | S-10 | - |
+| 💡 S-17 | F-16 | One deadline for connecting, queueing and closing; a failed queueing drops the connection at once, a queued task closes with the time left, at least a tenth of the timeout (§4.3); unit tests. | robustness | low | fix(backend): bound queueing a task by one overall deadline. |  | S-16 | - |
+| 💡 S-18 | F-18 | `isReady()` connects with `taskTimeoutMs`; `connect`'s timeout is required (§4.3); unit test. | robustness | low | fix(backend): give the broker health check a connect timeout. |  | S-11 | - |
+| 💡 S-19 | F-17 | Info log: task, tests and queue; the full payload at debug (§4.4). | security | low | fix(backend): keep submission data URLs out of the info log when queueing a task. |  | S-14 | - |
+| 💡 S-20 | F-19 | The "new submission" dialog catches a 503 with an ID, shows the error through the global error handler, and opens the kept submission (§4.4); three component tests. | design | low | fix(frontend): show the submission that was kept when its evaluation could not be queued. |  | S-3 | - |
+| 💡 S-21 | F-20 | `fab-clientlib/openapi.json` from the swagger, and the generated `default_api.py` and `docs/DefaultApi.md` (the 503 answer only; the generator's `test/` stubs are not added, as in #761). | docs | low | build(clientlib): regenerate the client for the 503 answer of posting a submission. |  | S-3 | - |
+| 💡 S-22 | F-21 | Move the no-ID tests above the seed data comment. | style | low | test(backend): keep the seed data comment on the test it describes. |  | S-13 | - |
+| 💡 S-23 | F-22 | The no-ID tests check that the handler neither reads the tests nor answers again, instead of waiting 500 ms; both endpoints now fail on the old code. | test-coverage | low | test(backend): wait for the submission handler instead of a fixed time. |  | S-22 | - |
 
 ## 12. Change inventory
 
@@ -488,7 +521,7 @@ Issue references: the PR fixes #765 ("Fixes #765" in the PR body, S-1); the `sen
 | File | Adds |
 |---|---|
 | `docs/plans/close-celery-task-connections.md` | This plan. |
-| `ts/backend/src/app/features/services/celery-client-service.spec.ts` | Unit tests of `sendTask` with amqplib mocked: the message, the timeouts, the close after a failing publish (S-6). |
+| `ts/backend/src/app/features/services/celery-client-service.spec.ts` | Unit tests of `sendTask` with amqplib mocked: the message, the timeouts, the close after a failing publish (S-6). Unconfirmed task, nack, timeout before publishing (S-16); one deadline, dropped connections (S-17); `isReady`'s timeout (S-18). |
 
 ### 12.2 Modified files
 
@@ -496,13 +529,15 @@ Issue references: the PR fixes #765 ("Fixes #765" in the PR body, S-1); the `sen
 
 | File | Changes |
 |---|---|
-| `ts/backend/src/app/features/services/celery-client-service.mts` | `sendTask` publishes with amqplib on a named confirm channel and closes the connection in `finally`; returns `Promise<void>`; no `celery-node` import. `error` listeners (S-5); `taskTimeoutMs`, `publishTask`, `withTimeout` (S-6); private `connect` (S-11). |
-| `ts/backend/src/app/features/controller/submission.controller.mts` | `postSubmission` awaits `sendTask`; on failure a `FAILURE` status and 503, documented in its swagger JSDoc; fixed text (S-7); status insert failure logged (S-8); lost-confirm comment (S-10); `ControllerError` for an insert without ID, also in the `skip_enqueue` handler (S-13); payload logged as JSON (S-14). |
+| `ts/backend/src/app/features/services/celery-client-service.mts` | `sendTask` publishes with amqplib on a named confirm channel and closes the connection in `finally`; returns `Promise<void>`; no `celery-node` import. `error` listeners (S-5); `taskTimeoutMs`, `publishTask`, `withTimeout` (S-6); private `connect` (S-11). `TaskNotConfirmedError` (S-16); one deadline, drop on failure (S-17); `isReady` with a timeout (S-18). |
+| `ts/backend/src/app/features/controller/submission.controller.mts` | `postSubmission` awaits `sendTask`; on failure a `FAILURE` status and 503, documented in its swagger JSDoc; fixed text (S-7); status insert failure logged (S-8); lost-confirm comment (S-10); `ControllerError` for an insert without ID, also in the `skip_enqueue` handler (S-13); payload logged as JSON (S-14). Text for an unconfirmed task (S-16); payload at debug only (S-19). |
 | `ts/backend/test/integration/celery-client-service.spec.ts` | The online test checks the payload a celery-node worker receives; new tests: no `fab-backend-send-task` connection remains, also after the broker refuses the task (S-5). |
-| `ts/backend/test/integration/submission.controller.spec.ts` | `sendTask` rejecting: 503 and a `FAILURE` status; the status insert failing too (S-8); `sendTask` mocked (S-9); an insert without ID (S-13). |
+| `ts/backend/test/integration/submission.controller.spec.ts` | `sendTask` rejecting: 503 and a `FAILURE` status; the status insert failing too (S-8); `sendTask` mocked (S-9); an insert without ID (S-13). Text for an unconfirmed task (S-16); no-ID tests moved (S-22) and without a fixed wait (S-23). |
 | `ts/backend/test/integration/setup.mts` | `waitForNoBrokerConnections(name)` (S-12). |
 | `ts/backend/test/integration/health.controller.spec.ts` | Uses `waitForNoBrokerConnections` (S-12). |
 | `package.json`, `package-lock.json` | `celery-node` in `devDependencies` (S-15). |
+| `ts/frontend/src/app/components/new-submission-modal/new-submission-modal.component.ts`, `.spec.ts` | `submit()` opens the kept submission after a 503 with an ID; tests (S-20). |
+| `fab-clientlib/openapi.json`, `fab-clientlib/fab_clientlib/api/default_api.py`, `fab-clientlib/docs/DefaultApi.md` | The 503 answer of `POST /submissions` (S-21). |
 
-Unchanged on purpose: `isReady()` and `HealthController`, the task message format, the workers, `docker-compose.yml`,
+Unchanged on purpose: `HealthController`, the task message format, the workers, `docker-compose.yml`,
 `deployment/backend/Dockerfile`.
