@@ -1,4 +1,5 @@
-import { Component, effect, inject, Input, model, OnChanges, OnInit, SimpleChanges } from '@angular/core'
+import { HttpErrorResponse } from '@angular/common/http'
+import { Component, effect, ErrorHandler, inject, Input, model, OnChanges, OnInit, SimpleChanges } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { Router } from '@angular/router'
 import { BenchmarkDefinitionRow, SuiteDefinitionRow, TestDefinitionRow } from '@common/interfaces'
@@ -22,6 +23,7 @@ export class NewSubmissionModalComponent implements OnInit, OnChanges {
   private resourceService = inject(ResourceService)
   private customizationService = inject(CustomizationService)
   private router = inject(Router)
+  private errorHandler = inject(ErrorHandler)
 
   @Input() suiteId?: string
   @Input() benchmarkId?: string
@@ -167,19 +169,29 @@ export class NewSubmissionModalComponent implements OnInit, OnChanges {
     } else {
       test_ids = this.tests!.map((t) => t.id)
     }
-    const response = await this.apiService.post('/submissions', {
-      body: {
-        name: this.submissionName,
-        benchmark_id: this.benchmark?.id ?? '',
-        submission_data_url: this.submissionDataUrl,
-        code_repository: this.codeRepositoryUrl,
-        tags: this.tags,
-        test_ids,
-      },
-    })
-    if (response.body?.id) {
+    let id: string | undefined
+    try {
+      const response = await this.apiService.post('/submissions', {
+        body: {
+          name: this.submissionName,
+          benchmark_id: this.benchmark?.id ?? '',
+          submission_data_url: this.submissionDataUrl,
+          code_repository: this.codeRepositoryUrl,
+          tags: this.tags,
+          test_ids,
+        },
+      })
+      id = response.body?.id
+    } catch (error) {
+      // 503: the evaluation could not be queued, but the submission is kept with a FAILURE status and its ID in the
+      // body; show the error as for any other request, then the kept submission, so a retry doesn't go unseen
+      id = error instanceof HttpErrorResponse && error.status === 503 ? error.error?.body?.id : undefined
+      if (!id) throw error
+      this.errorHandler.handleError(error)
+    }
+    if (id) {
       // navigate to that submissions' detail view
-      this.router.navigateByUrl(`suites/${this.suite!.id}/${this.benchmark!.id}/submissions/${response.body.id}`)
+      this.router.navigateByUrl(`suites/${this.suite!.id}/${this.benchmark!.id}/submissions/${id}`)
     }
   }
 }
