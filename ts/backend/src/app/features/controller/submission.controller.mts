@@ -213,7 +213,9 @@ export class SubmissionController extends Controller {
         // request succeeds once the broker took the task
         await celery.sendTask(queue, payload, id)
       } catch (error) {
-        // the evaluation never starts: say so in the submission's statuses and in the response
+        // the evaluation never starts: say so in the submission's statuses and in the response. One exception: when
+        // the connection drops after the broker took the task but before its confirm, the worker still runs it, and
+        // its statuses follow this FAILURE.
         logger.error(`Could not queue the evaluation of submission ${id} in queue ${queue}.`, error)
         // a fixed text: the error names the broker's host and port, and status messages may be read by others
         const message = 'Could not queue the evaluation; please try again later.'
