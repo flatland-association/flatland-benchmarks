@@ -68,7 +68,7 @@ describe('Celery client Service', () => {
     expect(connection.connection.stream.destroy).not.toHaveBeenCalled()
   })
 
-  it('gives up when the broker does not confirm, and drops a connection that does not close', async () => {
+  it('gives up when the broker does not confirm, and drops the connection', async () => {
     // a broker that blocks publishers neither confirms nor reads the close
     const { connection } = fakeConnection(never, never)
     vi.spyOn(amqp, 'connect').mockResolvedValue(connection as unknown as amqp.Connection)
@@ -76,7 +76,18 @@ describe('Celery client Service', () => {
     const result = celeryService.sendTask('queue', {}, 'uuid')
     // the broker may have taken the task
     await expect(result).rejects.toThrowError(TaskNotConfirmedError)
-    await expect(result).rejects.toThrowError('Timeout after 50 ms queueing task uuid')
+    await expect(result).rejects.toThrowError(/Timeout after \d+ ms queueing task uuid/)
+    // a blocked broker doesn't read a close either
+    expect(connection.close).not.toHaveBeenCalled()
+    expect(connection.connection.stream.destroy).toHaveBeenCalledOnce()
+  })
+
+  it('drops the connection when it does not close after the task was queued', async () => {
+    const { connection } = fakeConnection(async () => undefined, never)
+    vi.spyOn(amqp, 'connect').mockResolvedValue(connection as unknown as amqp.Connection)
+
+    await expect(celeryService.sendTask('queue', {}, 'uuid')).resolves.toBeUndefined()
+    expect(connection.close).toHaveBeenCalledOnce()
     expect(connection.connection.stream.destroy).toHaveBeenCalledOnce()
   })
 
@@ -99,12 +110,12 @@ describe('Celery client Service', () => {
     vi.spyOn(amqp, 'connect').mockResolvedValue(connection as unknown as amqp.Connection)
 
     const result = celeryService.sendTask('queue', {}, 'uuid')
-    await expect(result).rejects.toThrowError('Timeout after 50 ms queueing task uuid')
+    await expect(result).rejects.toThrowError(/^Timeout after \d+ ms queueing task uuid$/)
     await expect(result).rejects.not.toThrowError(TaskNotConfirmedError)
     expect(channel.publish).not.toHaveBeenCalled()
   })
 
-  it('closes the connection when the broker refuses the task', async () => {
+  it('drops the connection when the broker refuses the task', async () => {
     const { connection } = fakeConnection(
       async () => Promise.reject(new Error('message nacked')),
       async () => undefined,
@@ -114,7 +125,7 @@ describe('Celery client Service', () => {
     const result = celeryService.sendTask('queue', {}, 'uuid')
     await expect(result).rejects.toThrowError('message nacked')
     await expect(result).rejects.not.toThrowError(TaskNotConfirmedError)
-    expect(connection.close).toHaveBeenCalledOnce()
-    expect(connection.connection.stream.destroy).not.toHaveBeenCalled()
+    expect(connection.close).not.toHaveBeenCalled()
+    expect(connection.connection.stream.destroy).toHaveBeenCalledOnce()
   })
 })
