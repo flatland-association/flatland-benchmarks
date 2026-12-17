@@ -2,6 +2,7 @@ import { SubmissionRow } from '@common/interfaces'
 import { StripId } from '@common/utility-types'
 import { StatusCodes } from 'http-status-codes'
 import { MockInstance } from 'vitest'
+import { Controller } from '../../src/app/features/controller/controller.mjs'
 import { SUBMITTER_ONLY_FIELDS } from '../../src/app/features/controller/submission-access.mjs'
 import { SubmissionController } from '../../src/app/features/controller/submission.controller.mjs'
 import { Logger } from '../../src/app/features/logger/logger.mjs'
@@ -308,16 +309,22 @@ describe.sequential('Submission controller', () => {
           typeof transactions
         >[0])
       })
+      // a handler that went on after the transaction would read the tests (queued) or answer again (skip_enqueue)
+      // in the same run of microtasks, so before the client gets the response: no timer needed
+      const querySpy = vi.spyOn(sql, 'query')
+      const respondSpy = vi.spyOn(Controller.prototype, 'respond')
       celeryMock.mockClear()
       try {
         const res = await controller.testPost(endpoint, { body: testSubmission }, testAdminJwt)
         expect(res.status).toBe(500)
         expect(res.body).toMatchObject({ error: { text: 'could not insert submission' } })
-        // a handler that went on after answering would send the task only after the response, so wait a little
-        await new Promise((resolve) => setTimeout(resolve, 500))
+        expect(querySpy.mock.calls.filter(([strings]) => strings.join('').includes('FROM tests'))).toEqual([])
+        expect(respondSpy).not.toHaveBeenCalled()
         expect(celeryMock).not.toHaveBeenCalled()
       } finally {
         transactionSpy.mockRestore()
+        querySpy.mockRestore()
+        respondSpy.mockRestore()
       }
     },
   )
