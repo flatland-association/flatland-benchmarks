@@ -299,7 +299,15 @@
     },
     "/results/submissions/{submission_ids}": {
       "get": {
-        "description": "Get aggregated submission overall results.",
+        "description": "Get aggregated submission overall results. Results of an unpublished submission only for its submitter and admins.",
+        "security": [
+          {},
+          {
+            "oauth2": [
+              "user"
+            ]
+          }
+        ],
         "parameters": [
           {
             "in": "path",
@@ -400,7 +408,15 @@
     },
     "/results/submissions/{submission_id}/tests/{test_ids}": {
       "get": {
-        "description": "Get submission results aggregated by test.",
+        "description": "Get submission results aggregated by test. Results of an unpublished submission only for its submitter and admins.",
+        "security": [
+          {},
+          {
+            "oauth2": [
+              "user"
+            ]
+          }
+        ],
         "parameters": [
           {
             "in": "path",
@@ -588,7 +604,15 @@
     },
     "/results/submissions/{submission_id}/scenarios/{scenario_ids}": {
       "get": {
-        "description": "Get submission results for specific scenario.",
+        "description": "Get submission results for specific scenario. Results of an unpublished submission only for its submitter and admins.",
+        "security": [
+          {},
+          {
+            "oauth2": [
+              "user"
+            ]
+          }
+        ],
         "parameters": [
           {
             "in": "path",
@@ -1297,7 +1321,7 @@
                                     "format": "uuid"
                                   }
                                 },
-                                "description": "Scenario IDs run, per test ID; null when not restricted."
+                                "description": "Scenario IDs run, per test ID; null when not restricted. Only for the submitter and admins, null for others."
                               },
                               "name": {
                                 "type": "string"
@@ -1306,10 +1330,14 @@
                                 "type": "string"
                               },
                               "submission_data_url": {
-                                "type": "string"
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "code_repository": {
-                                "type": "string"
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "tags": {
                                 "type": "string"
@@ -1319,10 +1347,14 @@
                               },
                               "submitted_by": {
                                 "type": "string",
-                                "format": "uuid"
+                                "format": "uuid",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "submitted_by_username": {
-                                "type": "string"
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "status": {
                                 "type": "string"
@@ -1497,7 +1529,7 @@
                                     "format": "uuid"
                                   }
                                 },
-                                "description": "Scenario IDs run, per test ID; null when not restricted."
+                                "description": "Scenario IDs run, per test ID; null when not restricted. Only for the submitter and admins, null for others."
                               },
                               "name": {
                                 "type": "string"
@@ -1506,10 +1538,14 @@
                                 "type": "string"
                               },
                               "submission_data_url": {
-                                "type": "string"
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "code_repository": {
-                                "type": "string"
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "tags": {
                                 "type": "string"
@@ -1519,10 +1555,14 @@
                               },
                               "submitted_by": {
                                 "type": "string",
-                                "format": "uuid"
+                                "format": "uuid",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "submitted_by_username": {
-                                "type": "string"
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "status": {
                                 "type": "string"
@@ -1611,7 +1651,7 @@
                                     "format": "uuid"
                                   }
                                 },
-                                "description": "Scenario IDs run, per test ID; null when not restricted."
+                                "description": "Scenario IDs run, per test ID; null when not restricted. Only for the submitter and admins, null for others."
                               },
                               "name": {
                                 "type": "string"
@@ -1620,10 +1660,14 @@
                                 "type": "string"
                               },
                               "submission_data_url": {
-                                "type": "string"
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "code_repository": {
-                                "type": "string"
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "tags": {
                                 "type": "string"
@@ -1633,10 +1677,14 @@
                               },
                               "submitted_by": {
                                 "type": "string",
-                                "format": "uuid"
+                                "format": "uuid",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "submitted_by_username": {
-                                "type": "string"
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "status": {
                                 "type": "string"
@@ -1726,7 +1774,7 @@
                                     "format": "uuid"
                                   }
                                 },
-                                "description": "Scenario IDs run, per test ID; null when not restricted."
+                                "description": "Scenario IDs run, per test ID; null when not restricted. Only for the submitter and admins, null for others."
                               },
                               "name": {
                                 "type": "string"
@@ -1735,10 +1783,14 @@
                                 "type": "string"
                               },
                               "submission_data_url": {
-                                "type": "string"
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "code_repository": {
-                                "type": "string"
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "tags": {
                                 "type": "string"
@@ -1748,10 +1800,14 @@
                               },
                               "submitted_by": {
                                 "type": "string",
-                                "format": "uuid"
+                                "format": "uuid",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "submitted_by_username": {
-                                "type": "string"
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "status": {
                                 "type": "string"
@@ -1862,7 +1918,7 @@
                                     "format": "uuid"
                                   }
                                 },
-                                "description": "Scenario IDs run, per test ID; null when not restricted."
+                                "description": "Scenario IDs run, per test ID; null when not restricted. Only for the submitter and admins, null for others."
                               },
                               "name": {
                                 "type": "string"
@@ -1871,10 +1927,14 @@
                                 "type": "string"
                               },
                               "submission_data_url": {
-                                "type": "string"
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "code_repository": {
-                                "type": "string"
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "tags": {
                                 "type": "string"
@@ -1884,10 +1944,14 @@
                               },
                               "submitted_by": {
                                 "type": "string",
-                                "format": "uuid"
+                                "format": "uuid",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "submitted_by_username": {
-                                "type": "string"
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Only for the submitter and admins, null for others."
                               },
                               "status": {
                                 "type": "string"
@@ -2015,7 +2079,15 @@
         }
       },
       "get": {
-        "description": "Returns submission statuses.",
+        "description": "Returns submission statuses, newest first. The submitter and admins get all statuses with their messages; others get only the newest status of a published submission, without its message, and nothing for an unpublished one.",
+        "security": [
+          {},
+          {
+            "oauth2": [
+              "user"
+            ]
+          }
+        ],
         "parameters": [
           {
             "in": "path",
@@ -2066,7 +2138,8 @@
                               },
                               "message": {
                                 "type": "string",
-                                "description": "Submission status message."
+                                "nullable": true,
+                                "description": "Submission status message; null when there is none, and for callers other than the submitter and admins."
                               },
                               "timestamp": {
                                 "type": "string"

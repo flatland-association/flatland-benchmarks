@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **submission_id** | **str** | ID of submission. | [optional] 
 **status** | **str** | Submission status. | [optional] 
-**message** | **str** | Submission status message. | [optional] 
+**message** | **str** | Submission status message; null when there is none, and for callers other than the submitter and admins. | [optional] 
 **timestamp** | **str** |  | [optional] 
 
 ## Example

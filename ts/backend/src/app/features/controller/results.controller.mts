@@ -33,6 +33,9 @@ export class ResultsController extends Controller {
    * /results/submissions/{submission_ids}:
    *  get:
    *    description: Get aggregated submission overall results. Results of an unpublished submission only for its submitter and admins.
+   *    security:
+   *      - {}
+   *      - oauth2: [user]
    *    parameters:
    *      - in: path
    *        name: submission_ids
@@ -135,6 +138,9 @@ export class ResultsController extends Controller {
    * /results/submissions/{submission_id}/tests/{test_ids}:
    *  get:
    *    description: Get submission results aggregated by test. Results of an unpublished submission only for its submitter and admins.
+   *    security:
+   *      - {}
+   *      - oauth2: [user]
    *    parameters:
    *      - in: path
    *        name: submission_id
@@ -333,6 +339,9 @@ export class ResultsController extends Controller {
    * /results/submissions/{submission_id}/scenarios/{scenario_ids}:
    *  get:
    *    description: Get submission results for specific scenario. Results of an unpublished submission only for its submitter and admins.
+   *    security:
+   *      - {}
+   *      - oauth2: [user]
    *    parameters:
    *      - in: path
    *        name: submission_id

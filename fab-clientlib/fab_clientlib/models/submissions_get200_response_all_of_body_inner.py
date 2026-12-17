@@ -31,15 +31,15 @@ class SubmissionsGet200ResponseAllOfBodyInner(BaseModel):
     id: Optional[UUID] = None
     benchmark_id: Optional[UUID] = None
     test_ids: Optional[List[UUID]] = None
-    scenario_ids: Optional[Dict[str, List[UUID]]] = Field(default=None, description="Scenario IDs run, per test ID; null when not restricted.")
+    scenario_ids: Optional[Dict[str, List[UUID]]] = Field(default=None, description="Scenario IDs run, per test ID; null when not restricted. Only for the submitter and admins, null for others.")
     name: Optional[StrictStr] = None
     description: Optional[StrictStr] = None
-    submission_data_url: Optional[StrictStr] = None
-    code_repository: Optional[StrictStr] = None
+    submission_data_url: Optional[StrictStr] = Field(default=None, description="Only for the submitter and admins, null for others.")
+    code_repository: Optional[StrictStr] = Field(default=None, description="Only for the submitter and admins, null for others.")
     tags: Optional[StrictStr] = None
     submitted_at: Optional[StrictStr] = None
-    submitted_by: Optional[UUID] = None
-    submitted_by_username: Optional[StrictStr] = None
+    submitted_by: Optional[UUID] = Field(default=None, description="Only for the submitter and admins, null for others.")
+    submitted_by_username: Optional[StrictStr] = Field(default=None, description="Only for the submitter and admins, null for others.")
     status: Optional[StrictStr] = None
     published: Optional[StrictBool] = None
     __properties: ClassVar[List[str]] = ["id", "benchmark_id", "test_ids", "scenario_ids", "name", "description", "submission_data_url", "code_repository", "tags", "submitted_at", "submitted_by", "submitted_by_username", "status", "published"]
@@ -87,6 +87,26 @@ class SubmissionsGet200ResponseAllOfBodyInner(BaseModel):
         # and model_fields_set contains the field
         if self.scenario_ids is None and "scenario_ids" in self.model_fields_set:
             _dict['scenario_ids'] = None
+
+        # set to None if submission_data_url (nullable) is None
+        # and model_fields_set contains the field
+        if self.submission_data_url is None and "submission_data_url" in self.model_fields_set:
+            _dict['submission_data_url'] = None
+
+        # set to None if code_repository (nullable) is None
+        # and model_fields_set contains the field
+        if self.code_repository is None and "code_repository" in self.model_fields_set:
+            _dict['code_repository'] = None
+
+        # set to None if submitted_by (nullable) is None
+        # and model_fields_set contains the field
+        if self.submitted_by is None and "submitted_by" in self.model_fields_set:
+            _dict['submitted_by'] = None
+
+        # set to None if submitted_by_username (nullable) is None
+        # and model_fields_set contains the field
+        if self.submitted_by_username is None and "submitted_by_username" in self.model_fields_set:
+            _dict['submitted_by_username'] = None
 
         return _dict
 

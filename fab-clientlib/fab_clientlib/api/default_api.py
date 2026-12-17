@@ -42,6 +42,7 @@ from fab_clientlib.models.submissions_post200_response import SubmissionsPost200
 from fab_clientlib.models.submissions_post_request import SubmissionsPostRequest
 from fab_clientlib.models.submissions_submission_ids_patch_request import SubmissionsSubmissionIdsPatchRequest
 from fab_clientlib.models.submissions_submission_ids_statuses_get200_response import SubmissionsSubmissionIdsStatusesGet200Response
+from fab_clientlib.models.submissions_submission_ids_statuses_post200_response import SubmissionsSubmissionIdsStatusesPost200Response
 from fab_clientlib.models.submissions_submission_ids_statuses_post_request import SubmissionsSubmissionIdsStatusesPostRequest
 
 from fab_clientlib.api_client import ApiClient, RequestSerialized
@@ -3426,7 +3427,7 @@ class DefaultApi:
     ) -> ResultsSubmissionsSubmissionIdScenariosScenarioIdsGet200Response:
         """results_submissions_submission_id_scenarios_scenario_ids_get
 
-        Get submission results for specific scenario.
+        Get submission results for specific scenario. Results of an unpublished submission only for its submitter and admins.
 
         :param submission_id: Submission ID. (required)
         :type submission_id: str
@@ -3497,7 +3498,7 @@ class DefaultApi:
     ) -> ApiResponse[ResultsSubmissionsSubmissionIdScenariosScenarioIdsGet200Response]:
         """results_submissions_submission_id_scenarios_scenario_ids_get
 
-        Get submission results for specific scenario.
+        Get submission results for specific scenario. Results of an unpublished submission only for its submitter and admins.
 
         :param submission_id: Submission ID. (required)
         :type submission_id: str
@@ -3568,7 +3569,7 @@ class DefaultApi:
     ) -> RESTResponseType:
         """results_submissions_submission_id_scenarios_scenario_ids_get
 
-        Get submission results for specific scenario.
+        Get submission results for specific scenario. Results of an unpublished submission only for its submitter and admins.
 
         :param submission_id: Submission ID. (required)
         :type submission_id: str
@@ -3662,6 +3663,7 @@ class DefaultApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'oauth2'
         ]
 
         return self.api_client.param_serialize(
@@ -3702,7 +3704,7 @@ class DefaultApi:
     ) -> ResultsSubmissionsSubmissionIdTestsTestIdsGet200Response:
         """results_submissions_submission_id_tests_test_ids_get
 
-        Get submission results aggregated by test.
+        Get submission results aggregated by test. Results of an unpublished submission only for its submitter and admins.
 
         :param submission_id: Submission ID. (required)
         :type submission_id: str
@@ -3773,7 +3775,7 @@ class DefaultApi:
     ) -> ApiResponse[ResultsSubmissionsSubmissionIdTestsTestIdsGet200Response]:
         """results_submissions_submission_id_tests_test_ids_get
 
-        Get submission results aggregated by test.
+        Get submission results aggregated by test. Results of an unpublished submission only for its submitter and admins.
 
         :param submission_id: Submission ID. (required)
         :type submission_id: str
@@ -3844,7 +3846,7 @@ class DefaultApi:
     ) -> RESTResponseType:
         """results_submissions_submission_id_tests_test_ids_get
 
-        Get submission results aggregated by test.
+        Get submission results aggregated by test. Results of an unpublished submission only for its submitter and admins.
 
         :param submission_id: Submission ID. (required)
         :type submission_id: str
@@ -3938,6 +3940,7 @@ class DefaultApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'oauth2'
         ]
 
         return self.api_client.param_serialize(
@@ -4285,7 +4288,7 @@ class DefaultApi:
     ) -> ResultsSubmissionsSubmissionIdsGet200Response:
         """results_submissions_submission_ids_get
 
-        Get aggregated submission overall results.
+        Get aggregated submission overall results. Results of an unpublished submission only for its submitter and admins.
 
         :param submission_ids: Comma-separated list of submission IDs. (required)
         :type submission_ids: List[str]
@@ -4352,7 +4355,7 @@ class DefaultApi:
     ) -> ApiResponse[ResultsSubmissionsSubmissionIdsGet200Response]:
         """results_submissions_submission_ids_get
 
-        Get aggregated submission overall results.
+        Get aggregated submission overall results. Results of an unpublished submission only for its submitter and admins.
 
         :param submission_ids: Comma-separated list of submission IDs. (required)
         :type submission_ids: List[str]
@@ -4419,7 +4422,7 @@ class DefaultApi:
     ) -> RESTResponseType:
         """results_submissions_submission_ids_get
 
-        Get aggregated submission overall results.
+        Get aggregated submission overall results. Results of an unpublished submission only for its submitter and admins.
 
         :param submission_ids: Comma-separated list of submission IDs. (required)
         :type submission_ids: List[str]
@@ -4507,6 +4510,7 @@ class DefaultApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'oauth2'
         ]
 
         return self.api_client.param_serialize(
@@ -6416,7 +6420,7 @@ class DefaultApi:
     ) -> SubmissionsSubmissionIdsStatusesGet200Response:
         """submissions_submission_ids_statuses_get
 
-        Returns submission statuses.
+        Returns submission statuses, newest first. The submitter and admins get all statuses with their messages; others get only the newest status of a published submission, without its message, and nothing for an unpublished one.
 
         :param submission_ids: Submission ID. (required)
         :type submission_ids: List[str]
@@ -6483,7 +6487,7 @@ class DefaultApi:
     ) -> ApiResponse[SubmissionsSubmissionIdsStatusesGet200Response]:
         """submissions_submission_ids_statuses_get
 
-        Returns submission statuses.
+        Returns submission statuses, newest first. The submitter and admins get all statuses with their messages; others get only the newest status of a published submission, without its message, and nothing for an unpublished one.
 
         :param submission_ids: Submission ID. (required)
         :type submission_ids: List[str]
@@ -6550,7 +6554,7 @@ class DefaultApi:
     ) -> RESTResponseType:
         """submissions_submission_ids_statuses_get
 
-        Returns submission statuses.
+        Returns submission statuses, newest first. The submitter and admins get all statuses with their messages; others get only the newest status of a published submission, without its message, and nothing for an unpublished one.
 
         :param submission_ids: Submission ID. (required)
         :type submission_ids: List[str]
@@ -6638,6 +6642,7 @@ class DefaultApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'oauth2'
         ]
 
         return self.api_client.param_serialize(
@@ -6675,7 +6680,7 @@ class DefaultApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> SubmissionsSubmissionIdsStatusesGet200Response:
+    ) -> SubmissionsSubmissionIdsStatusesPost200Response:
         """submissions_submission_ids_statuses_post
 
         Inserts new submission status.
@@ -6716,7 +6721,7 @@ class DefaultApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "SubmissionsSubmissionIdsStatusesGet200Response",
+            '200': "SubmissionsSubmissionIdsStatusesPost200Response",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -6746,7 +6751,7 @@ class DefaultApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[SubmissionsSubmissionIdsStatusesGet200Response]:
+    ) -> ApiResponse[SubmissionsSubmissionIdsStatusesPost200Response]:
         """submissions_submission_ids_statuses_post
 
         Inserts new submission status.
@@ -6787,7 +6792,7 @@ class DefaultApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "SubmissionsSubmissionIdsStatusesGet200Response",
+            '200': "SubmissionsSubmissionIdsStatusesPost200Response",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -6858,7 +6863,7 @@ class DefaultApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "SubmissionsSubmissionIdsStatusesGet200Response",
+            '200': "SubmissionsSubmissionIdsStatusesPost200Response",
         }
         response_data = self.api_client.call_api(
             *_param,

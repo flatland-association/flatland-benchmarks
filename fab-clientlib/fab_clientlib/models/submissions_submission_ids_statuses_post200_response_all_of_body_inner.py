@@ -30,8 +30,9 @@ class SubmissionsSubmissionIdsStatusesPost200ResponseAllOfBodyInner(BaseModel):
     """ # noqa: E501
     submission_id: Optional[UUID] = Field(default=None, description="ID of submission.")
     status: Optional[StrictStr] = Field(default=None, description="Submission status.")
+    message: Optional[StrictStr] = Field(default=None, description="Submission status message.")
     timestamp: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["submission_id", "status", "timestamp"]
+    __properties: ClassVar[List[str]] = ["submission_id", "status", "message", "timestamp"]
 
     @field_validator('status')
     def status_validate_enum(cls, value):
@@ -96,6 +97,7 @@ class SubmissionsSubmissionIdsStatusesPost200ResponseAllOfBodyInner(BaseModel):
         _obj = cls.model_validate({
             "submission_id": obj.get("submission_id"),
             "status": obj.get("status"),
+            "message": obj.get("message"),
             "timestamp": obj.get("timestamp")
         })
         return _obj
