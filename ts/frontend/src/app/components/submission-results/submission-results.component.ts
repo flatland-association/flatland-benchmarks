@@ -103,6 +103,7 @@ export class SubmissionResultsComponent implements OnInit, OnChanges {
         )?.at(0)
         const isTestScored = isScored(testScore)
         rows.push({
+          routerLink: test ? ['/', 'suites', suite.id, benchmark.id, 'tests', test.id] : undefined,
           cells: [{ text: test?.name ?? 'NA' }, isTestScored ? { scorings: testScore.scorings } : { text: '⚠️' }],
         })
         //... and one line per scenario directly under the test line

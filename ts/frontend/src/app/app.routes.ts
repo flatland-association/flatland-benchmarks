@@ -71,7 +71,7 @@ export const routes: Routes = [
         path: ':suite_id/:benchmark_id/submissions/:submission_id',
         component: SubmissionView,
         data: {
-          breadcrumbs: [Breadcrumb.suite, Breadcrumb.benchmark, Breadcrumb.HIDDEN, Breadcrumb.submission],
+          breadcrumbs: [Breadcrumb.suite, Breadcrumb.benchmark, Breadcrumb.campaignTest, Breadcrumb.submission],
         } satisfies BreadcrumbData,
       },
       {
@@ -86,9 +86,9 @@ export const routes: Routes = [
           breadcrumbs: [
             Breadcrumb.suite,
             Breadcrumb.benchmark,
-            Breadcrumb.HIDDEN,
+            Breadcrumb.campaignTest,
             Breadcrumb.submission,
-            Breadcrumb.test,
+            Breadcrumb.testUnderSubmission,
             Breadcrumb.scenario,
           ],
         } satisfies BreadcrumbData,
