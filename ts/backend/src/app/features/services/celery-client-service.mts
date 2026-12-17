@@ -31,11 +31,8 @@ export class CeleryService extends Service {
    * or doesn't take the message.
    */
   async sendTask(queue: string, payload: json, uuid: string): Promise<void> {
-    const connection = await amqp.connect(`amqp://${this.config.amqp.host}:${this.config.amqp.port}`, {
-      // bounds connecting and the handshake, e.g. when the broker's host drops packets
-      timeout: this.taskTimeoutMs,
-      clientProperties: { connection_name: 'fab-backend-send-task' },
-    })
+    // the timeout bounds connecting and the handshake, e.g. when the broker's host drops packets
+    const connection = await this.connect('fab-backend-send-task', this.taskTimeoutMs)
     // amqplib emits 'error' on a failing connection or channel; without a listener, Node would throw it and end the
     // backend process. The awaited call that fails rejects anyway, so the listeners only log.
     connection.on('error', (error) => logger.warn(`Broker connection error while queueing task ${uuid}`, error))
@@ -84,10 +81,16 @@ export class CeleryService extends Service {
    * @returns {Promise} promise that continues if backend and broker connected.
    */
   async isReady(): Promise<void> {
-    const connection = await amqp.connect(`amqp://${this.config.amqp.host}:${this.config.amqp.port}`, {
-      clientProperties: { connection_name: 'fab-backend-is-ready' },
-    })
+    const connection = await this.connect('fab-backend-is-ready')
     await connection.close()
+  }
+
+  /** Opens a connection to the broker, named so the broker's management UI tells the backend's connections apart. */
+  private connect(name: string, timeout?: number) {
+    return amqp.connect(`amqp://${this.config.amqp.host}:${this.config.amqp.port}`, {
+      ...(timeout === undefined ? {} : { timeout }),
+      clientProperties: { connection_name: name },
+    })
   }
 }
 
