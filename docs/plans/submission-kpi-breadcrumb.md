@@ -1,9 +1,9 @@
 # Link a submission to its KPI page: crumb and results table (#758)
 
-> **Status:** plan of 2026-12-16, built and committed by 2026-12-17 (`003b22f4`). Based on `main` `4185850d` (moved on 2026-12-17 from
+> **Status:** plan of 2026-12-16, built and committed by 2026-12-17 (`003b22f4`, `53beaf3a`). Based on `main` `4185850d` (moved on 2026-12-17 from
 > `02b3aa70`; #756 and #761 came in, none of their files overlaps this change). Issue
 > [#758](https://github.com/flatland-association/flatland-benchmarks/issues/758) ("Submission page has no way back to
-> its KPI (test): add a breadcrumb"). Branch `fix/758-submission-kpi-breadcrumb`, no PR yet. Open questions: none. Revised 2026-12-17: pages and API
+> its KPI (test): add a breadcrumb"). Branch `fix/758-submission-kpi-breadcrumb`, PR [#769](https://github.com/flatland-association/flatland-benchmarks/pull/769). Open questions: none. Revised 2026-12-17: pages and API
 > checked against the results access goal (§3, DP-7, §5.1).
 >
 > **Why:** a user who opens a submission from "My submissions" has no way to the KPI the submission was made for: the
@@ -608,6 +608,7 @@ None. The issue decides the crumb's position, the single-test rule and the link 
 
 Code review findings (1-5) were added on 2026-12-17, at the uncommitted working tree on `02b3aa70`; their line numbers
 refer to it.
+Code review findings (6-7) were added on 2026-12-17, at `90a95e6a`; their line numbers refer to it.
 
 | Fixed | ID | Source | Category | Severity | Finding | Commit message |
 |---|---|---|---|---|---|---|
@@ -616,6 +617,8 @@ refer to it.
 | ✅ | F-3 | code review | naming | low | `ts/frontend/src/app/components/breadcrumbs/breadcrumbs.component.ts:25,155`, `ts/frontend/src/app/app.routes.ts:74,89`: `Breadcrumb.submissionTest` reads like the "submission test URL" `…/submissions/:submission_id/:test_id` (plan §5.1, glossary), which this crumb no longer links to; the helper deciding it is called `campaignTestId`. Suggest `Breadcrumb.campaignTest`, so the symbol and its helper share one name. Fixed in 003b22f4. | refactor(frontend): name the campaign submission's KPI crumb after the campaign. |
 | ✅ | F-4 | code review | naming | low | `ts/frontend/src/app/components/breadcrumbs/breadcrumbs.component.spec.ts:52`: the spec "should show the KPI crumb, linking to its page, on the page of a submission with one test" names the rule this change dropped (one test); the rule is the `CAMPAIGN` setup (DP-5), and a one-test `COMPETITION` or `DEFAULT` submission gets no KPI crumb (`:69`, `:107`). Suggest "… on the page of a campaign submission". Fixed in 003b22f4. | test(frontend): name the KPI crumb spec after the campaign rule. |
 | ✅ | F-5 | code review | robustness | low | `ts/frontend/src/app/components/breadcrumbs/breadcrumbs.component.ts:75-101`: `buildBreadcrumbs` neither cancels an older navigation's resolution nor catches a failed load: when a slow load of the previous page resolves after the current page's, it overwrites the current crumbs; when a load fails (`ResourceService` rejects), the crumbs of the previous page stay, with an unhandled rejection. This change adds the suite and submission loads to the `submissions` segment (cached, already loaded by the other crumbs), so it adds no new failure case. On `main` the component behaved the same. Suggest a navigation counter that drops stale results, and a `catch` that falls back to the segment. Fixed in 003b22f4. | fix(frontend): keep the crumbs of the current page when an earlier page's names resolve late or fail. |
+| ✅ | F-6 | code review | test-coverage | low | `ts/frontend/src/app/components/breadcrumbs/breadcrumbs.component.spec.ts:184-195`: the spec "should keep the crumbs of the current page when the names of an earlier page resolve later" relies on real timers (the slow load resolves after 20 ms, the check waits 40 ms). On a slow CI machine the second navigation can start only after the slow names arrived; the spec then still passes, but no longer tests the race, so a regression of F-5 could pass unnoticed. Suggest `fakeAsync` with `tick`, or a slow load resolved by the spec itself after the second navigation. Fixed in 53beaf3a. | test(frontend): resolve the earlier page's names after the second navigation in the crumbs race spec. |
+| ✅ | F-7 | code review | docs | low | `docs/plans/submission-kpi-breadcrumb.md:654`: step S-2's Commit(s) cell is empty and marked 💡, while the PR's "Carried out" lists it as 90a95e6a; the plan is in that commit, so it couldn't name itself. Fill in 90a95e6a and ✅ with the next plan commit. Fixed by S-4 (the plan commit that records it). | docs(plans): record the plan's own commit, the PR and the second review in the submission KPI plan. |
 
 ## 10. Glossary
 
@@ -651,7 +654,9 @@ The setups' names for the levels: Nomenclature table in the root `README.md`.
 | ID | Findings | Step | Category | Severity | Commit message | Commit(s) | Needs | Blocked by |
 |---|---|---|---|---|---|---|---|---|
 | ✅ S-1 | F-1–F-5 | Crumbs with their own link, the KPI crumb before campaign submissions (and not under them) linking to the KPI page, KPI rows linked; specs (§4.3, §4.4). | Bug | Medium | `fix(frontend): link a submission to its KPI page from the breadcrumbs and the results table.` | 003b22f4 | - | - |
-| 💡 S-2 | - | This plan with its screenshots. | Docs | Low | `docs(plans): plan the links from a submission to its KPI page, with before and after screenshots.` |  | S-1 | - |
+| ✅ S-2 | - | This plan with its screenshots. | Docs | Low | `docs(plans): plan the links from a submission to its KPI page, with before and after screenshots.` | 90a95e6a | S-1 | - |
+| ✅ S-3 | F-6 | The race spec of the crumbs resolves the earlier page's names after the second navigation, instead of relying on timers. | Test | Low | `test(frontend): resolve the earlier page's names after the second navigation in the crumbs race spec.` | 53beaf3a | S-1 | - |
+| 💡 S-4 | F-7 | The plan records its own commit, the PR and the second review. | Docs | Low | `docs(plans): record the plan's own commit, the PR and the second review in the submission KPI plan.` |  | S-3 | - |
 
 ## 12. Change inventory
 
