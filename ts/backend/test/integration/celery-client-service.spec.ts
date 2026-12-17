@@ -2,25 +2,9 @@ import amqp from 'amqplib'
 import celery from 'celery-node'
 import { Logger } from '../../src/app/features/logger/logger.mjs'
 import { CeleryService } from '../../src/app/features/services/celery-client-service.mjs'
-import { getRabbitMqManagementUrl, getTestConfig } from './setup.mjs'
+import { getTestConfig, waitForNoBrokerConnections } from './setup.mjs'
 
 Logger.setOptions({ '--log-level': 'OFF' })
-
-// returns the number of open task connections, once it is 0 or after about 10 s; the management API drops closed
-// connections with a short delay, so poll
-async function waitForNoTaskConnections() {
-  const url = `${await getRabbitMqManagementUrl()}/connections`
-  const headers = { Authorization: `Basic ${Buffer.from('guest:guest').toString('base64')}` }
-  let open = -1
-  for (let attempt = 0; attempt < 20 && open !== 0; attempt++) {
-    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 500))
-    const connections = (await (await fetch(url, { headers })).json()) as {
-      client_properties?: { connection_name?: string }
-    }[]
-    open = connections.filter((c) => c.client_properties?.connection_name === 'fab-backend-send-task').length
-  }
-  return open
-}
 
 describe.sequential('Celery client Service', () => {
   describe('online', () => {
@@ -58,7 +42,7 @@ describe.sequential('Celery client Service', () => {
         for (let i = 0; i < 20; i++) {
           await celeryService.sendTask(queue, { text: 'test' }, `submissionUUID-${i}`)
         }
-        expect(await waitForNoTaskConnections()).toBe(0)
+        expect(await waitForNoBrokerConnections('fab-backend-send-task')).toBe(0)
       } finally {
         // drop the queued tasks, so reruns start empty
         const connection = await amqp.connect(`amqp://${testConfig.amqp.host}:${testConfig.amqp.port}`)
@@ -81,7 +65,7 @@ describe.sequential('Celery client Service', () => {
         await expect(celeryService.sendTask(queue, { text: 'test' }, 'submissionUUID')).rejects.toThrowError(
           /PRECONDITION_FAILED/,
         )
-        expect(await waitForNoTaskConnections()).toBe(0)
+        expect(await waitForNoBrokerConnections('fab-backend-send-task')).toBe(0)
         await channel.deleteQueue(queue)
       } finally {
         await connection.close()
