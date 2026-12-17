@@ -33,8 +33,12 @@ export class CeleryService extends Service {
     const connection = await amqp.connect(`amqp://${this.config.amqp.host}:${this.config.amqp.port}`, {
       clientProperties: { connection_name: 'fab-backend-send-task' },
     })
+    // amqplib emits 'error' on a failing connection or channel; without a listener, Node would throw it and end the
+    // backend process. The awaited call that fails rejects anyway, so the listeners only log.
+    connection.on('error', (error) => logger.warn(`Broker connection error while queueing task ${uuid}`, error))
     try {
       const channel = await connection.createConfirmChannel()
+      channel.on('error', (error) => logger.warn(`Broker channel error while queueing task ${uuid}`, error))
       await channel.assertQueue(queue, { durable: true, autoDelete: false })
       logger.debug(`Sending task ${uuid} to queue ${queue}`)
       // body: [args, kwargs, embed]
