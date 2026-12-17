@@ -40,7 +40,7 @@ export class CeleryService extends Service {
     // one deadline for connecting, queueing and closing, so the request answers within about `taskTimeoutMs`
     const deadline = Date.now() + this.taskTimeoutMs
     const remaining = () => Math.max(deadline - Date.now(), 0)
-    // the timeout bounds connecting and the handshake, e.g. when the broker's host drops packets
+    // e.g. when the broker's host drops packets
     const connection = await this.connect('fab-backend-send-task', this.taskTimeoutMs)
     // amqplib emits 'error' on a failing connection or channel; without a listener, Node would throw it and end the
     // backend process. The awaited call that fails rejects anyway, so the listeners only log.
@@ -76,7 +76,10 @@ export class CeleryService extends Service {
     })
   }
 
-  /** How long `sendTask` may take for connecting, queueing a task and closing together, before it gives up. */
+  /**
+   * How long `sendTask` may take for connecting, queueing a task and closing together, before it gives up; also
+   * bounds connecting in `isReady`.
+   */
   taskTimeoutMs = 10_000
 
   /** Publishes the task message on a confirm channel and waits for the broker's confirm. */
@@ -111,14 +114,16 @@ export class CeleryService extends Service {
    * @returns {Promise} promise that continues if backend and broker connected.
    */
   async isReady(): Promise<void> {
-    const connection = await this.connect('fab-backend-is-ready')
+    // with a timeout, so the health check answers when the broker's host drops packets
+    const connection = await this.connect('fab-backend-is-ready', this.taskTimeoutMs)
     await connection.close()
   }
 
   /** Opens a connection to the broker, named so the broker's management UI tells the backend's connections apart. */
-  private connect(name: string, timeout?: number) {
+  private connect(name: string, timeout: number) {
     return amqp.connect(`amqp://${this.config.amqp.host}:${this.config.amqp.port}`, {
-      ...(timeout === undefined ? {} : { timeout }),
+      // bounds connecting and the handshake
+      timeout,
       clientProperties: { connection_name: name },
     })
   }

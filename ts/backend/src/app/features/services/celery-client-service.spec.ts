@@ -128,4 +128,20 @@ describe('Celery client Service', () => {
     expect(connection.close).not.toHaveBeenCalled()
     expect(connection.connection.stream.destroy).toHaveBeenCalledOnce()
   })
+
+  it('connects the health check with the timeout', async () => {
+    const { connection } = fakeConnection(
+      async () => undefined,
+      async () => undefined,
+    )
+    const connect = vi.spyOn(amqp, 'connect').mockResolvedValue(connection as unknown as amqp.Connection)
+
+    await celeryService.isReady()
+
+    expect(connect).toHaveBeenCalledWith(expect.any(String), {
+      timeout: 50,
+      clientProperties: { connection_name: 'fab-backend-is-ready' },
+    })
+    expect(connection.close).toHaveBeenCalledOnce()
+  })
 })
