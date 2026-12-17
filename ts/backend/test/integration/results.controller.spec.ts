@@ -129,6 +129,68 @@ describe.sequential('Results controller', () => {
     expect(res.body.body.at(0)?.scorings[0]?.score).toBeCloseTo(0.45, 2)
   })
 
+  // unpublished submission with results, submitted by the local dev user (V4.1, V5.2 in ts/backend/src/migration/data/)
+  const unpublished = {
+    submission_id: '06ad18b5-e697-4684-aa7b-76b5c82c4307',
+    test_ids: 'aeabd5b9-4e86-4c7a-859f-a32ff1be5516',
+    scenario_ids: '8fba6834-cd86-4bca-b3b5-f14d6c54d92f',
+  }
+  const unpublishedSubmitterJwt = { ...testUserJwt, sub: '53e2038c-0c5f-4536-9a3c-71c82f49119a' }
+
+  test.for([
+    ['no user', null],
+    ['other user', testUserJwt],
+  ] as const)('should hide results of an unpublished submission (%s)', async ([, jwt]) => {
+    const total = await controller.testGet(
+      '/results/submissions/:submission_ids',
+      { params: { submission_ids: unpublished.submission_id } },
+      jwt,
+    )
+    assertApiResponse(total)
+    expect(total.body.body).toHaveLength(0)
+    const tests = await controller.testGet(
+      '/results/submissions/:submission_id/tests/:test_ids',
+      { params: { submission_id: unpublished.submission_id, test_ids: unpublished.test_ids } },
+      jwt,
+    )
+    assertApiResponse(tests, StatusCodes.NOT_FOUND)
+    expect(tests.body.body).toHaveLength(0)
+    const scenarios = await controller.testGet(
+      '/results/submissions/:submission_id/scenarios/:scenario_ids',
+      { params: { submission_id: unpublished.submission_id, scenario_ids: unpublished.scenario_ids } },
+      jwt,
+    )
+    assertApiResponse(scenarios, StatusCodes.NOT_FOUND)
+    expect(scenarios.body.body).toHaveLength(0)
+  })
+
+  test.for([
+    ['submitter', unpublishedSubmitterJwt],
+    ['admin', testAdminJwt],
+  ] as const)('should return results of an unpublished submission (%s)', async ([, jwt]) => {
+    const total = await controller.testGet(
+      '/results/submissions/:submission_ids',
+      { params: { submission_ids: unpublished.submission_id } },
+      jwt,
+    )
+    assertApiResponse(total)
+    expect(total.body.body).toHaveLength(1)
+    const tests = await controller.testGet(
+      '/results/submissions/:submission_id/tests/:test_ids',
+      { params: { submission_id: unpublished.submission_id, test_ids: unpublished.test_ids } },
+      jwt,
+    )
+    assertApiResponse(tests)
+    expect(tests.body.body).toHaveLength(1)
+    const scenarios = await controller.testGet(
+      '/results/submissions/:submission_id/scenarios/:scenario_ids',
+      { params: { submission_id: unpublished.submission_id, scenario_ids: unpublished.scenario_ids } },
+      jwt,
+    )
+    assertApiResponse(scenarios)
+    expect(scenarios.body.body.at(0)?.scorings[0]?.score).toBeCloseTo(0.99, 2)
+  })
+
   test('should return slimmed submission results for user in competition setting', async () => {
     const res = await controller.testGet(
       '/results/submissions/:submission_ids',

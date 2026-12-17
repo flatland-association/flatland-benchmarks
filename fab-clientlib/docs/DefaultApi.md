@@ -866,10 +866,11 @@ No authorization required
 # **results_submissions_submission_id_scenarios_scenario_ids_get**
 > ResultsSubmissionsSubmissionIdScenariosScenarioIdsGet200Response results_submissions_submission_id_scenarios_scenario_ids_get(submission_id, scenario_ids)
 
-Get submission results for specific scenario.
+Get submission results for specific scenario. Results of an unpublished submission only for its submitter and admins.
 
 ### Example
 
+* OAuth Authentication (oauth2):
 
 ```python
 import fab_clientlib
@@ -883,6 +884,12 @@ configuration = fab_clientlib.Configuration(
     host = "http://localhost"
 )
 
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+configuration.access_token = os.environ["ACCESS_TOKEN"]
 
 # Enter a context with an instance of the API client
 with fab_clientlib.ApiClient(configuration) as api_client:
@@ -915,7 +922,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-No authorization required
+[oauth2](../README.md#oauth2)
 
 ### HTTP request headers
 
@@ -933,10 +940,11 @@ No authorization required
 # **results_submissions_submission_id_tests_test_ids_get**
 > ResultsSubmissionsSubmissionIdTestsTestIdsGet200Response results_submissions_submission_id_tests_test_ids_get(submission_id, test_ids)
 
-Get submission results aggregated by test.
+Get submission results aggregated by test. Results of an unpublished submission only for its submitter and admins.
 
 ### Example
 
+* OAuth Authentication (oauth2):
 
 ```python
 import fab_clientlib
@@ -950,6 +958,12 @@ configuration = fab_clientlib.Configuration(
     host = "http://localhost"
 )
 
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+configuration.access_token = os.environ["ACCESS_TOKEN"]
 
 # Enter a context with an instance of the API client
 with fab_clientlib.ApiClient(configuration) as api_client:
@@ -982,7 +996,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-No authorization required
+[oauth2](../README.md#oauth2)
 
 ### HTTP request headers
 
@@ -1078,10 +1092,11 @@ Name | Type | Description  | Notes
 # **results_submissions_submission_ids_get**
 > ResultsSubmissionsSubmissionIdsGet200Response results_submissions_submission_ids_get(submission_ids)
 
-Get aggregated submission overall results.
+Get aggregated submission overall results. Results of an unpublished submission only for its submitter and admins.
 
 ### Example
 
+* OAuth Authentication (oauth2):
 
 ```python
 import fab_clientlib
@@ -1095,6 +1110,12 @@ configuration = fab_clientlib.Configuration(
     host = "http://localhost"
 )
 
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+configuration.access_token = os.environ["ACCESS_TOKEN"]
 
 # Enter a context with an instance of the API client
 with fab_clientlib.ApiClient(configuration) as api_client:
@@ -1125,7 +1146,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-No authorization required
+[oauth2](../README.md#oauth2)
 
 ### HTTP request headers
 
@@ -1639,10 +1660,11 @@ Name | Type | Description  | Notes
 # **submissions_submission_ids_statuses_get**
 > SubmissionsSubmissionIdsStatusesGet200Response submissions_submission_ids_statuses_get(submission_ids)
 
-Returns submission statuses.
+Returns submission statuses, newest first. The submitter and admins get all statuses with their messages; others get only the newest status of a published submission, without its message, and nothing for an unpublished one.
 
 ### Example
 
+* OAuth Authentication (oauth2):
 
 ```python
 import fab_clientlib
@@ -1656,6 +1678,12 @@ configuration = fab_clientlib.Configuration(
     host = "http://localhost"
 )
 
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+configuration.access_token = os.environ["ACCESS_TOKEN"]
 
 # Enter a context with an instance of the API client
 with fab_clientlib.ApiClient(configuration) as api_client:
@@ -1686,7 +1714,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-No authorization required
+[oauth2](../README.md#oauth2)
 
 ### HTTP request headers
 
@@ -1702,7 +1730,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **submissions_submission_ids_statuses_post**
-> SubmissionsSubmissionIdsStatusesGet200Response submissions_submission_ids_statuses_post(submission_ids, submissions_submission_ids_statuses_post_request)
+> SubmissionsSubmissionIdsStatusesPost200Response submissions_submission_ids_statuses_post(submission_ids, submissions_submission_ids_statuses_post_request)
 
 Inserts new submission status.
 
@@ -1712,7 +1740,7 @@ Inserts new submission status.
 
 ```python
 import fab_clientlib
-from fab_clientlib.models.submissions_submission_ids_statuses_get200_response import SubmissionsSubmissionIdsStatusesGet200Response
+from fab_clientlib.models.submissions_submission_ids_statuses_post200_response import SubmissionsSubmissionIdsStatusesPost200Response
 from fab_clientlib.models.submissions_submission_ids_statuses_post_request import SubmissionsSubmissionIdsStatusesPostRequest
 from fab_clientlib.rest import ApiException
 from pprint import pprint
@@ -1757,7 +1785,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**SubmissionsSubmissionIdsStatusesGet200Response**](SubmissionsSubmissionIdsStatusesGet200Response.md)
+[**SubmissionsSubmissionIdsStatusesPost200Response**](SubmissionsSubmissionIdsStatusesPost200Response.md)
 
 ### Authorization
 

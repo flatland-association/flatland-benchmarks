@@ -2,6 +2,7 @@ import { SubmissionRow } from '@common/interfaces'
 import { StripId } from '@common/utility-types'
 import { StatusCodes } from 'http-status-codes'
 import { MockInstance } from 'vitest'
+import { SUBMITTER_ONLY_FIELDS } from '../../src/app/features/controller/submission-access.mjs'
 import { SubmissionController } from '../../src/app/features/controller/submission.controller.mjs'
 import { Logger } from '../../src/app/features/logger/logger.mjs'
 import { CeleryService } from '../../src/app/features/services/celery-client-service.mjs'
@@ -32,6 +33,16 @@ const testSubmissionWithTags: StripId<SubmissionRow> = {
   name: 'test',
   submission_data_url: 'none',
   tags: 'ml',
+}
+
+// an admin who did not submit the test submissions (testAdminJwt shares testUserJwt's sub)
+const testOtherAdminJwt = { ...testAdminJwt, sub: '00000000-0000-0000-0000-000000000003' }
+
+function expectSubmitterOnlyFieldsRedacted(submission: SubmissionRow | undefined) {
+  expect(submission).toBeDefined()
+  for (const field of SUBMITTER_ONLY_FIELDS) {
+    expect(submission?.[field], field).toBeNull()
+  }
 }
 
 const testQueue = 'blabla' // Set in ts\backend\src\migration\data\V8.1__override_queue.sql
@@ -339,6 +350,46 @@ describe.sequential('Submission controller', () => {
     expect(res.body.body.at(0)?.published).toBeTruthy()
   })
 
+  test.for([
+    ['no user', undefined],
+    ['other user', testOtherUserJwt],
+  ] as const)('should hide submitter-only fields of a published submission (%s)', async ([, jwt], { skip }) => {
+    if (!submissionUuid) skip()
+    const res = await controller.testGet(
+      '/submissions/:submission_ids',
+      { params: { submission_ids: submissionUuid } },
+      jwt,
+    )
+    assertApiResponse(res)
+    expect(res.body.body).toHaveLength(1)
+    expectSubmitterOnlyFieldsRedacted(res.body.body.at(0))
+    expect(res.body.body.at(0)?.name).toBe(testSubmission.name)
+  })
+
+  test('should hide submitter-only fields when listing published submissions (no user)', async ({ skip }) => {
+    if (!submissionUuid) skip()
+    const res = await controller.testGet('/submissions', { query: { benchmark_ids: testSubmission.benchmark_id } })
+    assertApiResponse(res)
+    expect(res.body.body.length).toBeGreaterThan(0)
+    expectSubmitterOnlyFieldsRedacted(res.body.body.find((s) => s.id === submissionUuid))
+    res.body.body.forEach((submission) => expectSubmitterOnlyFieldsRedacted(submission))
+  })
+
+  test.for([
+    ['submitter', testUserJwt],
+    ['admin', testOtherAdminJwt],
+  ] as const)('should return submitter-only fields of a published submission (%s)', async ([, jwt], { skip }) => {
+    if (!submissionUuid) skip()
+    const res = await controller.testGet(
+      '/submissions/:submission_ids',
+      { params: { submission_ids: submissionUuid } },
+      jwt,
+    )
+    assertApiResponse(res)
+    expect(res.body.body.at(0)?.submission_data_url).toBe(testSubmission.submission_data_url)
+    expect(res.body.body.at(0)?.submitted_by).toBe(testUserJwt.sub)
+  })
+
   test('should allow patching submission tags', async ({ skip }) => {
     if (!submissionUuid) skip()
     const res = await controller.testPatch(
@@ -545,6 +596,55 @@ describe.sequential('Submission controller', () => {
     expect(res.body.body.at(1)?.status).toBe('STARTED')
     expect(res.body.body.at(1)?.message).toBe('taking off')
     expect(res.body.body.at(2)?.status).toBe('SUBMITTED')
+  })
+
+  test.for([
+    ['no user', undefined],
+    ['other user', testOtherUserJwt],
+  ] as const)(
+    'should list only the latest status, without message, of a published submission (%s)',
+    async ([, jwt], { skip }) => {
+      if (!submissionUuid) skip()
+      const res = await controller.testGet(
+        `/submissions/:submission_ids/statuses`,
+        { params: { submission_ids: submissionUuid } },
+        jwt,
+      )
+      assertApiResponse(res)
+      expect(res.body.body).toHaveLength(1)
+      expect(res.body.body.at(0)?.status).toBe('STARTED')
+      expect(res.body.body.at(0)?.message).toBeNull()
+    },
+  )
+
+  test('should list all statuses with messages to an admin who did not submit', async ({ skip }) => {
+    if (!submissionUuid) skip()
+    const res = await controller.testGet(
+      `/submissions/:submission_ids/statuses`,
+      { params: { submission_ids: submissionUuid } },
+      testOtherAdminJwt,
+    )
+    assertApiResponse(res)
+    expect(res.body.body).toHaveLength(3)
+    expect(res.body.body.at(0)?.message).toBe('continuing')
+  })
+
+  test('should list no statuses of an unpublished submission to another user', async ({ skip }) => {
+    if (!restrictedSubmissionUuid) skip()
+    const own = await controller.testGet(
+      `/submissions/:submission_ids/statuses`,
+      { params: { submission_ids: restrictedSubmissionUuid } },
+      testUserJwt,
+    )
+    assertApiResponse(own)
+    expect(own.body.body.length).toBeGreaterThan(0)
+    const other = await controller.testGet(
+      `/submissions/:submission_ids/statuses`,
+      { params: { submission_ids: restrictedSubmissionUuid } },
+      testOtherUserJwt,
+    )
+    assertApiResponse(other)
+    expect(other.body.body).toHaveLength(0)
   })
 
   test('should fail post submissions with two large value', async () => {

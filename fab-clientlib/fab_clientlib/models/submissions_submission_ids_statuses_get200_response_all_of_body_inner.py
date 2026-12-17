@@ -30,7 +30,7 @@ class SubmissionsSubmissionIdsStatusesGet200ResponseAllOfBodyInner(BaseModel):
     """ # noqa: E501
     submission_id: Optional[UUID] = Field(default=None, description="ID of submission.")
     status: Optional[StrictStr] = Field(default=None, description="Submission status.")
-    message: Optional[StrictStr] = Field(default=None, description="Submission status message.")
+    message: Optional[StrictStr] = Field(default=None, description="Submission status message; null when there is none, and for callers other than the submitter and admins.")
     timestamp: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["submission_id", "status", "message", "timestamp"]
 
@@ -83,6 +83,11 @@ class SubmissionsSubmissionIdsStatusesGet200ResponseAllOfBodyInner(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # set to None if message (nullable) is None
+        # and model_fields_set contains the field
+        if self.message is None and "message" in self.model_fields_set:
+            _dict['message'] = None
+
         return _dict
 
     @classmethod
