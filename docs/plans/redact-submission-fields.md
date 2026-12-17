@@ -73,6 +73,7 @@ Requirements:
 |---|---|---|---|---|
 | Show the submitted data to the submitter, unpublish, links in "My submissions". | UI work, needs this fix first. | §3 | - | [#760](https://github.com/flatland-association/flatland-benchmarks/issues/760) |
 | Rotate or expire submission data URLs that were exposed so far. | Outside FAB: the URLs belong to the submitters; worth telling them. | §2.2 | - | - |
+| Release fab-clientlib with S-8 and bump the `fab-clientlib==0.19.2` pins (ai4realnet-orchestrators `requirements.txt` and `power_grid/pyproject.toml`, `evaluation/flatland3_benchmarks/orchestrator/requirements.txt`). | The release follows the merge (release-please); the pins are in another repo or read nothing affected (§8.2). | §8.2 | F-6 | - |
 
 ## 2. Constraints
 
@@ -91,6 +92,9 @@ Requirements:
 
 - Data URLs, user IDs and status messages exposed until the fix is deployed may have been copied already
   (follow-up in §1.4).
+- fab-clientlib up to the release with S-8 (0.19.2 is pinned today) sends no token on the results and statuses
+  `GET`s, so its callers read even their own unpublished submissions' results and status history as anonymous (§8.2,
+  F-6).
 
 ### 2.2 Assumptions
 
@@ -99,7 +103,7 @@ Requirements:
 Not checked in code; they hold by construction of the deployments.
 
 - The orchestrators post statuses with an `Admin` client or as the submitter (as today, `postSubmissionStatus`), and
-  read only their own submissions' statuses (the railway integration test submits and reads with the same client).
+  read no results or statuses in production (checked 2026-12-17, §8.2); only the integration tests read them.
 - Whoever completes or reviews other users' unpublished submissions (e.g. a human factors researcher for an
   interactive-loop KPI) has the `Admin` role; otherwise they no longer see those submissions' results (REQ-8).
 - No external tool relies on reading other users' submission data URLs or status messages through the public API.
@@ -194,7 +198,7 @@ tests and by opening a published submission without login on the local stack. Th
 | REQ-7 | "N/A" instead of `null` | the status table's message cell falls back to "N/A" (`submission.view.html`) | ✅ code review | - |
 | REQ-8 | Results of unpublished submissions | the three results endpoints for the unpublished seed submission, as no user and another user: empty or 404; as its submitter and as an admin: the scores | ✅ integration tests; both "hide" tests fail with the check removed | - |
 | NFR-1 | Secure by default | the tests fail if a handler skips the redaction (checked by removing the call once) | ✅ 6 of the new tests fail with the redaction removed | - |
-| NFR-2 | Compatible | the existing integration tests (owner, admin) and the e2e test pass unchanged | ✅ integration tests 140 of 143 (the 3 failures need RabbitMQ, untouched code); e2e open | - |
+| NFR-2 | Compatible | the existing integration tests (owner, admin) and the e2e test pass unchanged; the clientlib and railway integration tests in CI | ✅ integration tests 140 of 143 (the 3 failures need RabbitMQ, untouched code); e2e ✅ in CI; ❌ `test-clientlib` (fixed by S-8, CI rerun open) and `test-ai4realnet-orchestrator-railway` (S-9) failed in CI at 9861b0a (F-6) | - |
 
 ### 4.3 Redacting submission rows (REQ-1, REQ-2, REQ-4; Q-1)
 
@@ -295,9 +299,27 @@ other users:
 - `GET /results/submissions/:submission_ids` leaves out, and the test and scenario results endpoints answer 404 for,
   unpublished submissions of other users. Affected: users without the `Admin` role who view or evaluate others'
   unpublished submissions, e.g. a human factors researcher completing an interactive-loop submission (§2.2). The
-  orchestrators read results with the client that submitted, or after publishing. S-5.
+  orchestrators read no results in production; their integration tests read them with the client that submitted
+  (needs a token, S-8, S-9) or after publishing. S-5.
 - TypeScript: `SubmissionRow.submission_data_url` is `string | null`; code that reads it must handle `null` (none in
   the repo today). Steps S-2 and S-3.
+- fab-clientlib before S-8 sends no token on `GET /results/submissions/...` and `GET /submissions/:submission_ids/statuses`
+  (their swagger declared no `security`), so its callers count as anonymous there: for their own unpublished
+  submission they get `[]` or 404, and for their own published one only the latest status, without message.
+  Migration: the clientlib release with S-8; with an older version, pass the header per call
+  (`_headers={"Authorization": f"Bearer {token}"}`). F-6.
+
+Impact radius (checked 2026-12-17 at e719a52d; CI of #761 at 9861b0a):
+
+| Caller | Uses | With this PR | Works? |
+|---|---|---|---|
+| Orchestrators in production (railway, flatland3; fab-clientlib 0.19.2) | `POST` submissions, results and statuses, `PATCH` submissions; all send the token | unchanged | ✅ |
+| Old fab-clientlib reading submissions | `GET /submissions`, `GET /submissions/:submission_ids` | others' submitter-only fields `null`; the models already declare them `Optional` | ✅ |
+| Old fab-clientlib reading results or statuses | the three results `GET`s, `GET .../statuses`, without token | anonymous: own unpublished submission `[]`/404, statuses only the latest, without message | ❌ until the release with S-8 |
+| fab-clientlib's own integration test (`test_containers_fab_rest_api.py::test_submission_roundtrip`) | reads results of its own unpublished submission | 404 in CI at 9861b0a | ✅ with S-8 |
+| ai4realnet-orchestrators railway integration test (`test_containers_railway.py:221,229`, fab-clientlib 0.19.2) | reads results and statuses of its own unpublished submission | fails in CI at 9861b0a | ❌ S-9 |
+| flatland3 integration tests | publish before reading (`test_containers_flatland_benchmarks.py:88`) | unchanged | ✅ in CI |
+| FAB frontend | its OAuth interceptor sends the token to every API URL (`ts/frontend/src/main.ts:10`) | unchanged for the submitter and admins | ✅ `test-frontend`, `test-e2e` in CI |
 
 ## 9. Decisions
 
@@ -315,6 +337,14 @@ other users:
 
 *Proposal:* a), simpler and the same for all five fields.
 
+✅ ~~**(Q-2) How does the railway integration test read its own unpublished submission?** (S-9)~~ **Decided
+2026-12-17:** a), pass the token per call; #761 is not marked breaking (chenkins).
+- a) Pass the token per call (`_headers=...`): works with fab-clientlib 0.19.2 and later, keeps testing the
+  submitter's view of an unpublished submission.
+- b) Publish before reading, as the flatland3 tests do: no header, but no longer tests the unpublished case.
+
+*Proposal:* a); and mark #761 as breaking for old fab-clientlib callers (§8.2) in its PR description.
+
 None open.
 
 ### 9.2 Decision log
@@ -325,6 +355,8 @@ None open.
 |---|---|---|---|
 | 2026-12-16 | ✅ Fields and statuses as in issue #759 (chenkins): five fields for owner and admins only; other callers get the latest status of published submissions, without message. | The exposure verified on both live sites (§3). | REQ-1–REQ-3; breaking for anonymous API readers (§8.2). |
 | 2026-12-16 | ✅ The UI shows "N/A" for a hidden or missing value, never `null` or an empty cell (chenkins, REQ-7). | A blank or `null` reads as an error. | The status message cell changes in S-3; #760 follows the rule. |
+| 2026-12-17 | ✅ The railway integration test passes the token per call (`_headers`) when reading (Q-2 a), chenkins). | Works with fab-clientlib 0.19.2 and later, and keeps testing the submitter's view of an unpublished submission. | S-9 in ai4realnet-orchestrators, merged there before #761, since #761's CI checks out its `main`. |
+| 2026-12-17 | ✅ #761 is not marked breaking (no `!`, no `BREAKING CHANGE:` footer), though old fab-clientlib callers lose access to their own unpublished submissions' results and status history (§8.2) (chenkins). | Only wanted if it bumps 0.21.0 to 0.22.0; with `bump-minor-pre-major: false` in `release-please-config.json` it would bump to 1.0.0. | The change shows as a fix in the changelog; §8.2 documents the impact and the migration. |
 | 2026-12-16 | ✅ Hidden fields are `null`, not left out (Q-1, §4.3). | Keeps one `SubmissionRow` type for all callers; fab-clientlib already reads the fields as `Optional`. Leaving them out would need a second response type. | `submission_data_url` becomes nullable in `ts/common/interfaces.ts` (§8.2). |
 
 ### 9.3 Code Review Findings
@@ -343,6 +375,8 @@ fixed in the code whose PR comment is not resolved yet.
 | ✅ | F-2 | code review | performance | low | `ts/backend/src/app/features/controller/submission.controller.mts:39-42,48,1138`: `isSubmitterOrAdmin` checks the admin role once per row, so a list of 500 submissions makes 500 role checks and 500 debug log lines for anonymous callers. Check the role once per request and pass the result. Fixed in d65295e (S-4). | refactor(backend): check the admin role once per request when redacting submissions. |
 | ✅ | F-3 | code review | test-coverage | low | `ts/backend/test/integration/submission.controller.spec.ts:364,389,612`: the `test.each` tests `return` when the submission wasn't created, so they pass silently instead of being skipped like the other tests. Use `test.for`, which passes the test context, and call `skip()`. Fixed in e6a84a0 (S-6). | test(backend): skip the caller tests when the test submission is missing, as the other tests do. |
 | ✅ | F-4 | code review | docs | low | `ts/backend/src/app/features/controller/submission.controller.mts:1118`: the swagger of `GET /submissions/{submission_ids}/statuses` doesn't mark `message` as nullable, though it is `null` for other callers now (and for statuses posted without one). fab-clientlib's model already accepts `null` (`Optional`), so only the docs are off. Fixed in bf3eaa8 (S-7). | docs(backend): mark the status message nullable in the statuses API docs. |
+| ✅ | F-6 | CI | compatibility | medium | `ts/backend/src/app/features/controller/results.controller.mts:33,135,333`: the results `GET`s declared no `security` in swagger, so fab-clientlib sends no token and its callers read their own unpublished submission's results as anonymous: `test-clientlib` fails with 404 (`test_containers_fab_rest_api.py:193`), and old clientlib versions break the same way (§8.2). Fixed in e719a52d (S-8) for the clientlib from this repo; the railway test on 0.19.2 is F-7. | fix(backend): let the clientlib send the token to the results and statuses GETs, so submitters read their unpublished submission's results. |
+| ✅ | F-7 | CI | compatibility | medium | `ai4realnet-orchestrators/railway/integrationtests/test_containers_railway.py:221,229` (external repo): the railway test reads results and statuses of its own unpublished submission with fab-clientlib 0.19.2, which sends no token there; `test-ai4realnet-orchestrator-railway` fails at 9861b0a. Q-2 a), S-9; fixed in ai4realnet-orchestrators 527a7d7. | test(railway): pass the token when reading the submission's results and statuses, for unpublished submissions. |
 | ✅ | F-5 | code review | style | low | `ts/backend/test/integration/submission.controller.spec.ts:40`: the test repeats the list of submitter-only fields instead of importing the controller's, so a field added to one list is missed by the other. Export the list and import it in the test. Fixed in d65295e (S-4). | refactor(backend): share the list of submitter-only fields between the controller and its tests. |
 
 Issue references: the PR fixes #759 ("Fixes #759" in the PR body); no code or comment on the branch references it.
@@ -376,6 +410,8 @@ Issue references: the PR fixes #759 ("Fixes #759" in the PR body); no code or co
 | ✅ S-5 | F-1 | Results of unpublished submissions only for the submitter and admins (§4.5), integration tests; breaking for non-admin readers of others' unpublished results (§8.2). | security | medium | fix(backend): return results of unpublished submissions only to the submitter and admins. | 5fc4cae | S-4 | - |
 | ✅ S-6 | F-3 | `test.for` with `skip()` for the caller tests. | test-coverage | low | test(backend): skip the caller tests when the test submission is missing, as the other tests do. | e6a84a0 | S-4 | - |
 | ✅ S-7 | F-4 | Status `message` nullable in the statuses API docs. | docs | low | docs(backend): mark the status message nullable in the statuses API docs. | bf3eaa8 | S-3 | - |
+| ✅ S-8 | F-6 | Optional token (`security: [{}, oauth2]`) on the three results `GET`s; fab-clientlib regenerated: token on them and on the statuses `GET`, the submitter-only fields and the status message nullable; `submissions_submission_ids_statuses_post` returns `SubmissionsSubmissionIdsStatusesPost200Response` (same fields). | compatibility | medium | fix(backend): let the clientlib send the token to the results and statuses GETs, so submitters read their unpublished submission's results. | e719a52d | S-5 | - |
+| ✅ S-9 | F-7 | In ai4realnet-orchestrators, branch `759-railway-test-token` (from `origin/main` 42d442a): the railway integration test passes the token when reading (Q-2 a)); merge there before #761 (its CI checks out `main`). | test-coverage | medium | test(railway): pass the token when reading the submission's results and statuses, for unpublished submissions. | ai4realnet-orchestrators 527a7d7 | - | - |
 
 ## 12. Change inventory
 
@@ -402,7 +438,9 @@ Issue references: the PR fixes #759 ("Fixes #759" in the PR body); no code or co
 | `ts/common/interfaces.ts` | `SubmissionRow.submission_data_url: string \| null`. |
 | `ts/backend/test/integration/submission.controller.spec.ts` | Tests for no user, other user, owner and admin, per endpoint. |
 | `ts/frontend/src/app/views/submission/submission.view.html` | Status message cell: "N/A" instead of an empty cell. |
+| `fab-clientlib/openapi.json`, `fab-clientlib/fab_clientlib/api/default_api.py`, `fab-clientlib/fab_clientlib/models/` (submission, statuses), `fab-clientlib/fab_clientlib/__init__.py`, `fab-clientlib/README.md`, `fab-clientlib/docs/` | Regenerated from the swagger (S-8); two new docs for `SubmissionsSubmissionIdsStatusesPost200Response`. |
 | `docs/ARCHITECTURE.md` | "Setups" table: rows for reading submission details, status messages and results of unpublished submissions. |
 
-Unchanged on purpose: the rest of the frontend (it reads only `submitted_by`, for its owner), fab-clientlib (fields already
-`Optional`), the database schema, the routes and their roles, the orchestrators.
+Unchanged on purpose: the rest of the frontend (it reads only `submitted_by`, for its owner), the database schema, the
+routes and their roles, the orchestrators' production code (§8.2). The railway integration test changes in the
+external repo (S-9).
