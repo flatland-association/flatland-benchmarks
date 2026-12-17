@@ -18,7 +18,7 @@ export class CeleryService extends Service {
    * Queues an evaluation task for the Celery workers and returns once the broker has taken it.
    *
    * Opens one connection, named `fab-backend-send-task`, and closes it whatever happens, so tasks don't leak
-   * connections on the broker (#765). Doesn't wait for the task's Celery result: the workers store none with their
+   * connections on the broker. Doesn't wait for the task's Celery result: the workers store none with their
    * `rpc://` result backend, and the orchestrators report statuses and results through the API.
    *
    * The message is Celery protocol v2, field by field as celery-node 0.5.9 builds it (`asTaskV2`), so the workers
