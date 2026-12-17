@@ -36,8 +36,10 @@ const testIds: Record<string, string[]> = {
 const setups: Record<string, string> = { s: 'CAMPAIGN', comp: 'COMPETITION', bs: 'DEFAULT' }
 
 describe('BreadcrumbsComponent', () => {
-  // resources by id; `broken` fails to load, `slow` resolves after 20 ms
+  // resources by id; `broken` fails to load, `slow` waits until the spec calls `releaseSlow`
   function setUp() {
+    const slowLoads: (() => void)[] = []
+    const releaseSlow = () => slowLoads.splice(0).forEach((release) => release())
     const resourceServiceStub = {
       load: (_endpoint: string, options: { params: Record<string, string> }) => {
         const id = Object.values(options.params)[0]
@@ -45,7 +47,7 @@ describe('BreadcrumbsComponent', () => {
         if (id === 'broken') {
           return Promise.reject(new Error('load failed'))
         } else if (id === 'slow') {
-          return new Promise((resolve) => setTimeout(() => resolve(resource), 20))
+          return new Promise((resolve) => slowLoads.push(() => resolve(resource)))
         }
         return Promise.resolve(resource)
       },
@@ -57,7 +59,7 @@ describe('BreadcrumbsComponent', () => {
     const fixture = TestBed.createComponent(BreadcrumbsComponent)
     fixture.detectChanges()
     const crumbs = () => fixture.componentInstance.breadcrumbs.map((crumb) => [crumb.label, crumb.link.join('/')])
-    return { router: TestBed.inject(Router), crumbs }
+    return { router: TestBed.inject(Router), crumbs, releaseSlow }
   }
 
   async function crumbsAt(url: string) {
@@ -182,11 +184,13 @@ describe('BreadcrumbsComponent', () => {
   })
 
   it('should keep the crumbs of the current page when the names of an earlier page resolve later', async () => {
-    const { router, crumbs } = setUp()
-    void router.navigateByUrl('/suites/s/b/submissions/slow')
-    await new Promise((resolve) => setTimeout(resolve))
+    const { router, crumbs, releaseSlow } = setUp()
+    await router.navigateByUrl('/suites/s/b/submissions/slow')
     await router.navigateByUrl('/suites/s/b/tests/t1')
-    await new Promise((resolve) => setTimeout(resolve, 40))
+    await new Promise((resolve) => setTimeout(resolve))
+    // the earlier page's names arrive only now, after the current page's crumbs
+    releaseSlow()
+    await new Promise((resolve) => setTimeout(resolve))
     expect(crumbs()).toEqual([
       ['Campaign', '//suites/s'],
       ['Objective', '//suites/s/b'],
