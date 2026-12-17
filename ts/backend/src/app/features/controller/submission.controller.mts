@@ -217,10 +217,11 @@ export class SubmissionController extends Controller {
         logger.error(`Could not queue the evaluation of submission ${id} in queue ${queue}.`, error)
         // a fixed text: the error names the broker's host and port, and status messages may be read by others
         const message = 'Could not queue the evaluation; please try again later.'
+        // still answer 503 with the ID when the status can't be stored either (e.g. the database is down too)
         await sql.query`
           INSERT INTO submission_statuses (submission_id, status, message, timestamp)
           VALUES (${id}, 'FAILURE', ${message}, current_timestamp)
-        `
+        `.catch((statusError) => logger.error(`Could not store the FAILURE status of submission ${id}.`, statusError))
         this.respondError(req, res, { text: message }, { id }, undefined, StatusCodes.SERVICE_UNAVAILABLE)
         return
       }

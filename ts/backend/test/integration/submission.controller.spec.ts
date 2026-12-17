@@ -260,6 +260,26 @@ describe.sequential('Submission controller', () => {
     })
     expect(resStatuses.body.body.at(1)).toMatchObject({ status: 'SUBMITTED' })
   })
+
+  test('should answer 503 with the ID also when the failure status cannot be stored', async () => {
+    celeryMock.mockRejectedValueOnce(new Error('broker unreachable'))
+    // the database refuses only the FAILURE status
+    const sql = SqlService.getInstance()
+    const query = sql.query.bind(sql)
+    const querySpy = vi
+      .spyOn(sql, 'query')
+      .mockImplementation(((strings: TemplateStringsArray, ...params: unknown[]) =>
+        strings.join('').includes("'FAILURE'")
+          ? Promise.reject(new Error('database unreachable'))
+          : query(strings, ...(params as never[]))) as typeof sql.query)
+    try {
+      const res = await controller.testPost('/submissions', { body: testSubmission }, testAdminJwt)
+      expect(res.status).toBe(503)
+      expect(res.body?.body?.id).toBeTruthy()
+    } finally {
+      querySpy.mockRestore()
+    }
+  })
   // data set in
   // - ts\backend\src\migration\data\V4.1__ai4realnet_example.sql
   // - ts\backend\src\migration\data\V5.2__publishable_submission.sql
