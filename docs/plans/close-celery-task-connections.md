@@ -173,14 +173,16 @@ check, the queue naming (benchmark ID or the test's `queue`), the worker code.
 
 *How each requirement and quality goal is shown to work: tests, CI checks, before and after screenshots.*
 
-Screenshots: none, the change is not visible.
+Screenshots: none, the change is not visible. Local runs on 2026-12-17: backend `check`, unit tests, and the full
+backend integration suite (136 of 136, `integration-no-setup`) against RabbitMQ 3.13.7 and PostgreSQL with the Flyway
+migrations applied.
 
 | ID | Requirement | Test or check | Result | Screenshots |
 |---|---|---|---|---|
 | REQ-1 | No connection left | New test in `celery-client-service.spec.ts`: 20 `sendTask` calls to a queue without a worker, then no connection named `fab-backend-send-task` (polled, as in `health.controller.spec.ts`). The name is new, so the test can't fail on `main`; there the leak shows as two unnamed connections per call (`rabbitmqctl list_connections`, as in #765). | ✅ local, 2026-12-17 (CI open) | - |
 | REQ-2 | No endless wait | `sendTask` resolves with no worker on the queue (the test above finishes). | ✅ local | - |
-| REQ-3 | Answer after queueing | `submission.controller.spec.ts`: `sendTask` rejecting → the request answers 503 and the submission gets a `FAILURE` status (Q-2); resolving → 200 as before. | 💡 | - |
-| REQ-4 | No unhandled rejection | Code review: `sendTask` is awaited in `try`/`catch`; no `get()` remains. | 💡 | - |
+| REQ-3 | Answer after queueing | `submission.controller.spec.ts`: `sendTask` rejecting → the request answers 503 and the submission gets a `FAILURE` status (Q-2); resolving → 200 as before. | ✅ local, 2026-12-17 (CI open) | - |
+| REQ-4 | No unhandled rejection | Code review: `sendTask` is awaited in `try`/`catch`; no `get()` remains. | ✅ code review: `sendTask` is awaited in `try`/`catch` (S-3), no `get()` remains (S-2) | - |
 | REQ-5 | Regression test | REQ-1's test, in CI's backend integration job. | ✅ local (CI open) | - |
 | NFR-1 | Bounded connections | REQ-1's test with n = 20. | ✅ local | - |
 | NFR-2 | Compatible messages | `celery-client-service.spec.ts`: a celery-node worker receives the payload; CI's `test-flatland3-benchmarks` and `test-ai4realnet-orchestrator-railway` run Python workers end to end. | ✅ local: the celery-node worker test, and a Celery 5.5.2 worker with `rpc://` ran 5 tasks with the payload as kwargs; Python CI jobs open | - |
@@ -418,9 +420,9 @@ No PR yet.
 
 | ID | Findings | Step | Category | Severity | Commit message | Commit(s) | Needs | Blocked by |
 |---|---|---|---|---|---|---|---|---|
-| 💡 S-1 | - | This plan. | docs | low | docs(plans): plan closing the broker connections of every evaluation task. |  | - | - |
-| 💡 S-2 | - | `sendTask` on one named, confirmed connection, closed in `finally`, without waiting for a result (§4.3); `celery-client-service.spec.ts`: the worker receives the payload, the offline test stays, a new test for no leftover connections (REQ-1, REQ-5). | bug | high | fix(backend): queue evaluation tasks on one broker connection and close it, instead of waiting for a result that never comes. |  | S-1 | - |
-| 💡 S-3 | - | `postSubmission` awaits `sendTask`; on failure a `FAILURE` status and 503 (§4.4); tests in `submission.controller.spec.ts`; breaking behaviour in §8.2. | bug | medium | fix(backend): answer a submission only once its evaluation task is queued, and mark it failed otherwise. |  | S-2 | - |
+| ✅ S-1 | - | This plan. | docs | low | docs(plans): plan closing the broker connections of every evaluation task. | bd0ee4d | - | - |
+| 💡 S-2 | - | `sendTask` on one named, confirmed connection, closed in `finally`, without waiting for a result (§4.3); `celery-client-service.spec.ts`: the worker receives the payload, the offline test stays, a new test for no leftover connections (REQ-1, REQ-5). | bug | high | fix(backend): queue evaluation tasks on one broker connection and close it, instead of waiting for a result that never comes. | ae5c88b | S-1 | - |
+| ✅ S-3 | - | `postSubmission` awaits `sendTask`; on failure a `FAILURE` status and 503 (§4.4); tests in `submission.controller.spec.ts`; breaking behaviour in §8.2. | bug | medium | fix(backend): answer a submission only once its evaluation task is queued, and mark it failed otherwise. | efd67cb | S-2 | - |
 
 ## 12. Change inventory
 
@@ -441,7 +443,7 @@ No PR yet.
 | File | Changes |
 |---|---|
 | `ts/backend/src/app/features/services/celery-client-service.mts` | `sendTask` publishes with amqplib on a named confirm channel and closes the connection in `finally`; returns `Promise<void>`; no `celery-node` import. |
-| `ts/backend/src/app/features/controller/submission.controller.mts` | `postSubmission` awaits `sendTask`; on failure a `FAILURE` status and 503. |
+| `ts/backend/src/app/features/controller/submission.controller.mts` | `postSubmission` awaits `sendTask`; on failure a `FAILURE` status and 503, documented in its swagger JSDoc. |
 | `ts/backend/test/integration/celery-client-service.spec.ts` | The online test checks the payload a celery-node worker receives; new test: no `fab-backend-send-task` connection remains. |
 | `ts/backend/test/integration/submission.controller.spec.ts` | `sendTask` rejecting: 503 and a `FAILURE` status. |
 
