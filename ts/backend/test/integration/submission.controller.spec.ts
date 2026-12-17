@@ -2,10 +2,11 @@ import { SubmissionRow } from '@common/interfaces'
 import { StripId } from '@common/utility-types'
 import { StatusCodes } from 'http-status-codes'
 import { MockInstance } from 'vitest'
+import { Controller } from '../../src/app/features/controller/controller.mjs'
 import { SUBMITTER_ONLY_FIELDS } from '../../src/app/features/controller/submission-access.mjs'
 import { SubmissionController } from '../../src/app/features/controller/submission.controller.mjs'
 import { Logger } from '../../src/app/features/logger/logger.mjs'
-import { CeleryService } from '../../src/app/features/services/celery-client-service.mjs'
+import { CeleryService, TaskNotConfirmedError } from '../../src/app/features/services/celery-client-service.mjs'
 import { SqlService } from '../../src/app/features/services/sql-service.mjs'
 import {
   assertApiResponse,
@@ -65,7 +66,8 @@ describe.sequential('Submission controller', () => {
     const testConfig = await getTestConfig()
     setupControllerTestEnvironment(testConfig)
     controller = new ControllerTestAdapter(SubmissionController, testConfig)
-    celeryMock = vi.spyOn(CeleryService.prototype, 'sendTask')
+    // don't publish to the broker: the tests check what is sent, CeleryService's own tests check the sending
+    celeryMock = vi.spyOn(CeleryService.prototype, 'sendTask').mockResolvedValue(undefined)
   })
 
   afterAll(() => {
@@ -240,6 +242,93 @@ describe.sequential('Submission controller', () => {
     assertApiResponse(resSubmissions)
     expect(resSubmissions.body.body.at(0)?.scenario_ids).toBeNull()
   })
+
+  test('should answer 503 and mark the submission failed when its task cannot be queued', async () => {
+    celeryMock.mockRejectedValueOnce(new Error('broker unreachable'))
+    const res = await controller.testPost('/submissions', { body: testSubmission }, testAdminJwt)
+    expect(res.status).toBe(503)
+    const id = res.body?.body?.id
+    expect(id).toBeTruthy()
+    // the submission is kept, with the reason as its newest status
+    const resStatuses = await controller.testGet(
+      '/submissions/:submission_ids/statuses',
+      { params: { submission_ids: id! } },
+      testAdminJwt,
+    )
+    assertApiResponse(resStatuses)
+    expect(resStatuses.body.body.at(0)).toMatchObject({
+      status: 'FAILURE',
+      message: 'Could not queue the evaluation; please try again later.',
+    })
+    expect(resStatuses.body.body.at(1)).toMatchObject({ status: 'SUBMITTED' })
+  })
+
+  test('should ask to check the submission when the broker may have taken its task', async () => {
+    celeryMock.mockRejectedValueOnce(new TaskNotConfirmedError('no confirm'))
+    const res = await controller.testPost('/submissions', { body: testSubmission }, testAdminJwt)
+    expect(res.status).toBe(503)
+    const resStatuses = await controller.testGet(
+      '/submissions/:submission_ids/statuses',
+      { params: { submission_ids: res.body!.body!.id } },
+      testAdminJwt,
+    )
+    assertApiResponse(resStatuses)
+    expect(resStatuses.body.body.at(0)).toMatchObject({
+      status: 'FAILURE',
+      message:
+        'Could not confirm that the evaluation was queued; please check this submission before submitting again.',
+    })
+  })
+
+  test('should answer 503 with the ID also when the failure status cannot be stored', async () => {
+    celeryMock.mockRejectedValueOnce(new Error('broker unreachable'))
+    // the database refuses only the FAILURE status
+    const sql = SqlService.getInstance()
+    const query = sql.query.bind(sql)
+    const querySpy = vi
+      .spyOn(sql, 'query')
+      .mockImplementation(((strings: TemplateStringsArray, ...params: unknown[]) =>
+        strings.join('').includes("'FAILURE'")
+          ? Promise.reject(new Error('database unreachable'))
+          : query(strings, ...(params as never[]))) as typeof sql.query)
+    try {
+      const res = await controller.testPost('/submissions', { body: testSubmission }, testAdminJwt)
+      expect(res.status).toBe(503)
+      expect(res.body?.body?.id).toBeTruthy()
+    } finally {
+      querySpy.mockRestore()
+    }
+  })
+  test.each(['/submissions', '/submissions/skip_enqueue'] as const)(
+    'should answer 500 once and send no task when %s stores no ID',
+    async (endpoint) => {
+      // the insert returns no row
+      const sql = SqlService.getInstance()
+      const transactionSpy = vi.spyOn(sql, 'transaction').mockImplementation(async (transactions) => {
+        await transactions({ query: async () => [], fragment: undefined } as unknown as Parameters<
+          typeof transactions
+        >[0])
+      })
+      // a handler that went on after the transaction would read the tests (queued) or answer again (skip_enqueue)
+      // in the same run of microtasks, so before the client gets the response: no timer needed
+      const querySpy = vi.spyOn(sql, 'query')
+      const respondSpy = vi.spyOn(Controller.prototype, 'respond')
+      celeryMock.mockClear()
+      try {
+        const res = await controller.testPost(endpoint, { body: testSubmission }, testAdminJwt)
+        expect(res.status).toBe(500)
+        expect(res.body).toMatchObject({ error: { text: 'could not insert submission' } })
+        expect(querySpy.mock.calls.filter(([strings]) => strings.join('').includes('FROM tests'))).toEqual([])
+        expect(respondSpy).not.toHaveBeenCalled()
+        expect(celeryMock).not.toHaveBeenCalled()
+      } finally {
+        transactionSpy.mockRestore()
+        querySpy.mockRestore()
+        respondSpy.mockRestore()
+      }
+    },
+  )
+
   // data set in
   // - ts\backend\src\migration\data\V4.1__ai4realnet_example.sql
   // - ts\backend\src\migration\data\V5.2__publishable_submission.sql
@@ -666,7 +755,7 @@ describe.sequential('Submission controller', () => {
     beforeAll(async () => {
       const testConfig = await getTestConfig()
       deadlineController = new ControllerTestAdapter(SubmissionController, testConfig)
-      vi.spyOn(CeleryService.prototype, 'sendTask')
+      vi.spyOn(CeleryService.prototype, 'sendTask').mockResolvedValue(undefined)
     })
 
     afterEach(async () => {

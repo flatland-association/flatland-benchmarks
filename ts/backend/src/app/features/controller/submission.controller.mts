@@ -5,7 +5,7 @@ import { JwtPayload } from 'jsonwebtoken'
 import { configuration } from '../config/config.mjs'
 import { Logger } from '../logger/logger.mjs'
 import { AuthService } from '../services/auth-service.mjs'
-import { CeleryService } from '../services/celery-client-service.mjs'
+import { CeleryService, TaskNotConfirmedError } from '../services/celery-client-service.mjs'
 import { SqlService } from '../services/sql-service.mjs'
 import { ControllerError } from './controller-utils.mjs'
 import { Controller, GetHandler, PatchHandler, PostHandler } from './controller.mjs'
@@ -104,6 +104,8 @@ export class SubmissionController extends Controller {
    *                            type: string
    *                            format: uuid
    *                            description: ID of submission.
+   *      503:
+   *        description: The evaluation could not be queued. The submission is kept with a FAILURE status, and its ID is in the body.
    */
   postSubmission: PostHandler<'/submissions'> = async (req, res, _next, _auth) => {
     const auth = _auth!
@@ -169,8 +171,8 @@ export class SubmissionController extends Controller {
     `
       id = idRow.at(0)?.['id']
       if (!id) {
-        this.respondError(req, res, { text: `could not insert submission` }, undefined, { id })
-        return
+        // a return would only leave the transaction's callback, and the handler would go on without an ID
+        throw new ControllerError('could not insert submission', undefined)
       }
       await sql.query`
       INSERT INTO submission_statuses (
@@ -206,15 +208,30 @@ export class SubmissionController extends Controller {
       } else {
         queue = req.body.benchmark_id as string
       }
-      logger.info(`Sending ${payload} to celery into queue ${queue}.`)
+      // the payload's submission data URL may carry credentials, so only the debug log shows it
+      logger.info(`Sending task ${id} for tests ${payload.tests.join(', ')} to celery into queue ${queue}.`)
+      logger.debug(`Payload of task ${id}: ${JSON.stringify(payload)}`)
       try {
-        celery.sendTask(queue, payload, id)
-        // request succeeds once connection is checked ready and task sent
-        this.respond(req, res, { id }, payload)
+        // request succeeds once the broker took the task
+        await celery.sendTask(queue, payload, id)
       } catch (error) {
-        // request fails if sendTask fails as not ready
-        this.respondError(req, res, { text: error as string })
+        // say so in the submission's statuses and in the response. Without a confirm the broker may still have taken
+        // the task: then the worker runs it, and its statuses follow this FAILURE, so the text asks to check first.
+        logger.error(`Could not queue the evaluation of submission ${id} in queue ${queue}.`, error)
+        // fixed texts: the error names the broker's host and port, and status messages may be read by others
+        const message =
+          error instanceof TaskNotConfirmedError
+            ? 'Could not confirm that the evaluation was queued; please check this submission before submitting again.'
+            : 'Could not queue the evaluation; please try again later.'
+        // still answer 503 with the ID when the status can't be stored either (e.g. the database is down too)
+        await sql.query`
+          INSERT INTO submission_statuses (submission_id, status, message, timestamp)
+          VALUES (${id}, 'FAILURE', ${message}, current_timestamp)
+        `.catch((statusError) => logger.error(`Could not store the FAILURE status of submission ${id}.`, statusError))
+        this.respondError(req, res, { text: message }, { id }, undefined, StatusCodes.SERVICE_UNAVAILABLE)
+        return
       }
+      this.respond(req, res, { id }, payload)
     } else {
       logger.info('All tests are offline loop, no celery task sent.')
       this.respond(req, res, { id })
@@ -351,8 +368,8 @@ export class SubmissionController extends Controller {
     `
       id = idRow.at(0)?.['id']
       if (!id) {
-        this.respondError(req, res, { text: `could not insert submission` }, undefined, { id })
-        return
+        // a return would only leave the transaction's callback, and the handler would go on without an ID
+        throw new ControllerError('could not insert submission', undefined)
       }
       await sql.query`
       INSERT INTO submission_statuses (

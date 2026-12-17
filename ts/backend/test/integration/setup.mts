@@ -84,6 +84,25 @@ export async function getRabbitMqManagementUrl() {
   return `http://localhost:${env['RABBITMQ_MANAGEMENT_PORT']}/api`
 }
 
+/**
+ * Returns the number of open broker connections named `connectionName`, once it is 0 or after about 10 s. The
+ * management API drops closed connections with a short delay, so poll.
+ */
+export async function waitForNoBrokerConnections(connectionName: string) {
+  const url = `${await getRabbitMqManagementUrl()}/connections`
+  const headers = { Authorization: `Basic ${Buffer.from('guest:guest').toString('base64')}` }
+  let open = -1
+  for (let attempt = 0; attempt < 20 && open !== 0; attempt++) {
+    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 500))
+    const response = await fetch(url, { headers })
+    // e.g. a wrong port or credentials: say so instead of failing on the body
+    if (!response.ok) throw new Error(`Could not read ${url}: ${response.status} ${response.statusText}`)
+    const connections = (await response.json()) as { client_properties?: { connection_name?: string } }[]
+    open = connections.filter((c) => c.client_properties?.connection_name === connectionName).length
+  }
+  return open
+}
+
 // returns .env merged with .env.test
 async function loadEnv() {
   // load the .env files
