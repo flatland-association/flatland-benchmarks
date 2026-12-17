@@ -165,6 +165,10 @@ Roles live in the Keycloak JWT at `resource_access[audience].roles` (client-scop
 Core entities and their relationships (see `docs/ARCHITECTURE.md` for the full ER diagram):
 
 - `suites` (validation campaigns) → `benchmarks` → `tests` → `scenarios`, each level optionally carrying its own `fields` (scoring field definitions with an `agg_func`: `SUM`/`NANSUM`/`MEAN`/`NANMEAN`/`MEDIAN`/`NANMEDIAN`).
+- The hierarchy is stored top-down: parents keep their children's IDs in `uuid[]` columns (`suites.benchmark_ids`,
+  `benchmarks.test_ids`, `tests.scenario_ids`), without foreign keys or uniqueness. That each child has exactly one
+  parent holds by convention only (the `definitions/gen_*.py` scripts); every child-to-parent lookup takes the first
+  match. Enforcing it: #767.
 - `submissions` reference a `benchmark` and a set of `tests`; `results` reference a `scenario`, `test`, and `submission`, keyed by a scoring `field`.
 - `tests.loop` is one of `CLOSED` / `INTERACTIVE` / `OFFLINE`, matching the three evaluation loop types described below.
 - `submissions.status` (in the separate `submission_statuses` log table, not a column on `submissions`) progresses `SUBMITTED` → `STARTED` → `SUCCESS`/`FAILURE`.
