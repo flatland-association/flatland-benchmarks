@@ -41,3 +41,44 @@ authorization code flow with PKCE. Its "Valid redirect URIs" must allow both:
 
 A wildcard such as `https://fab.example.org/*` covers both (the local realm in `docker/keycloak/flatland-realm.json`
 uses `http://localhost:4200/*`).
+
+## Rotating Keycloak's signing key
+
+The backend accepts only tokens signed by a key pinned in its configuration, `keycloak.signingKeys` in
+`config.jsonc`: the realm's public signing keys by key ID (kid). It never fetches keys from Keycloak. It refuses to
+start when the list is empty or holds a value that is not a public key, and rejects tokens whose kid is not listed
+("no signing key with kid … in keycloak.signingKeys").
+
+```jsonc
+"keycloak": {
+  // ...
+  "signingKeys": {
+    "<kid>": "<public key: base64 SubjectPublicKeyInfo, one line>",
+  },
+},
+```
+
+Keycloak signs new tokens with a new key as soon as it is the active key with the highest priority
+([Keycloak: Rotating keys](https://www.keycloak.org/docs/latest/server_admin/index.html#rotating-keys), which
+recommends rotating every three to six months). So a new key goes into every backend's configuration before it is
+activated:
+
+1. In Keycloak, Realm settings → Keys → Providers: add a key provider (e.g. `rsa-generated`) with a priority **lower**
+   than the current active key's. It is published, but does not sign tokens yet.
+2. Realm settings → Keys → list: copy the new key's Kid and its "Public key".
+3. Add `"<kid>": "<public key>"` to `keycloak.signingKeys` of every backend deployment, next to the current key, and
+   roll them out. Each backend logs "verifying tokens with the signing keys <kid>, <kid>" at startup.
+4. In Keycloak, raise the new provider's priority above the old one. New tokens are signed with the new key.
+5. Once the access tokens signed with the old key have expired (the realm's access token lifespan), make the old key
+   passive or delete it in Keycloak, and remove its kid from `keycloak.signingKeys` with the next rollout.
+
+A compromised key: disable or delete it in Keycloak, remove its kid from every backend's `keycloak.signingKeys` and
+roll out. Tokens signed with it are rejected as soon as each backend runs with the new configuration.
+
+The backend warns at startup if a key does not hash to its kid (base64url SHA-256 of the key, as Keycloak derives the
+kid of a generated key): usually a key pasted under the wrong kid. Keys imported into Keycloak with an explicit kid
+cause the same warning on purpose.
+
+The local stack (`docker-compose.yml`) imports `docker/keycloak/flatland-realm.json`, whose RSA key is pinned in
+`ts/backend/src/config/config.jsonc`, `docker/config-demo.jsonc` and `docker/config-isolated-services.jsonc`. A change
+of that key needs all three; the backend's integration tests derive it from the realm file.

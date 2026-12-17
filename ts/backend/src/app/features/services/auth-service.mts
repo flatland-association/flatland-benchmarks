@@ -1,45 +1,78 @@
 import { AuthRole } from '@common/interfaces'
 import type { Request } from 'express'
 import jwt, { JwtPayload, VerifyCallback } from 'jsonwebtoken'
-import { JwksClient } from 'jwks-rsa'
+import { createHash, createPublicKey, KeyObject } from 'node:crypto'
 import { configuration } from '../config/config.mjs'
 import { Logger } from '../logger/logger.mjs'
 import { Service } from './service.mjs'
 
 const logger = new Logger('auth-service')
 
-export class AuthService extends Service {
-  private publicKey?: string
+/**
+ * The key ID (kid) Keycloak gives a generated key: base64url SHA-256 of its SubjectPublicKeyInfo (DER), as
+ * `KeyUtils.createKeyId` in Keycloak's source. Keys imported into Keycloak with an explicit kid differ.
+ */
+export const keycloakKeyId = (spki: Buffer) => createHash('sha256').update(spki).digest('base64url')
 
+export class AuthService extends Service {
+  /** The public keys from `keycloak.signingKeys`, by kid. Fixed for the life of the process. */
+  private readonly signingKeys: Map<string, KeyObject>
+
+  /**
+   * @throws Error if `keycloak.signingKeys` is empty or holds a value that is not a public key, so a misconfigured
+   * backend fails at startup instead of rejecting every token.
+   */
   constructor(config: configuration) {
     super(config)
+    this.signingKeys = AuthService.parseSigningKeys(config.keycloak.signingKeys)
+    logger.info(`verifying tokens with the signing keys ${[...this.signingKeys.keys()].join(', ')}`)
   }
 
-  // Used in jwt.verify to get the public key used to verify the JWT.
-  // The pkey is either taken from cache or retrieved from the open id endpoint
-  // and then cached.
-  private getKey = (header: jwt.JwtHeader, callback: jwt.SigningKeyCallback) => {
-    if (this.publicKey) {
-      callback(null, this.publicKey)
-      return
+  private static parseSigningKeys(signingKeys: unknown) {
+    if (typeof signingKeys !== 'object' || signingKeys === null || Array.isArray(signingKeys)) {
+      throw new Error('keycloak.signingKeys must be an object that maps each kid to its public key')
     }
+    const entries = Object.entries(signingKeys)
+    if (entries.length === 0) {
+      throw new Error(
+        'keycloak.signingKeys is empty: add the realm\'s public signing key by kid (docs/ADMINISTRATION.md, "Rotating Keycloak\'s signing key")',
+      )
+    }
+    return new Map(
+      entries.map(([kid, value]) => {
+        const notAPublicKey = (reason: string) =>
+          new Error(
+            `keycloak.signingKeys: the value for kid ${JSON.stringify(kid)} is not a public key (expected the base64 SubjectPublicKeyInfo that Keycloak shows as "Public key", not its "Certificate"): ${reason}`,
+          )
+        if (typeof value !== 'string') {
+          throw notAPublicKey(`got ${value === null ? 'null' : typeof value}`)
+        }
+        // accept the bare base64 the admin console shows, and the same wrapped as a PEM public key
+        const der = Buffer.from(value.replace(/-----(BEGIN|END) PUBLIC KEY-----|\s/g, ''), 'base64')
+        let key: KeyObject
+        try {
+          key = createPublicKey({ key: der, format: 'der', type: 'spki' })
+        } catch (err) {
+          throw notAPublicKey(`${err}`)
+        }
+        // a mismatch usually means a key pasted under the wrong kid; keys imported with an explicit kid differ on purpose
+        if (keycloakKeyId(der) !== kid) {
+          logger.warn(`keycloak.signingKeys: the key for kid ${JSON.stringify(kid)} does not hash to that kid`)
+        }
+        return [kid, key] as const
+      }),
+    )
+  }
 
-    // as-per-standard uri where JWT key set can be found
-    const jwksUri = `${this.config.keycloak.url}/realms/${this.config.keycloak.realm}/protocol/openid-connect/certs`
-    logger.info(`fetching public key from  ${jwksUri}`)
-    // get the public key for the JWT in question
-    const client = new JwksClient({ jwksUri, timeout: this.config.keycloak.timeout })
-    client
-      .getSigningKey(header.kid)
-      .then((key) => {
-        this.publicKey = key.getPublicKey()
-        callback(null, this.publicKey)
-        logger.info(`fetched public key from  ${jwksUri}`)
-      })
-      .catch((err) => {
-        callback(err)
-        logger.error(`failed fetching public key from  ${jwksUri}: ${JSON.stringify(err)}`)
-      })
+  // Used in jwt.verify to get the public key for the token's kid. Tokens with another kid are rejected without
+  // contacting Keycloak.
+  private getKey = (header: jwt.JwtHeader, callback: jwt.SigningKeyCallback) => {
+    const key = header.kid === undefined ? undefined : this.signingKeys.get(header.kid)
+    if (key) {
+      callback(null, key)
+    } else {
+      callback(new Error(`no signing key with kid ${JSON.stringify(header.kid)} in keycloak.signingKeys`))
+    }
   }
 
   /**
