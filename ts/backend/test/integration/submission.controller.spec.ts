@@ -284,6 +284,30 @@ describe.sequential('Submission controller', () => {
   // data set in
   // - ts\backend\src\migration\data\V4.1__ai4realnet_example.sql
   // - ts\backend\src\migration\data\V5.2__publishable_submission.sql
+  test.each(['/submissions', '/submissions/skip_enqueue'] as const)(
+    'should answer 500 once and send no task when %s stores no ID',
+    async (endpoint) => {
+      // the insert returns no row
+      const sql = SqlService.getInstance()
+      const transactionSpy = vi.spyOn(sql, 'transaction').mockImplementation(async (transactions) => {
+        await transactions({ query: async () => [], fragment: undefined } as unknown as Parameters<
+          typeof transactions
+        >[0])
+      })
+      celeryMock.mockClear()
+      try {
+        const res = await controller.testPost(endpoint, { body: testSubmission }, testAdminJwt)
+        expect(res.status).toBe(500)
+        expect(res.body).toMatchObject({ error: { text: 'could not insert submission' } })
+        // a handler that went on after answering would send the task only after the response, so wait a little
+        await new Promise((resolve) => setTimeout(resolve, 500))
+        expect(celeryMock).not.toHaveBeenCalled()
+      } finally {
+        transactionSpy.mockRestore()
+      }
+    },
+  )
+
   test('should list published submissions (no user)', async ({ skip }) => {
     if (!submissionUuid) skip()
     const res = await controller.testGet('/submissions', {})

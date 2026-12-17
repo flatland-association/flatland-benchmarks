@@ -171,8 +171,8 @@ export class SubmissionController extends Controller {
     `
       id = idRow.at(0)?.['id']
       if (!id) {
-        this.respondError(req, res, { text: `could not insert submission` }, undefined, { id })
-        return
+        // a return would only leave the transaction's callback, and the handler would go on without an ID
+        throw new ControllerError('could not insert submission', undefined)
       }
       await sql.query`
       INSERT INTO submission_statuses (
@@ -364,8 +364,8 @@ export class SubmissionController extends Controller {
     `
       id = idRow.at(0)?.['id']
       if (!id) {
-        this.respondError(req, res, { text: `could not insert submission` }, undefined, { id })
-        return
+        // a return would only leave the transaction's callback, and the handler would go on without an ID
+        throw new ControllerError('could not insert submission', undefined)
       }
       await sql.query`
       INSERT INTO submission_statuses (
