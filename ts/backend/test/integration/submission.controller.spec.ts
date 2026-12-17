@@ -5,7 +5,7 @@ import { MockInstance } from 'vitest'
 import { SUBMITTER_ONLY_FIELDS } from '../../src/app/features/controller/submission-access.mjs'
 import { SubmissionController } from '../../src/app/features/controller/submission.controller.mjs'
 import { Logger } from '../../src/app/features/logger/logger.mjs'
-import { CeleryService } from '../../src/app/features/services/celery-client-service.mjs'
+import { CeleryService, TaskNotConfirmedError } from '../../src/app/features/services/celery-client-service.mjs'
 import { SqlService } from '../../src/app/features/services/sql-service.mjs'
 import {
   assertApiResponse,
@@ -260,6 +260,23 @@ describe.sequential('Submission controller', () => {
       message: 'Could not queue the evaluation; please try again later.',
     })
     expect(resStatuses.body.body.at(1)).toMatchObject({ status: 'SUBMITTED' })
+  })
+
+  test('should ask to check the submission when the broker may have taken its task', async () => {
+    celeryMock.mockRejectedValueOnce(new TaskNotConfirmedError('no confirm'))
+    const res = await controller.testPost('/submissions', { body: testSubmission }, testAdminJwt)
+    expect(res.status).toBe(503)
+    const resStatuses = await controller.testGet(
+      '/submissions/:submission_ids/statuses',
+      { params: { submission_ids: res.body!.body!.id } },
+      testAdminJwt,
+    )
+    assertApiResponse(resStatuses)
+    expect(resStatuses.body.body.at(0)).toMatchObject({
+      status: 'FAILURE',
+      message:
+        'Could not confirm that the evaluation was queued; please check this submission before submitting again.',
+    })
   })
 
   test('should answer 503 with the ID also when the failure status cannot be stored', async () => {

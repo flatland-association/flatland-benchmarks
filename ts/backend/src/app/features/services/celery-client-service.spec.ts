@@ -2,17 +2,21 @@ import amqp from 'amqplib'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadConfig } from '../config/config.mjs'
 import { Logger } from '../logger/logger.mjs'
-import { CeleryService } from './celery-client-service.mjs'
+import { CeleryService, TaskNotConfirmedError } from './celery-client-service.mjs'
 
 Logger.setOptions({ '--log-level': 'OFF' })
 
 const never = () => new Promise<never>(() => undefined)
 
-/** A fake amqplib connection; `confirm` and `close` decide how the broker answers. */
-function fakeConnection(confirm: () => Promise<void>, close: () => Promise<void>) {
+/** A fake amqplib connection; `confirm`, `close` and `assertQueue` decide how the broker answers. */
+function fakeConnection(
+  confirm: () => Promise<void>,
+  close: () => Promise<void>,
+  assertQueue: () => Promise<object> = async () => ({}),
+) {
   const channel = {
     on: vi.fn(),
-    assertQueue: vi.fn(async () => ({})),
+    assertQueue: vi.fn(assertQueue),
     publish: vi.fn(() => true),
     waitForConfirms: vi.fn(confirm),
   }
@@ -69,20 +73,47 @@ describe('Celery client Service', () => {
     const { connection } = fakeConnection(never, never)
     vi.spyOn(amqp, 'connect').mockResolvedValue(connection as unknown as amqp.Connection)
 
-    await expect(celeryService.sendTask('queue', {}, 'uuid')).rejects.toThrowError(
-      'Timeout after 50 ms queueing task uuid',
-    )
+    const result = celeryService.sendTask('queue', {}, 'uuid')
+    // the broker may have taken the task
+    await expect(result).rejects.toThrowError(TaskNotConfirmedError)
+    await expect(result).rejects.toThrowError('Timeout after 50 ms queueing task uuid')
     expect(connection.connection.stream.destroy).toHaveBeenCalledOnce()
   })
 
-  it('closes the connection when publishing fails', async () => {
+  it('may have queued the task when the channel closes before the confirm', async () => {
     const { connection } = fakeConnection(
-      async () => Promise.reject(new Error('nack')),
+      async () => Promise.reject(new Error('channel closed')),
       async () => undefined,
     )
     vi.spyOn(amqp, 'connect').mockResolvedValue(connection as unknown as amqp.Connection)
 
-    await expect(celeryService.sendTask('queue', {}, 'uuid')).rejects.toThrowError('nack')
+    await expect(celeryService.sendTask('queue', {}, 'uuid')).rejects.toThrowError(TaskNotConfirmedError)
+  })
+
+  it('has not queued the task when it times out before publishing', async () => {
+    const { connection, channel } = fakeConnection(
+      async () => undefined,
+      async () => undefined,
+      never,
+    )
+    vi.spyOn(amqp, 'connect').mockResolvedValue(connection as unknown as amqp.Connection)
+
+    const result = celeryService.sendTask('queue', {}, 'uuid')
+    await expect(result).rejects.toThrowError('Timeout after 50 ms queueing task uuid')
+    await expect(result).rejects.not.toThrowError(TaskNotConfirmedError)
+    expect(channel.publish).not.toHaveBeenCalled()
+  })
+
+  it('closes the connection when the broker refuses the task', async () => {
+    const { connection } = fakeConnection(
+      async () => Promise.reject(new Error('message nacked')),
+      async () => undefined,
+    )
+    vi.spyOn(amqp, 'connect').mockResolvedValue(connection as unknown as amqp.Connection)
+
+    const result = celeryService.sendTask('queue', {}, 'uuid')
+    await expect(result).rejects.toThrowError('message nacked')
+    await expect(result).rejects.not.toThrowError(TaskNotConfirmedError)
     expect(connection.close).toHaveBeenCalledOnce()
     expect(connection.connection.stream.destroy).not.toHaveBeenCalled()
   })

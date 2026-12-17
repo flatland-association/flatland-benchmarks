@@ -5,7 +5,7 @@ import { JwtPayload } from 'jsonwebtoken'
 import { configuration } from '../config/config.mjs'
 import { Logger } from '../logger/logger.mjs'
 import { AuthService } from '../services/auth-service.mjs'
-import { CeleryService } from '../services/celery-client-service.mjs'
+import { CeleryService, TaskNotConfirmedError } from '../services/celery-client-service.mjs'
 import { SqlService } from '../services/sql-service.mjs'
 import { ControllerError } from './controller-utils.mjs'
 import { Controller, GetHandler, PatchHandler, PostHandler } from './controller.mjs'
@@ -213,12 +213,14 @@ export class SubmissionController extends Controller {
         // request succeeds once the broker took the task
         await celery.sendTask(queue, payload, id)
       } catch (error) {
-        // the evaluation never starts: say so in the submission's statuses and in the response. One exception: when
-        // the connection drops after the broker took the task but before its confirm, the worker still runs it, and
-        // its statuses follow this FAILURE.
+        // say so in the submission's statuses and in the response. Without a confirm the broker may still have taken
+        // the task: then the worker runs it, and its statuses follow this FAILURE, so the text asks to check first.
         logger.error(`Could not queue the evaluation of submission ${id} in queue ${queue}.`, error)
-        // a fixed text: the error names the broker's host and port, and status messages may be read by others
-        const message = 'Could not queue the evaluation; please try again later.'
+        // fixed texts: the error names the broker's host and port, and status messages may be read by others
+        const message =
+          error instanceof TaskNotConfirmedError
+            ? 'Could not confirm that the evaluation was queued; please check this submission before submitting again.'
+            : 'Could not queue the evaluation; please try again later.'
         // still answer 503 with the ID when the status can't be stored either (e.g. the database is down too)
         await sql.query`
           INSERT INTO submission_statuses (submission_id, status, message, timestamp)

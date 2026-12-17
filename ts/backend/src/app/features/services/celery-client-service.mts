@@ -8,6 +8,12 @@ import { Service } from './service.mjs'
 const logger = new Logger('celery-service')
 
 /**
+ * The broker may have taken the task, but didn't confirm it: the confirm timed out or the connection dropped after
+ * publishing. The worker may still run the task.
+ */
+export class TaskNotConfirmedError extends Error {}
+
+/**
  * Service class providing common Celery client functionality.
  */
 export class CeleryService extends Service {
@@ -28,7 +34,7 @@ export class CeleryService extends Service {
    * @param payload Data to send, as the task's keyword arguments.
    * @param uuid SubmissionID, used as task ID.
    * @returns Promise that resolves once the broker confirmed the message, and rejects if the broker can't be reached
-   * or doesn't take the message.
+   * or doesn't take the message; rejects with a {@link TaskNotConfirmedError} if it may have taken it.
    */
   async sendTask(queue: string, payload: json, uuid: string): Promise<void> {
     // the timeout bounds connecting and the handshake, e.g. when the broker's host drops packets
@@ -36,9 +42,21 @@ export class CeleryService extends Service {
     // amqplib emits 'error' on a failing connection or channel; without a listener, Node would throw it and end the
     // backend process. The awaited call that fails rejects anyway, so the listeners only log.
     connection.on('error', (error) => logger.warn(`Broker connection error while queueing task ${uuid}`, error))
+    const state = { published: false }
     try {
       // a broker that blocks publishers (memory or disk alarm) never confirms
-      await withTimeout(this.publishTask(connection, queue, payload, uuid), this.taskTimeoutMs, `queueing task ${uuid}`)
+      await withTimeout(
+        this.publishTask(connection, queue, payload, uuid, state),
+        this.taskTimeoutMs,
+        `queueing task ${uuid}`,
+      ).catch((error) => {
+        // once published, only a nack says that the broker didn't take the task; a timeout or a dropped connection
+        // leaves it open (amqplib rejects a nack with 'message nacked', a closed channel with 'channel closed')
+        if (state.published && !(error instanceof Error && error.message === 'message nacked')) {
+          throw new TaskNotConfirmedError(`The broker didn't confirm task ${uuid}: ${error}`)
+        }
+        throw error
+      })
       logger.debug(`Sent task ${uuid} to queue ${queue}`)
     } finally {
       // a failing close (e.g. the broker dropped the connection) must not hide the error of the publish; a blocked
@@ -57,7 +75,13 @@ export class CeleryService extends Service {
   taskTimeoutMs = 10_000
 
   /** Publishes the task message on a confirm channel and waits for the broker's confirm. */
-  private async publishTask(connection: amqp.Connection, queue: string, payload: json, uuid: string) {
+  private async publishTask(
+    connection: amqp.Connection,
+    queue: string,
+    payload: json,
+    uuid: string,
+    state: { published: boolean },
+  ) {
     const channel = await connection.createConfirmChannel()
     channel.on('error', (error) => logger.warn(`Broker channel error while queueing task ${uuid}`, error))
     await channel.assertQueue(queue, { durable: true, autoDelete: false })
@@ -72,6 +96,7 @@ export class CeleryService extends Service {
       replyTo: '',
       headers: { lang: 'js', task: queue, id: uuid },
     })
+    state.published = true
     await channel.waitForConfirms()
   }
 
