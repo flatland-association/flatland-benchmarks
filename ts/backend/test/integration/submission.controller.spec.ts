@@ -298,9 +298,6 @@ describe.sequential('Submission controller', () => {
       querySpy.mockRestore()
     }
   })
-  // data set in
-  // - ts\backend\src\migration\data\V4.1__ai4realnet_example.sql
-  // - ts\backend\src\migration\data\V5.2__publishable_submission.sql
   test.each(['/submissions', '/submissions/skip_enqueue'] as const)(
     'should answer 500 once and send no task when %s stores no ID',
     async (endpoint) => {
@@ -325,6 +322,9 @@ describe.sequential('Submission controller', () => {
     },
   )
 
+  // data set in
+  // - ts\backend\src\migration\data\V4.1__ai4realnet_example.sql
+  // - ts\backend\src\migration\data\V5.2__publishable_submission.sql
   test('should list published submissions (no user)', async ({ skip }) => {
     if (!submissionUuid) skip()
     const res = await controller.testGet('/submissions', {})
