@@ -215,7 +215,8 @@ export class SubmissionController extends Controller {
       } catch (error) {
         // the evaluation never starts: say so in the submission's statuses and in the response
         logger.error(`Could not queue the evaluation of submission ${id} in queue ${queue}.`, error)
-        const message = `Could not queue the evaluation: ${error instanceof Error ? error.message : String(error)}`
+        // a fixed text: the error names the broker's host and port, and status messages may be read by others
+        const message = 'Could not queue the evaluation; please try again later.'
         await sql.query`
           INSERT INTO submission_statuses (submission_id, status, message, timestamp)
           VALUES (${id}, 'FAILURE', ${message}, current_timestamp)

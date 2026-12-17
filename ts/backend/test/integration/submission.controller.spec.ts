@@ -256,7 +256,7 @@ describe.sequential('Submission controller', () => {
     assertApiResponse(resStatuses)
     expect(resStatuses.body.body.at(0)).toMatchObject({
       status: 'FAILURE',
-      message: 'Could not queue the evaluation: broker unreachable',
+      message: 'Could not queue the evaluation; please try again later.',
     })
     expect(resStatuses.body.body.at(1)).toMatchObject({ status: 'SUBMITTED' })
   })
