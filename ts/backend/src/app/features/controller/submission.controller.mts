@@ -208,7 +208,7 @@ export class SubmissionController extends Controller {
       } else {
         queue = req.body.benchmark_id as string
       }
-      logger.info(`Sending ${payload} to celery into queue ${queue}.`)
+      logger.info(`Sending ${JSON.stringify(payload)} to celery into queue ${queue}.`)
       try {
         // request succeeds once the broker took the task
         await celery.sendTask(queue, payload, id)
