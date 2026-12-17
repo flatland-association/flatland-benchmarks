@@ -65,7 +65,8 @@ describe.sequential('Submission controller', () => {
     const testConfig = await getTestConfig()
     setupControllerTestEnvironment(testConfig)
     controller = new ControllerTestAdapter(SubmissionController, testConfig)
-    celeryMock = vi.spyOn(CeleryService.prototype, 'sendTask')
+    // don't publish to the broker: the tests check what is sent, CeleryService's own tests check the sending
+    celeryMock = vi.spyOn(CeleryService.prototype, 'sendTask').mockResolvedValue(undefined)
   })
 
   afterAll(() => {
@@ -706,7 +707,7 @@ describe.sequential('Submission controller', () => {
     beforeAll(async () => {
       const testConfig = await getTestConfig()
       deadlineController = new ControllerTestAdapter(SubmissionController, testConfig)
-      vi.spyOn(CeleryService.prototype, 'sendTask')
+      vi.spyOn(CeleryService.prototype, 'sendTask').mockResolvedValue(undefined)
     })
 
     afterEach(async () => {
