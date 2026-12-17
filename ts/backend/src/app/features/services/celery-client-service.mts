@@ -1,5 +1,6 @@
 import { json } from '@common/utility-types.js'
 import amqp from 'amqplib'
+import { Socket } from 'node:net'
 import { configuration } from '../config/config.mjs'
 import { Logger } from '../logger/logger.mjs'
 import { Service } from './service.mjs'
@@ -31,32 +32,50 @@ export class CeleryService extends Service {
    */
   async sendTask(queue: string, payload: json, uuid: string): Promise<void> {
     const connection = await amqp.connect(`amqp://${this.config.amqp.host}:${this.config.amqp.port}`, {
+      // bounds connecting and the handshake, e.g. when the broker's host drops packets
+      timeout: this.taskTimeoutMs,
       clientProperties: { connection_name: 'fab-backend-send-task' },
     })
     // amqplib emits 'error' on a failing connection or channel; without a listener, Node would throw it and end the
     // backend process. The awaited call that fails rejects anyway, so the listeners only log.
     connection.on('error', (error) => logger.warn(`Broker connection error while queueing task ${uuid}`, error))
     try {
-      const channel = await connection.createConfirmChannel()
-      channel.on('error', (error) => logger.warn(`Broker channel error while queueing task ${uuid}`, error))
-      await channel.assertQueue(queue, { durable: true, autoDelete: false })
-      logger.debug(`Sending task ${uuid} to queue ${queue}`)
-      // body: [args, kwargs, embed]
-      channel.publish('', queue, Buffer.from(JSON.stringify([[], payload, {}])), {
-        contentType: 'application/json',
-        contentEncoding: 'utf-8',
-        deliveryMode: 2,
-        correlationId: uuid,
-        // no reply_to: the workers' rpc:// result backend then stores no result
-        replyTo: '',
-        headers: { lang: 'js', task: queue, id: uuid },
-      })
-      await channel.waitForConfirms()
+      // a broker that blocks publishers (memory or disk alarm) never confirms
+      await withTimeout(this.publishTask(connection, queue, payload, uuid), this.taskTimeoutMs, `queueing task ${uuid}`)
       logger.debug(`Sent task ${uuid} to queue ${queue}`)
     } finally {
-      // a failing close (e.g. the broker dropped the connection) must not hide the error of the publish
-      await connection.close().catch((error) => logger.warn(`Could not close the connection of task ${uuid}`, error))
+      // a failing close (e.g. the broker dropped the connection) must not hide the error of the publish; a blocked
+      // broker doesn't read the close either, so drop the socket then
+      await withTimeout(connection.close(), this.taskTimeoutMs, `closing the connection of task ${uuid}`).catch(
+        (error) => {
+          logger.warn(`Could not close the connection of task ${uuid}`, error)
+          // amqplib has no public way to drop a connection that doesn't close
+          ;(connection as unknown as { connection: { stream: Socket } }).connection.stream.destroy()
+        },
+      )
     }
+  }
+
+  /** How long connecting, queueing a task and closing may each take before `sendTask` gives up. */
+  taskTimeoutMs = 10_000
+
+  /** Publishes the task message on a confirm channel and waits for the broker's confirm. */
+  private async publishTask(connection: amqp.Connection, queue: string, payload: json, uuid: string) {
+    const channel = await connection.createConfirmChannel()
+    channel.on('error', (error) => logger.warn(`Broker channel error while queueing task ${uuid}`, error))
+    await channel.assertQueue(queue, { durable: true, autoDelete: false })
+    logger.debug(`Sending task ${uuid} to queue ${queue}`)
+    // body: [args, kwargs, embed]
+    channel.publish('', queue, Buffer.from(JSON.stringify([[], payload, {}])), {
+      contentType: 'application/json',
+      contentEncoding: 'utf-8',
+      deliveryMode: 2,
+      correlationId: uuid,
+      // no reply_to: the workers' rpc:// result backend then stores no result
+      replyTo: '',
+      headers: { lang: 'js', task: queue, id: uuid },
+    })
+    await channel.waitForConfirms()
   }
 
   /**
@@ -69,5 +88,18 @@ export class CeleryService extends Service {
       clientProperties: { connection_name: 'fab-backend-is-ready' },
     })
     await connection.close()
+  }
+}
+
+/** Rejects when the promise doesn't settle within `ms`, naming `what` in the error. */
+async function withTimeout<T>(promise: PromiseLike<T>, ms: number, what: string): Promise<T> {
+  let timer: NodeJS.Timeout | undefined
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Error(`Timeout after ${ms} ms ${what}`)), ms)
+  })
+  try {
+    return await Promise.race([promise, timeout])
+  } finally {
+    clearTimeout(timer)
   }
 }
