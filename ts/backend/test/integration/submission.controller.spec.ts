@@ -240,6 +240,26 @@ describe.sequential('Submission controller', () => {
     assertApiResponse(resSubmissions)
     expect(resSubmissions.body.body.at(0)?.scenario_ids).toBeNull()
   })
+
+  test('should answer 503 and mark the submission failed when its task cannot be queued', async () => {
+    celeryMock.mockRejectedValueOnce(new Error('broker unreachable'))
+    const res = await controller.testPost('/submissions', { body: testSubmission }, testAdminJwt)
+    expect(res.status).toBe(503)
+    const id = res.body?.body?.id
+    expect(id).toBeTruthy()
+    // the submission is kept, with the reason as its newest status
+    const resStatuses = await controller.testGet(
+      '/submissions/:submission_ids/statuses',
+      { params: { submission_ids: id! } },
+      testAdminJwt,
+    )
+    assertApiResponse(resStatuses)
+    expect(resStatuses.body.body.at(0)).toMatchObject({
+      status: 'FAILURE',
+      message: 'Could not queue the evaluation: broker unreachable',
+    })
+    expect(resStatuses.body.body.at(1)).toMatchObject({ status: 'SUBMITTED' })
+  })
   // data set in
   // - ts\backend\src\migration\data\V4.1__ai4realnet_example.sql
   // - ts\backend\src\migration\data\V5.2__publishable_submission.sql

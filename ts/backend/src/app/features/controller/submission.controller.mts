@@ -104,6 +104,8 @@ export class SubmissionController extends Controller {
    *                            type: string
    *                            format: uuid
    *                            description: ID of submission.
+   *      503:
+   *        description: The evaluation could not be queued. The submission is kept with a FAILURE status, and its ID is in the body.
    */
   postSubmission: PostHandler<'/submissions'> = async (req, res, _next, _auth) => {
     const auth = _auth!
@@ -208,13 +210,20 @@ export class SubmissionController extends Controller {
       }
       logger.info(`Sending ${payload} to celery into queue ${queue}.`)
       try {
-        celery.sendTask(queue, payload, id)
-        // request succeeds once connection is checked ready and task sent
-        this.respond(req, res, { id }, payload)
+        // request succeeds once the broker took the task
+        await celery.sendTask(queue, payload, id)
       } catch (error) {
-        // request fails if sendTask fails as not ready
-        this.respondError(req, res, { text: error as string })
+        // the evaluation never starts: say so in the submission's statuses and in the response
+        logger.error(`Could not queue the evaluation of submission ${id} in queue ${queue}.`, error)
+        const message = `Could not queue the evaluation: ${error instanceof Error ? error.message : String(error)}`
+        await sql.query`
+          INSERT INTO submission_statuses (submission_id, status, message, timestamp)
+          VALUES (${id}, 'FAILURE', ${message}, current_timestamp)
+        `
+        this.respondError(req, res, { text: message }, { id }, undefined, StatusCodes.SERVICE_UNAVAILABLE)
+        return
       }
+      this.respond(req, res, { id }, payload)
     } else {
       logger.info('All tests are offline loop, no celery task sent.')
       this.respond(req, res, { id })
