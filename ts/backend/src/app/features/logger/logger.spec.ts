@@ -1,6 +1,8 @@
 import ansiStyles from 'ansi-styles'
 import { afterAll, beforeAll, beforeEach, describe, expect, MockInstance, test, vi } from 'vitest'
 import { cliOptions } from '../config/command-line.mjs'
+import { SUBMITTER_ONLY_FIELDS } from '../controller/submission-access.mjs'
+import { REDACTED, REDACTED_LOG_KEYS, redactForLog } from './log-redaction.mjs'
 import { Logger } from './logger.mjs'
 
 interface TestCase {
@@ -177,6 +179,103 @@ describe('Logger', () => {
     }
     if (testCase.expects?.noMatch) {
       expect(stdoutOutput).not.toMatch(testCase.expects.noMatch)
+    }
+  })
+})
+
+describe('Logger redaction', () => {
+  let stdoutMock: MockInstance
+  let stdoutOutput = ''
+
+  beforeAll(() => {
+    stdoutMock = vi.spyOn(process.stdout, 'write').mockImplementation((val) => {
+      stdoutOutput += val as string
+      return true
+    })
+  })
+
+  afterAll(() => {
+    stdoutMock.mockReset()
+  })
+
+  beforeEach(() => {
+    stdoutOutput = ''
+  })
+
+  /** An error as postgres.js builds it with `debug: true`: the statement and its parameters enumerable. */
+  function postgresDebugError() {
+    const error = new Error('duplicate key value violates unique constraint')
+    Object.defineProperties(error, {
+      query: { value: 'INSERT INTO submissions (submission_data_url) VALUES ($1)', enumerable: true },
+      parameters: { value: ['https://user:secret-in-url@registry.example/image'], enumerable: true },
+      args: { value: ['https://user:secret-in-url@registry.example/image'], enumerable: true },
+    })
+    return error
+  }
+
+  const submission = {
+    id: 'submission-id',
+    submission_data_url: 'https://user:secret-in-url@registry.example/image',
+    code_repository: 'https://token-in-url@git.example/repo',
+    nested: [{ Password: 'secret-password', client_secret: 'secret-client' }],
+  }
+
+  test.each([{ '--log-stringify': 'false' }, { '--log-stringify': 'true' }] satisfies cliOptions[])(
+    'should redact credentials and submitters data at every level, %o',
+    (options: cliOptions) => {
+      Logger.setOptions({ ...options, '--log-level': 'ALL' })
+      const logger = new Logger('logger-unit-test')
+
+      logger.trace('body', submission)
+      logger.debug('body', [submission])
+      logger.error('PostgresError', postgresDebugError())
+
+      expect(stdoutOutput).not.toMatch(/secret-/)
+      expect(stdoutOutput).toMatch(/submission-id/)
+      expect(stdoutOutput).toMatch(/\[redacted\]/)
+      expect(stdoutOutput).toMatch(/duplicate key value violates unique constraint/)
+    },
+  )
+
+  test("should keep an error's statement, class and stack, but not its parameters", () => {
+    const error = postgresDebugError()
+
+    const redacted = redactForLog(error) as Error & Record<string, unknown>
+
+    expect(redacted).toBeInstanceOf(Error)
+    expect(redacted.message).toBe(error.message)
+    expect(redacted.stack).toBe(error.stack)
+    expect(redacted['query']).toBe('INSERT INTO submissions (submission_data_url) VALUES ($1)')
+    expect(redacted).not.toHaveProperty('parameters')
+    expect(redacted).not.toHaveProperty('args')
+  })
+
+  test('should not change the logged message', () => {
+    const message = structuredClone(submission)
+    const error = postgresDebugError()
+
+    redactForLog(message)
+    redactForLog(error)
+
+    expect(message).toEqual(submission)
+    expect(error).toHaveProperty('parameters')
+  })
+
+  test('should cope with cycles and keep non-plain objects', () => {
+    const cyclic: Record<string, unknown> = { token: 'secret-token' }
+    cyclic['self'] = cyclic
+    const date = new Date(0)
+
+    const redacted = redactForLog({ cyclic, date }) as { cyclic: Record<string, unknown>; date: Date }
+
+    expect(redacted.cyclic['token']).toBe(REDACTED)
+    expect(redacted.cyclic['self']).toBe(redacted.cyclic)
+    expect(redacted.date).toBe(date)
+  })
+
+  test('should redact every field that only the submitter and admins may read', () => {
+    for (const field of SUBMITTER_ONLY_FIELDS) {
+      expect(REDACTED_LOG_KEYS).toContain(field)
     }
   })
 })

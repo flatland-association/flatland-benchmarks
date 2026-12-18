@@ -119,7 +119,8 @@ export class SqlService extends Service implements WrappedSql<postgres.Sql> {
       user: this.config.postgres.user,
       password: this.config.postgres.password,
       database: this.config.postgres.database,
-      debug: true, // otherwise errors will be empty object
+      // adds the failed statement to errors; the logger leaves out its parameters (log-redaction.mts)
+      debug: true,
       connection: { TimeZone: 'UTC' },
       // default onnotice console.logs, overwrite that to push to notices
       // notices is emptied upon query()

@@ -1,6 +1,7 @@
 import ansiStyles from 'ansi-styles'
 import log4js from 'log4js'
 import { cliOptions } from '../config/command-line.mjs'
+import { redactForLog } from './log-redaction.mjs'
 
 // The pattern (construct one logger per file instead of a service class) was
 // chosen on purpose i.o.t. have logger available at boot already.
@@ -73,9 +74,15 @@ export class Logger {
   }
 
   // Must be private i.o.t. always skip the correct number of stack trace lines.
-  private log(level: log4js.Level, ...messages: unknown[]) {
+  private log(level: log4js.Level, ...rawMessages: unknown[]) {
     // update log level (can't be done in constructor because level is set at runtime)
     this.logger.level = this.logLevel ?? Logger.defaultLogLevel
+    // skip the redaction's copies for messages that aren't printed
+    if (!this.logger.isLevelEnabled(level.levelStr)) {
+      return
+    }
+    // no log level shows credentials or submitters' data
+    const messages = rawMessages.map(redactForLog)
 
     // Node's error stack omits '<anonymous>' for awaited code or async
     // anonymous functions (same behavior in log4js default call stack parser).
