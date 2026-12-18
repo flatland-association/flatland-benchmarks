@@ -1,10 +1,11 @@
 import { DatePipe } from '@angular/common'
 import { Component, inject, OnInit } from '@angular/core'
 import { RouterModule } from '@angular/router'
+import { BenchmarkDefinitionRow, SubmissionRow, SuiteDefinitionRow, TestDefinitionRow } from '@common/interfaces'
 import { isScored } from '@common/scoring-utils'
 import { ContentComponent } from '@flatland-association/flatland-ui'
 import { SiteHeadingComponent } from '../../components/site-heading/site-heading.component'
-import { TableColumn, TableComponent, TableRow } from '../../components/table/table.component'
+import { TableCell, TableColumn, TableComponent, TableRow } from '../../components/table/table.component'
 import { AuthService } from '../../features/auth/auth.service'
 import { Customization, CustomizationService } from '../../features/customization/customization.service'
 import { ResourceService } from '../../features/resource/resource.service'
@@ -28,6 +29,7 @@ export class MySubmissionsView implements OnInit {
   columns: TableColumn[] = [
     { title: 'Submission', sortable: 'text', filterable: true },
     { title: 'Submitted for', sortable: 'text', filterable: true },
+    { title: 'Submission data', sortable: 'text', filterable: true },
     { title: 'Submitted', sortable: 'date' },
     { title: 'Track/Tags', sortable: 'text', filterable: true },
     { title: 'Status', sortable: 'text', filterable: true },
@@ -53,6 +55,9 @@ export class MySubmissionsView implements OnInit {
       const suites = await this.resourceService.loadGrouped('/definitions/suites/:suite_ids', {
         params: { suite_ids: benchmarks?.filter((b) => !!b.suite_id).map((b) => b.suite_id!) ?? [] },
       })
+      const tests = await this.resourceService.loadGrouped('/definitions/tests/:test_ids', {
+        params: { test_ids: submissions.flatMap((s) => s.test_ids) },
+      })
       await this.resourceService.load('/definitions/fields/:field_ids', {
         params: { field_ids: benchmarks?.flatMap((b) => b.field_ids) ?? [] },
       })
@@ -71,9 +76,10 @@ export class MySubmissionsView implements OnInit {
               suite && benchmark ? ['/', 'suites', suite.id, benchmark.id, 'submissions', submission.id] : undefined,
             cells: [
               { text: submission.name },
-              { text: `${suite?.name ?? 'NA'} / ${benchmark?.name ?? 'NA'}` },
+              submittedForCell(submission, suite, benchmark, tests ?? []),
+              { text: submission.submission_data_url || 'N/A' },
               { text: submittedAtStr },
-              { text: submission.tags ?? 'NA' },
+              { text: submission.tags || 'N/A' },
               { text: statusStr },
               isSubmissionScored ? { scorings: score!.scorings } : { text: '⚠️' },
             ],
@@ -81,5 +87,36 @@ export class MySubmissionsView implements OnInit {
         }) ?? [],
       )
     })
+  }
+}
+
+/**
+ * The "Submitted for" cell: `<suite> / <benchmark> / <tests>`, each name linking to its page. Without the suite, the
+ * benchmark or one of the tests, the cell shows only the text, with "N/A" for what is missing.
+ */
+export function submittedForCell(
+  submission: SubmissionRow,
+  suite: SuiteDefinitionRow | undefined,
+  benchmark: BenchmarkDefinitionRow | undefined,
+  tests: (TestDefinitionRow | undefined)[],
+): TableCell {
+  const submissionTests = submission.test_ids.map((id) => tests.find((t) => t?.id === id))
+  const testNames = submissionTests.map((t) => t?.name ?? 'N/A').join(', ')
+  const text = `${suite?.name ?? 'N/A'} / ${benchmark?.name ?? 'N/A'} / ${testNames}`
+  if (!suite || !benchmark || submissionTests.some((t) => !t)) {
+    return { text }
+  }
+  const benchmarkLink = ['/', 'suites', suite.id, benchmark.id]
+  return {
+    text,
+    links: [
+      { text: suite.name, routerLink: ['/', 'suites', suite.id] },
+      { text: benchmark.name, routerLink: benchmarkLink, separator: ' / ' },
+      ...submissionTests.map((test, i) => ({
+        text: test!.name,
+        routerLink: [...benchmarkLink, 'tests', test!.id],
+        separator: i === 0 ? ' / ' : ', ',
+      })),
+    ],
   }
 }

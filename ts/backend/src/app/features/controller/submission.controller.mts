@@ -827,6 +827,8 @@ export class SubmissionController extends Controller {
    *                type: boolean
    *                description: Whether submission is published.
    *    responses:
+   *      410:
+   *        description: Publishing or unpublishing after the benchmark's deadline (allowed for admins only).
    *      200:
    *        description: Submission patched.
    *        content:
@@ -924,6 +926,27 @@ export class SubmissionController extends Controller {
           throw new ControllerError('Cannot patch field', key, StatusCodes.FORBIDDEN)
         }
       })
+      // once a benchmark's deadline passed, its submissions stay published or unpublished, unless an admin changes
+      // that; setting the value a submission already has passes without an error
+      if (typeof submissionRow.published === 'boolean' && !authService.authorization(req, auth, ['Admin'])) {
+        const closed = await sql.query`
+          SELECT submissions.id FROM submissions
+          JOIN benchmarks ON benchmarks.id = submissions.benchmark_id
+          WHERE submissions.id=ANY(${uuids}) AND submissions.published IS DISTINCT FROM ${submissionRow.published}
+            AND benchmarks.deadline IS NOT NULL AND NOW() > benchmarks.deadline
+        `
+        if (closed.length) {
+          this.respondError(
+            req,
+            res,
+            { text: 'Submission deadline has passed.' },
+            undefined,
+            undefined,
+            StatusCodes.GONE,
+          )
+          return
+        }
+      }
       // restricted submissions ran only some scenarios, so their scores must not be published
       if (submissionRow.published) {
         const restricted = await sql.query`

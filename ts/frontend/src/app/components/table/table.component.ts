@@ -28,6 +28,18 @@ export interface TableInput {
 }
 
 /**
+ * Link to a page of its own inside a text cell, e.g. one name of "Suite / Benchmark / Test".
+ */
+export interface TableLink {
+  /** Text of the link. */
+  text: string
+  /** Route the link opens. Clicking it doesn't open the row's link. */
+  routerLink: string[]
+  /** Text shown before the link, e.g. ' / '. Optional, default is none. */
+  separator?: string
+}
+
+/**
  * One column in a {@link TableComponent}.
  * Used to define the table heading and horizontal alignment.
  */
@@ -48,19 +60,23 @@ export interface TableColumn {
  */
 export type TableCell =
   | {
-      /** Text to display in the cell. */
+      /** Text to display in the cell, and the value it is sorted and filtered by. */
       text: string | number | null
+      /** If set, the cell shows these links instead of `text`. */
+      links?: TableLink[]
       scorings?: undefined
       input?: undefined
     }
   | {
       text?: undefined
+      links?: undefined
       /** Scorings to display in the cell. */
       scorings: Scoring[] | null
       input?: undefined
     }
   | {
       text?: undefined
+      links?: undefined
       scorings?: undefined
       /** Input field to display in the cell. */
       input: TableInput

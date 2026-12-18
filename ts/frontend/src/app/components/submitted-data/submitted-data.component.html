@@ -1,0 +1,48 @@
+@if (submission) {
+  <div class="w-full pb-8" data-submitted-data>
+    <h3 class="font-bold pb-2">Submitted data</h3>
+    <table>
+      <tbody>
+        <tr>
+          <th class="pr-4 text-left font-normal text-neutral-500">Submitted</th>
+          <td data-submitted-at>
+            @if (submission.submitted_at) {
+              {{ submission.submitted_at | date: 'dd/MM/yyyy HH:mm' }} [{{ submission.submitted_at | date: 'z' }}]
+            } @else {
+              N/A
+            }
+          </td>
+        </tr>
+        <tr>
+          <th class="pr-4 text-left font-normal text-neutral-500">{{ testsLabel }}</th>
+          <td data-submitted-tests>
+            @for (test of tests; track test.id; let last = $last) {
+              <a class="text-primary-600 hover:underline" [routerLink]="testLink(test)">{{ test.name }}</a>
+              @if (!last) {
+                <span>, </span>
+              }
+            } @empty {
+              N/A
+            }
+          </td>
+        </tr>
+        <tr>
+          <th class="pr-4 text-left font-normal text-neutral-500">Submission data</th>
+          <td class="break-all" data-submitted-data-url>{{ submission.submission_data_url || 'N/A' }}</td>
+        </tr>
+        <tr>
+          <th class="pr-4 text-left font-normal text-neutral-500">Code repository</th>
+          <td class="break-all" data-submitted-code-repository>{{ submission.code_repository || 'N/A' }}</td>
+        </tr>
+        <tr>
+          <th class="pr-4 text-left font-normal text-neutral-500">{{ tagsLabel }}</th>
+          <td data-submitted-tags>{{ submission.tags || 'N/A' }}</td>
+        </tr>
+        <tr>
+          <th class="pr-4 text-left font-normal text-neutral-500">Published</th>
+          <td data-submitted-published>{{ submission.published ? 'yes' : 'no' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+}
