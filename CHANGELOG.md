@@ -3,6 +3,60 @@
 All notable changes will be documented in this file, updated by [release-please](https://github.com/googleapis/release-please) based on [Conventional Commit messages](https://www.conventionalcommits.org/en/v1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.22.0](https://github.com/flatland-association/flatland-benchmarks/compare/v0.21.0...v0.22.0) (2026-12-18)
+
+
+### Features
+
+* **backend:** refuse publishing a submission after its benchmark's deadline, except for admins. ([17e4e29](https://github.com/flatland-association/flatland-benchmarks/commit/17e4e29f07e9adbd79870633ef1efe7469a9bfc7))
+* **backend:** refuse unpublishing a submission after its benchmark's deadline, except for admins. ([d62518b](https://github.com/flatland-association/flatland-benchmarks/commit/d62518b2e05fd8b31d6b0288585e5101cc960ae0))
+* **frontend:** disable "Publish submission" after the benchmark's deadline, as "Unpublish submission". ([84571bc](https://github.com/flatland-association/flatland-benchmarks/commit/84571bc140f35e3ba16f20c9f584e15369585c37))
+* **frontend:** let submitters unpublish their submission while the benchmark is open. ([a9cc70b](https://github.com/flatland-association/flatland-benchmarks/commit/a9cc70b9aa295841b757b48093c0819e9552ebb7))
+* **frontend:** show submitters what they submitted on the submission page. ([83ee959](https://github.com/flatland-association/flatland-benchmarks/commit/83ee95920bc5939aee9a7e53bd175aa210c41924))
+* **frontend:** show the submission data URL and link campaign, objective and KPI in "My submissions". ([44caaff](https://github.com/flatland-association/flatland-benchmarks/commit/44caaff53d0b51bcdece2865f0c4a187665129f4))
+* show submitters their submitted data and links, and let them unpublish until the deadline ([109f4cd](https://github.com/flatland-association/flatland-benchmarks/commit/109f4cd1a1ffb220e62b19cfc67970d69f4c9a5a))
+
+
+### Bug Fixes
+
+* **backend:** answer 503 with the submission ID even when its failure status can't be stored. ([e993ac6](https://github.com/flatland-association/flatland-benchmarks/commit/e993ac6e1fbe0ffaa2b11fef45b4f6a02a2ebf0d))
+* **backend:** answer a submission only once its evaluation task is queued, and mark it failed otherwise. ([24fc494](https://github.com/flatland-association/flatland-benchmarks/commit/24fc494fe1b22d25bacdbf5371bdae845600f26f))
+* **backend:** bound queueing a task by one overall deadline. ([07b5841](https://github.com/flatland-association/flatland-benchmarks/commit/07b58410eb99c29f1f1e7f2e342af05413935fad))
+* **backend:** close the broker connections of every evaluation task ([c7ae214](https://github.com/flatland-association/flatland-benchmarks/commit/c7ae2143569e4bb09901295c84f159507382dabb))
+* **backend:** copy the configuration into the end-to-end test's backend also when npm runs scripts with dash. ([ee2ad8c](https://github.com/flatland-association/flatland-benchmarks/commit/ee2ad8c66c910c12c334b40fd7c1365d77866921))
+* **backend:** give the broker health check a connect timeout. ([c952efa](https://github.com/flatland-association/flatland-benchmarks/commit/c952efa604379644caf842bf8ef9467d66f24f74))
+* **backend:** give up queueing a task after a timeout, so a blocked broker doesn't hang submissions. ([36c66f4](https://github.com/flatland-association/flatland-benchmarks/commit/36c66f47558bb0bd679e69ca0cffdbdce87b84e3))
+* **backend:** keep broker details out of the status of a submission that could not be queued. ([f4883a7](https://github.com/flatland-association/flatland-benchmarks/commit/f4883a70c0e4f97aeaf98ac6ed8ba5e389ca801b))
+* **backend:** keep credentials and submitters' data out of the log at every level. ([c457212](https://github.com/flatland-association/flatland-benchmarks/commit/c457212af4c91cffc56c15fa70bf59043dca4c5f))
+* **backend:** keep submission data URLs out of the info log when queueing a task. ([daf7a1d](https://github.com/flatland-association/flatland-benchmarks/commit/daf7a1dfb933497673e2d81da5cc4e7ac1c8147d))
+* **backend:** keep the Postgres password, credentials and submitters' data out of the backend's logs ([3015a1c](https://github.com/flatland-association/flatland-benchmarks/commit/3015a1cb083f10a82ea3c13c7cbd0f3338aa115a))
+* **backend:** let the clientlib send the token to the results and statuses GETs, so submitters read their unpublished submission's results. ([a3231fa](https://github.com/flatland-association/flatland-benchmarks/commit/a3231fa5212f1db2841d83907a06ce4c1fa51547))
+* **backend:** log broker connection and channel errors while queueing a task, instead of crashing the backend. ([e335500](https://github.com/flatland-association/flatland-benchmarks/commit/e335500df02c5522be85f8a57ddb33a69a174dfc))
+* **backend:** log the payload of a queued task. ([7d79942](https://github.com/flatland-association/flatland-benchmarks/commit/7d79942e38d4bcb9c5a8305d323f6f46e183012e))
+* **backend:** mark a submission whose task the broker didn't confirm in time as uncertain, not as not queued. ([302215b](https://github.com/flatland-association/flatland-benchmarks/commit/302215ba5146783d26041b59fb84c6f715f0225b))
+* **backend:** name the setting and the expected format when a pinned signing key cannot be read. ([d08da4d](https://github.com/flatland-association/flatland-benchmarks/commit/d08da4de8f065b3af64d46518b729cb6030b74b0))
+* **backend:** queue evaluation tasks on one broker connection and close it, instead of waiting for a result that never comes. ([9137773](https://github.com/flatland-association/flatland-benchmarks/commit/91377736cf4e1b804f4aad59dfbabba12ac23496))
+* **backend:** refuse late unpublishing only for submissions that are still published. ([4e13c83](https://github.com/flatland-association/flatland-benchmarks/commit/4e13c830fc9e4850a6825999b04c7f381abfca8a))
+* **backend:** return results of unpublished submissions only to the submitter and admins. ([14a1f2b](https://github.com/flatland-association/flatland-benchmarks/commit/14a1f2b2a93a435219ffbff31a7e2b54253aec82))
+* **backend:** return submission data URLs, repositories and submitters only to the submitter and admins. ([30f7ae0](https://github.com/flatland-association/flatland-benchmarks/commit/30f7ae0e0b6e4777e48472ed48c925dab20de20f))
+* **backend:** return submitters' data and status messages only to the submitter and admins ([4185850](https://github.com/flatland-association/flatland-benchmarks/commit/4185850de920ec987dadf0edfff4cdbe759ec7ae))
+* **backend:** return the full status history only to the submitter and admins. ([8adaa80](https://github.com/flatland-association/flatland-benchmarks/commit/8adaa805f732987785914abc5734f289e0e87b51))
+* **backend:** stop a submission request whose insert returned no ID. ([99d28f5](https://github.com/flatland-association/flatland-benchmarks/commit/99d28f55d4f6a44480aa6bd8a9e6af60a064bc3c))
+* **backend:** verify tokens only with the signing keys pinned in the configuration ([926bc1a](https://github.com/flatland-association/flatland-benchmarks/commit/926bc1a64bf8c88c4d65e9af05d04c8aca910834))
+* **backend:** verify tokens only with the signing keys pinned in the configuration. ([37483c7](https://github.com/flatland-association/flatland-benchmarks/commit/37483c75af7653ea36feb71b4336e1ae10f73be0))
+* **backend:** verify tokens with the signing key named by their kid, so key rotations need no restart. ([4b17754](https://github.com/flatland-association/flatland-benchmarks/commit/4b1775404dbaf28469543cd3c2fe3ebb65e78cf3))
+* **deployment:** keep the Postgres password out of the backend start script's trace. ([700e4c5](https://github.com/flatland-association/flatland-benchmarks/commit/700e4c50ef5236a5e31709f99a5de2196b3fbe68))
+* **frontend:** disable "Submit solution" once a benchmark's deadline has passed, except for admins ([2d24fea](https://github.com/flatland-association/flatland-benchmarks/commit/2d24fea4271c22a09ab7e3c0f9e3bf101fb95548))
+* **frontend:** disable "Submit solution" once the benchmark's deadline has passed, except for admins. ([64e8d8b](https://github.com/flatland-association/flatland-benchmarks/commit/64e8d8bbb6c075fb133a338341f03fa063194149)), closes [#752](https://github.com/flatland-association/flatland-benchmarks/issues/752)
+* **frontend:** keep the submission form hidden while the page leaves for the login. ([5106184](https://github.com/flatland-association/flatland-benchmarks/commit/5106184251d072c8c3b9cd2d7fff0384a9b3deef))
+* **frontend:** link a submission to its KPI page from the breadcrumbs and the results table ([4b970f1](https://github.com/flatland-association/flatland-benchmarks/commit/4b970f16c0e9e8a83e4530eaad2ccfca2290b011))
+* **frontend:** link a submission to its KPI page from the breadcrumbs and the results table. ([5c54709](https://github.com/flatland-association/flatland-benchmarks/commit/5c547094e609289c58c99084afae22355eab837a))
+* **frontend:** navigate to the page of the login once, not again on every token refresh. ([df9b626](https://github.com/flatland-association/flatland-benchmarks/commit/df9b6261a4ffdd5be48d84b9d583d19414fb2e97))
+* **frontend:** renew an expired token or open the login when a login-guarded page is reloaded ([02b3aa7](https://github.com/flatland-association/flatland-benchmarks/commit/02b3aa704bfce461c2dd8ecb78b4a44ecf4e4630))
+* **frontend:** renew an expired token or open the login when a login-guarded page is reloaded. ([26a572d](https://github.com/flatland-association/flatland-benchmarks/commit/26a572d346bfa3e239e6d9d78073c92807683702)), closes [#754](https://github.com/flatland-association/flatland-benchmarks/issues/754)
+* **frontend:** show "N/A" for an empty submission data URL or empty tags in "My submissions". ([1c8da4d](https://github.com/flatland-association/flatland-benchmarks/commit/1c8da4d27df0a1d52f5e1b6cd7c269294fddf711))
+* **frontend:** show the submission that was kept when its evaluation could not be queued. ([dd29d94](https://github.com/flatland-association/flatland-benchmarks/commit/dd29d94dc2f1a4fa91745ab70921d8787cdf8664))
+
 ## [0.21.0](https://github.com/flatland-association/flatland-benchmarks/compare/v0.20.0...v0.21.0) (2026-12-11)
 
 
