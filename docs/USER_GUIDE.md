@@ -11,8 +11,8 @@
 * "My submissions" lists your submissions with their submission data URL and what they were submitted for; the
   campaign, objective and KPI names link to their pages. On your own submission's page, "Submitted data" shows what you
   entered in "Submit solution". Other users don't see your submission data URL, code repository or status messages.
-* You can unpublish your own published submission ("Unpublish submission") until the benchmark's deadline; after it,
-  only an admin can.
+* You can publish ("Publish submission") or unpublish ("Unpublish submission") your own submission until the
+  benchmark's deadline; after it, only an admin can.
 
 ### Benchmark Administrators' User Guide
 

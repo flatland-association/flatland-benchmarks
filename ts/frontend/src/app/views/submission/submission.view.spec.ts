@@ -1,7 +1,13 @@
 import { Component, Input } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { ActivatedRoute } from '@angular/router'
-import { BenchmarkDefinitionRow, SubmissionRow, SuiteDefinitionRow, TestDefinitionRow } from '@common/interfaces'
+import {
+  BenchmarkDefinitionRow,
+  SubmissionRow,
+  SubmissionScore,
+  SuiteDefinitionRow,
+  TestDefinitionRow,
+} from '@common/interfaces'
 import { of } from 'rxjs'
 import { SubmissionResultsComponent } from '../../components/submission-results/submission-results.component'
 import { ApiService } from '../../features/api/api.service'
@@ -32,7 +38,13 @@ const submission: SubmissionRow = {
   published: true,
 }
 
-async function render(userUuid: string, published = true) {
+const scoredScore = {
+  submission_id: 'x',
+  scorings: [{ field_id: 'f', field_key: 'primary', score: 1 }],
+  test_scorings: [],
+} as SubmissionScore
+
+async function render(userUuid: string, published = true, scored = false) {
   const loaded: string[] = []
   const resourceService = {
     load: (endpoint: string) => {
@@ -42,7 +54,7 @@ async function render(userUuid: string, published = true) {
         '/definitions/benchmarks/:benchmark_ids': [benchmark],
         '/submissions/:submission_ids': [{ ...submission, published }],
         '/submissions/:submission_ids/statuses': [],
-        '/results/submissions/:submission_ids': [],
+        '/results/submissions/:submission_ids': scored ? [scoredScore] : [],
         '/definitions/tests/:test_ids': [kpi],
       }
       return Promise.resolve(data[endpoint])
@@ -105,6 +117,23 @@ describe('SubmissionView', () => {
     const { fixture } = await render(OWNER, false)
     expect(query(fixture, '[data-submitted-data]')).not.toBeNull()
     expect(query(fixture, '[data-btn-unpublish]')).toBeNull()
+  })
+
+  it('should not offer publishing an unscored submission', async () => {
+    const { fixture } = await render(OWNER, false)
+    expect(query(fixture, '[data-btn-publish]')).toBeNull()
+  })
+
+  it('should publish a scored submission on click', async () => {
+    const { fixture, apiService } = await render(OWNER, false, true)
+    query(fixture, '[data-btn-publish]')!.click()
+    await settle(fixture)
+    expect(apiService.patch).toHaveBeenCalledOnceWith('/submissions/:submission_ids', {
+      params: { submission_ids: 'x' },
+      body: { published: true },
+    })
+    expect(query(fixture, '[data-btn-publish]')).toBeNull()
+    expect(query(fixture, '[data-btn-unpublish]')).not.toBeNull()
   })
 
   it('should unpublish the submission on click', async () => {

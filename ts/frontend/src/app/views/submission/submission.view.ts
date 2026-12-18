@@ -13,10 +13,10 @@ import {
 import { isScored } from '@common/scoring-utils'
 import { ContentComponent } from '@flatland-association/flatland-ui'
 import { Subscription } from 'rxjs'
+import { PublishSubmissionComponent } from '../../components/publish-submission/publish-submission.component'
 import { SiteHeadingComponent } from '../../components/site-heading/site-heading.component'
 import { SubmissionResultsComponent } from '../../components/submission-results/submission-results.component'
 import { SubmittedDataComponent } from '../../components/submitted-data/submitted-data.component'
-import { UnpublishSubmissionComponent } from '../../components/unpublish-submission/unpublish-submission.component'
 import { ApiService } from '../../features/api/api.service'
 import { AuthService } from '../../features/auth/auth.service'
 import { Customization, CustomizationService } from '../../features/customization/customization.service'
@@ -33,7 +33,7 @@ import { PublicResourcePipe } from '../../pipes/public-resource/public-resource.
     PublicResourcePipe,
     SubmissionResultsComponent,
     SubmittedDataComponent,
-    UnpublishSubmissionComponent,
+    PublishSubmissionComponent,
   ],
   templateUrl: './submission.view.html',
   styleUrl: './submission.view.scss',
@@ -113,15 +113,7 @@ export class SubmissionView implements OnInit, OnDestroy {
     return this.submission?.published === true && this.ownSubmission
   }
 
-  async publish() {
-    await this.setPublished(true)
-  }
-
-  async unpublish() {
-    await this.setPublished(false)
-  }
-
-  private async setPublished(published: boolean) {
+  async setPublished(published: boolean) {
     const submissionPatch: Partial<SubmissionRow> = {
       published,
     }

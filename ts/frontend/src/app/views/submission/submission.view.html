@@ -14,16 +14,10 @@
   <app-submission-results class="w-full my-8" [suite]="suite" [benchmark]="benchmark" [submission]="submission"></app-submission-results>
 </lib-content>
 
-@if (canPublishSubmission()) {
+@if (canPublishSubmission() || canUnpublishSubmission()) {
 <lib-content>
-  <button class="bg-primary-500 hover:bg-primary-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline disabled:bg-primary-100"
-          type="button" (click)="publish()" data-btn-publish>Publish submission
-  </button>
-</lib-content>
-}
-@if (canUnpublishSubmission()) {
-<lib-content>
-  <app-unpublish-submission [benchmark]="benchmark" (unpublish)="unpublish()"></app-unpublish-submission>
+  <app-publish-submission [benchmark]="benchmark" [published]="submission.published === true"
+                          (publishedChange)="setPublished($event)"></app-publish-submission>
 </lib-content>
 }
 @if (ownSubmission) {

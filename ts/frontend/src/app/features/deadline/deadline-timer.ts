@@ -7,7 +7,7 @@ const MAX_TIMEOUT_MS = 2 ** 31 - 1
 /**
  * Calls `onPass` once a deadline has passed (by the browser's clock), so a page left open can re-render a button
  * that the deadline closes. Long waits are split into steps of at most `MAX_TIMEOUT_MS`. Used by "Submit solution"
- * and "Unpublish submission".
+ * and "Publish/Unpublish submission".
  */
 export class DeadlineTimer {
   private timer?: ReturnType<typeof setTimeout>
