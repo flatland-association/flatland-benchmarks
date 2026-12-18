@@ -208,9 +208,9 @@ export class SubmissionController extends Controller {
       } else {
         queue = req.body.benchmark_id as string
       }
-      // the payload's submission data URL may carry credentials, so only the debug log shows it
       logger.info(`Sending task ${id} for tests ${payload.tests.join(', ')} to celery into queue ${queue}.`)
-      logger.debug(`Payload of task ${id}: ${JSON.stringify(payload)}`)
+      // as an object, so the logger redacts the submission data URL, which may carry credentials
+      logger.debug(`Payload of task ${id}:`, payload)
       try {
         // request succeeds once the broker took the task
         await celery.sendTask(queue, payload, id)
