@@ -828,7 +828,7 @@ export class SubmissionController extends Controller {
    *                description: Whether submission is published.
    *    responses:
    *      410:
-   *        description: Unpublishing after the benchmark's deadline (allowed for admins only).
+   *        description: Publishing or unpublishing after the benchmark's deadline (allowed for admins only).
    *      200:
    *        description: Submission patched.
    *        content:
@@ -926,13 +926,13 @@ export class SubmissionController extends Controller {
           throw new ControllerError('Cannot patch field', key, StatusCodes.FORBIDDEN)
         }
       })
-      // once a benchmark's deadline passed, its submissions stay published, unless an admin unpublishes them;
-      // submissions that are already unpublished stay so without an error
-      if (submissionRow.published === false && !authService.authorization(req, auth, ['Admin'])) {
+      // once a benchmark's deadline passed, its submissions stay published or unpublished, unless an admin changes
+      // that; setting the value a submission already has passes without an error
+      if (typeof submissionRow.published === 'boolean' && !authService.authorization(req, auth, ['Admin'])) {
         const closed = await sql.query`
           SELECT submissions.id FROM submissions
           JOIN benchmarks ON benchmarks.id = submissions.benchmark_id
-          WHERE submissions.id=ANY(${uuids}) AND submissions.published
+          WHERE submissions.id=ANY(${uuids}) AND submissions.published IS DISTINCT FROM ${submissionRow.published}
             AND benchmarks.deadline IS NOT NULL AND NOW() > benchmarks.deadline
         `
         if (closed.length) {
