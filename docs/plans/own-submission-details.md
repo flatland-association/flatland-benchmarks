@@ -48,6 +48,8 @@ Requirements:
 - **REQ-7** The API rejects unpublishing after the deadline with 410 Gone, except for admins.
 - **REQ-8** Labels follow the suite setup: "KPI" in `CAMPAIGN`, "Test" otherwise; "Track" in `COMPETITION`, "Tags"
   otherwise. A missing value shows as "N/A" (as in #761).
+- **REQ-9** Publishing is closed by the deadline as unpublishing is: after it, the API answers 410 Gone and "Publish
+  submission" is disabled with the same note, except for admins (Q-2 revisited, chenkins 2026-12-18).
 
 ### 1.2 Quality goals (non-functional requirements)
 
@@ -74,7 +76,6 @@ Requirements:
 
 | Follow-up | Why not in this PR | From | Findings | Issue |
 |---|---|---|---|---|
-| Block publishing after the deadline too. | Not asked in #760; changes who can still enter a closed leaderboard (Q-2). | Q-2 | - | - |
 | Breadcrumb back to the KPI from a submission. | Its own issue. | §3 | - | [#758](https://github.com/flatland-association/flatland-benchmarks/issues/758) |
 
 ## 2. Constraints
@@ -148,10 +149,11 @@ shape change.
 *The rules the design follows, each with its decision, the concepts it reuses instead of building new ones, and what
 is not new on purpose.*
 
-- **DP-1 The backend decides, the UI explains.** The API refuses late unpublishing; the button only mirrors it. (NFR-2)
+- **DP-1 The backend decides, the UI explains.** The API refuses late publishing and unpublishing; the button only
+  mirrors it. (NFR-2)
 - **DP-2 Show own data only to the owner.** Both by the API (#761) and by rendering the block only for
   `ownSubmission`. (NFR-1)
-- **DP-3 Small presentational components with inputs.** The "Submitted data" block and the unpublish button are
+- **DP-3 Small presentational components with inputs.** The "Submitted data" block and the publish/unpublish button are
   components fed by the submission page, so they are testable without the page's resource loading. (Q-3)
 - **DP-4 Text stays the cell's value.** A cell with links keeps its `text` for sorting and filtering; links are only
   how it is shown. (Q-1)
@@ -163,7 +165,7 @@ Reused concepts:
 | Deadline rule | `isDeadlinePassed` (`ts/common/utility-functions.ts`) in the UI, `SubmissionController.isDeadlinePassed` in the API | a second rule |
 | Admin exemption | `AuthService.isAdmin` (UI), `authorization(..., ['Admin'])` (API) | a new role |
 | Note and button style | "Submit solution"'s note and `disabled:` classes | a new style |
-| Unpublishing | `PATCH /submissions/:id` with `published: false` | a new endpoint |
+| Publishing, unpublishing | `PATCH /submissions/:id` with `published` | a new endpoint |
 | Labels per setup | `getTagsName()`'s rule ("Track" in `COMPETITION`) | a nomenclature service |
 | Test names | `ResourceService` `/definitions/tests/:test_ids` (cached) | a joined API response |
 
@@ -179,7 +181,10 @@ a logged-in user and are taken in review. Checked on 2026-12-16 in the Linux mir
 and `ng lint`; backend `check`, integration tests 148 of 151 against a local PostgreSQL (the 3 failures need
 RabbitMQ). With F-1–F-4 fixed (2026-12-16): frontend tests 78 of 78, production build, `ng lint`; backend `check`,
 integration tests 149 of 152 (same 3 RabbitMQ failures). Mutation checks: showing "Submitted data" to everyone fails
-the page spec; dropping the `published` condition fails the new integration test.
+the page spec; dropping the `published` condition fails the new integration test. With REQ-9 (2026-12-18): frontend
+tests 107 of 107, `ng lint`; backend `check`, unit tests 112 of 112, integration tests 160 of 161 against a local
+PostgreSQL and RabbitMQ (the failure, "should allow posting new results", answers 409 for results left in the local
+database by earlier runs; not touched by this PR).
 
 | ID | Requirement | Test or check | Result | Screenshots |
 |---|---|---|---|---|
@@ -191,6 +196,7 @@ the page spec; dropping the `published` condition fails the new integration test
 | REQ-6 | Disabled after the deadline | `unpublish-submission.component.spec.ts`: disabled with note for non-admins, enabled with admin note | ✅ spec (incl. the deadline passing while open) | 6 |
 | REQ-7 | API rejects late unpublishing | integration tests: 410 for the owner after the deadline, OK for an admin, publishing still OK | ✅ 4 integration tests; the 410 test fails with the check removed | - |
 | REQ-8 | Labels per setup, "N/A" | `submitted-data.component.spec.ts` for `CAMPAIGN` and `COMPETITION` | ✅ spec | - |
+| REQ-9 | Publishing closed by the deadline | integration tests: 410 for the owner, OK for an admin; `publish-submission.component.spec.ts` for both states; `submission.view.spec.ts`: publish on click | ✅ 2 integration tests; specs | - |
 | NFR-1 | Private by construction | block only for `ownSubmission`; #761's redaction tests | ✅ code review | - |
 | NFR-2 | Like "Submit solution" | same rule and note; backend tests as for `POST` | ✅ same rule, note and timer as `SubmitSolutionComponent` | - |
 
@@ -213,17 +219,20 @@ the page spec; dropping the `published` condition fails the new integration test
 - `SubmissionView` loads the submission's tests and renders the component only when `ownSubmission`.
 - The status section stays as it is: #761 returns the full history to the submitter (REQ-4).
 
-### 4.5 Unpublishing (REQ-5–REQ-7; Q-2, Q-4)
+### 4.5 Publishing and unpublishing (REQ-5–REQ-7, REQ-9; Q-2, Q-4)
 
-- Backend: in `patchSubmissionByUuid`, when the body sets `published: false` and the caller isn't an admin, any of
-  the submissions whose benchmark's deadline passed makes the request fail with 410 Gone ("Submission deadline has
-  passed."), as for late `POST`s. Publishing is unchanged (Q-2).
-- Frontend: `UnpublishSubmissionComponent` (input `benchmark`, output `unpublish`), shown for own published
-  submissions. After the deadline it shows "The submission deadline passed on `<date>` UTC." plus "As an admin, you
-  can still unpublish." or "Submissions can no longer be unpublished.", and disables the button for non-admins; it
-  re-renders when the deadline passes, through the `DeadlineTimer` it shares with `SubmitSolutionComponent` (F-4).
-- Unpublishing a submission that is already unpublished stays allowed after the deadline (a no-op, F-2).
-- `SubmissionView.unpublish()` patches `published: false`, as `publish()` patches `true`.
+- Backend: in `patchSubmissionByUuid`, when the body sets `published` and the caller isn't an admin, any of the
+  submissions whose benchmark's deadline passed and whose `published` differs from the new value makes the request
+  fail with 410 Gone ("Submission deadline has passed."), as for late `POST`s.
+- Frontend: `PublishSubmissionComponent` (inputs `benchmark` and `published`, output `publishedChange` with the new
+  value), shown for own published submissions ("Unpublish submission") and own scored unpublished ones ("Publish
+  submission"). After the deadline it shows "The submission deadline passed on `<date>` UTC." plus "As an admin, you
+  can still (un)publish." or "Submissions can no longer be (un)published.", and disables the button for non-admins;
+  it re-renders when the deadline passes, through the `DeadlineTimer` it shares with `SubmitSolutionComponent` (F-4).
+  It replaces S-5's `UnpublishSubmissionComponent` and the page's own publish button; `data-btn-publish` and
+  `data-btn-unpublish` stay.
+- Setting the value a submission already has stays allowed after the deadline (a no-op, F-2).
+- `SubmissionView.setPublished()` patches `published` with the emitted value.
 
 ## 5. Building block view
 
@@ -238,7 +247,7 @@ for, the important interfaces, and the planned data model.*
 flowchart LR
   MS["MySubmissionsView 🟨"] --> T["TableComponent 🟨<br/>per-cell links"]
   SV["SubmissionView 🟨"] --> SD["SubmittedDataComponent 🟩"]
-  SV --> UP["UnpublishSubmissionComponent 🟩"]
+  SV --> UP["PublishSubmissionComponent 🟩"]
   SV --> SS["Status table ⬜"]
   UP -. "same rule" .-> SUB["SubmitSolutionComponent ⬜"]
   SV --> API["PATCH /submissions/:id 🟨<br/>410 after deadline"]
@@ -256,12 +265,12 @@ alone (DP-3). The API keeps the deadline rule (DP-1).
 | `TableComponent` | Shows rows of cells with sorting, filtering and a link per row. Not for loading data. | 🟨 modified: a cell can link each of its names to its own page. |
 | `MySubmissionsView` | Lists the user's own submissions. Not for other users' submissions. | 🟨 modified: shows the data URL and the KPI, and links campaign, objective and KPI. |
 | `SubmittedDataComponent` | Shows what the submitter entered in "Submit solution". Not for results or statuses. | 🟩 added: submitters see their data URL, repository, tags and KPI on the submission page. |
-| `UnpublishSubmissionComponent` | The "Unpublish submission" button with its deadline note. Not the gate: the API decides. | 🟩 added: submitters can take back a published submission while the benchmark is open. |
+| `PublishSubmissionComponent` | The "Publish submission" / "Unpublish submission" button with its deadline note. Not the gate: the API decides. | 🟩 added: submitters can take back a published submission while the benchmark is open; neither after it. |
 | `SubmissionView` | Shows one submission. Not for editing it beyond publishing. | 🟨 modified: shows the two components above for own submissions. |
-| `SubmissionController` `PATCH` | Changes a submission's name, tags, publication. Not for results. | 🟨 modified: unpublishing after the deadline is refused, except for admins. |
+| `SubmissionController` `PATCH` | Changes a submission's name, tags, publication. Not for results. | 🟨 modified: publishing and unpublishing after the deadline are refused, except for admins. |
 
-**Important interfaces:** `PATCH /submissions/:submission_ids` answers 410 Gone for `published: false` after the
-deadline (non-admins).
+**Important interfaces:** `PATCH /submissions/:submission_ids` answers 410 Gone for a change of `published` after
+the deadline (non-admins).
 
 ## 8. Crosscutting concepts
 
@@ -276,15 +285,17 @@ Compared with `759-redact-submission-fields` 9861b0a. What is reused, and what i
 | ID | New | Defined in |
 |---|---|---|
 | PAT-1 | Per-cell links in `TableComponent`, next to the row link, with the cell text kept for sorting and filtering. | §4.3, Q-1 |
-| PAT-2 | Unpublishing is closed by the benchmark deadline, as submitting is. | §4.5, Q-2 |
+| PAT-2 | Publishing and unpublishing are closed by the benchmark deadline, as submitting is. | §4.5, Q-2 |
 
 ### 8.2 Breaking changes
 
 *What breaks for whom, and the migration path.*
 
-None for callers that publish; for non-admin clients that unpublish after a benchmark's deadline:
-`PATCH /submissions/:id` with `published: false` now answers 410 Gone. Known callers: the frontend only (it disables
-the button then). Compatibility deliberately not kept: closed leaderboards must stay as they are. S-4.
+For non-admin clients that publish or unpublish after a benchmark's deadline: `PATCH /submissions/:id` with a
+changed `published` now answers 410 Gone. Known callers: the frontend (it disables the button then), and clients
+that publish through fab-clientlib (e.g. `ai4realnet-orchestrators`' `railway/test_submission.py`, the clientlib's
+own container test): none of their benchmarks has a deadline in the seed data. Compatibility deliberately not kept:
+closed leaderboards must stay as they are. S-4, S-10.
 
 ## 9. Decisions
 
@@ -303,6 +314,8 @@ implementation, chenkins reviews).
 reviews).
 - a) No, only unpublishing, as the issue asks; publishing after the deadline stays possible (follow-up in §1.4).
 - b) Both: no new entries on a closed leaderboard; changes today's behaviour beyond the issue.
+- (Q-2) revisited 2026-12-18: b), chenkins: "admins yes, users no" for publishing too, in this PR (REQ-9, S-10,
+  S-11). The follow-up is dropped from §1.4.
 
 ✅ ~~**(Q-3) Where do the "Submitted data" block and the unpublish button live?**~~ **Decided 2026-12-16:** a)
 (proposal taken, chenkins reviews).
@@ -325,24 +338,25 @@ None open.
 | Date | Decision | Why | Consequences |
 |---|---|---|---|
 | 2026-12-16 | ✅ Per-cell links as a link list in text cells (Q-1, §4.3). | Keeps one "Submitted for" column, sorting and filtering by text. | `TableCell` gains `links`; PAT-1. |
-| 2026-12-16 | ✅ Only unpublishing is closed by the deadline (Q-2, §4.5). | The issue's scope; publishing after the deadline is a separate decision. | Follow-up in §1.4; PAT-2. |
+| 2026-12-16 | ✅ Only unpublishing is closed by the deadline (Q-2, §4.5). | The issue's scope; publishing after the deadline is a separate decision. | ~~Follow-up in §1.4~~; PAT-2. Replaced on 2026-12-18 (Q-2 revisited). |
 | 2026-12-16 | ✅ Two presentational components (Q-3, §4.4, §4.5). | Testable without the page's loading. | Two new components with specs. |
 | 2026-12-16 | ✅ No generic deadline button yet (Q-4). | Two uses with different texts; KISS. | ~~The deadline timer is repeated once.~~ Replaced by the next row (2026-12-16). |
 | 2026-12-16 | ✅ The two buttons share the deadline timer (Q-4 revisited, F-4). | A fix to the timer was easily missed in one of two copies; the buttons' texts and actions still differ. | `DeadlineTimer` in `features/deadline/`; `SubmitSolutionComponent` changes, without a change in behaviour. |
+| 2026-12-18 | ✅ Publishing is closed by the deadline too, except for admins (Q-2 revisited, REQ-9). | chenkins: "admins yes, users no", in this PR; no new entries on a closed leaderboard. | S-10 (API), S-11 (one publish/unpublish component); §8.2 grows; the §1.4 follow-up is dropped. |
 
 ### 9.3 Code Review Findings
 
 *Findings from code reviews, PR comments and TODOs, with their status and the commits that fix them.*
 
-PR [#762](https://github.com/flatland-association/flatland-benchmarks/pull/762), no review comments yet; the branch builds on #761 (9861b0a). Code review findings (F-1–F-4) were added on 2026-12-16, at 1ccc2a8;
+PR [#762](https://github.com/flatland-association/flatland-benchmarks/pull/762), no review comments yet; the branch is based on `main` a3812ac (#761 merged). Code review findings (F-1–F-4) were added on 2026-12-16, at a9cc70b;
 their line numbers refer to it. Fixed: ✅ fixed, ⏭️ taken over by a follow-up, — dropped; empty means open.
 
 | Fixed | ID | Source | Category | Severity | Finding | Commit message |
 |---|---|---|---|---|---|---|
-| ✅ | F-1 | code review | test-coverage | medium | `ts/frontend/src/app/views/submission/submission.view.ts:79,112,120`, `submission.view.html:24-33`: `SubmissionView` has no spec. Nothing tests that "Submitted data" and "Unpublish submission" show only on own submissions, that the tests are loaded only for them, or that the button patches `published: false`. A regression showing the block on others' pages, or unpublishing the wrong way, passes CI (the e2e test only publishes). Add `submission.view.spec.ts` with own and foreign submissions. Fixed in 881fdd4 (S-6). | test(frontend): cover the submitted data and unpublishing on the submission page. |
-| ✅ | F-2 | code review | bug | low | `ts/backend/src/app/features/controller/submission.controller.mts:913-917`: after the deadline, a non-admin PATCH with `published: false` answers 410 also when the submission is already unpublished, so a no-op fails, and with it a PATCH that changes the tags too. Refuse only submissions that are still published (`AND submissions.published` in the query), and add an integration test. Fixed in 888b9f3 (S-7). | fix(backend): refuse late unpublishing only for submissions that are still published. |
-| ✅ | F-3 | code review | style | low | `ts/frontend/src/app/views/my-submissions/my-submissions.view.ts:80,82`: `?? 'N/A'` leaves an empty data URL or empty tags as an empty cell, while "Submitted data" (`submitted-data.component.html`) shows "N/A" for them (`\|\|`). Use `\|\| 'N/A'` in both places, as REQ-8 asks. Fixed in a3f6f9f (S-8). | fix(frontend): show "N/A" for an empty submission data URL or empty tags in "My submissions". |
-| ✅ | F-4 | code review | design | low | `ts/frontend/src/app/components/unpublish-submission/unpublish-submission.component.ts:9-64`: repeats `SubmitSolutionComponent`'s deadline getter, `MAX_TIMEOUT_MS`, note ID and timer (`submit-solution.component.ts:9-64`). A fix to one (e.g. the timer) is easily missed in the other. Extract the timer into a shared helper (e.g. `deadline-timer.ts`) used by both. This reverses Q-4. Fixed in 1d3bffb (S-9); Q-4 revisited (§9.1). | refactor(frontend): share the deadline timer of "Submit solution" and "Unpublish submission". |
+| ✅ | F-1 | code review | test-coverage | medium | `ts/frontend/src/app/views/submission/submission.view.ts:79,112,120`, `submission.view.html:24-33`: `SubmissionView` has no spec. Nothing tests that "Submitted data" and "Unpublish submission" show only on own submissions, that the tests are loaded only for them, or that the button patches `published: false`. A regression showing the block on others' pages, or unpublishing the wrong way, passes CI (the e2e test only publishes). Add `submission.view.spec.ts` with own and foreign submissions. Fixed in 7a74dc8 (S-6). | test(frontend): cover the submitted data and unpublishing on the submission page. |
+| ✅ | F-2 | code review | bug | low | `ts/backend/src/app/features/controller/submission.controller.mts:913-917`: after the deadline, a non-admin PATCH with `published: false` answers 410 also when the submission is already unpublished, so a no-op fails, and with it a PATCH that changes the tags too. Refuse only submissions that are still published (`AND submissions.published` in the query), and add an integration test. Fixed in 4e13c83 (S-7). | fix(backend): refuse late unpublishing only for submissions that are still published. |
+| ✅ | F-3 | code review | style | low | `ts/frontend/src/app/views/my-submissions/my-submissions.view.ts:80,82`: `?? 'N/A'` leaves an empty data URL or empty tags as an empty cell, while "Submitted data" (`submitted-data.component.html`) shows "N/A" for them (`\|\|`). Use `\|\| 'N/A'` in both places, as REQ-8 asks. Fixed in 1c8da4d (S-8). | fix(frontend): show "N/A" for an empty submission data URL or empty tags in "My submissions". |
+| ✅ | F-4 | code review | design | low | `ts/frontend/src/app/components/unpublish-submission/unpublish-submission.component.ts:9-64`: repeats `SubmitSolutionComponent`'s deadline getter, `MAX_TIMEOUT_MS`, note ID and timer (`submit-solution.component.ts:9-64`). A fix to one (e.g. the timer) is easily missed in the other. Extract the timer into a shared helper (e.g. `deadline-timer.ts`) used by both. This reverses Q-4. Fixed in a2aa294 (S-9); Q-4 revisited (§9.1). | refactor(frontend): share the deadline timer of "Submit solution" and "Unpublish submission". |
 
 Issue references: PR #762 closes #760; no code or TODO references #760.
 
@@ -368,15 +382,17 @@ Issue references: PR #762 closes #760; no code or TODO references #760.
 
 | ID | Findings | Step | Category | Severity | Commit message | Commit(s) | Needs | Blocked by |
 |---|---|---|---|---|---|---|---|---|
-| ✅ S-1 | - | This plan, with the issue's mockups. | docs | low | docs(plans): plan showing submitters their submitted data, links and unpublishing. | 34e2ccc | - | - |
-| ✅ S-2 | - | Per-cell links in the table; "My submissions" with KPI, links and "Submission data"; specs. | feature | medium | feat(frontend): show the submission data URL and link campaign, objective and KPI in "My submissions". | 43d7a31 | S-1 | - |
-| ✅ S-3 | - | `SubmittedDataComponent` on own submission pages; spec. | feature | medium | feat(frontend): show submitters what they submitted on the submission page. | c25ed5c | S-1 | - |
-| ✅ S-4 | - | Refuse unpublishing after the deadline for non-admins; integration tests; breaking for late unpublishing (§8.2). | feature | medium | feat(backend): refuse unpublishing a submission after its benchmark's deadline, except for admins. | 62305fb | S-1 | - |
-| ✅ S-5 | - | `UnpublishSubmissionComponent` on own published submissions; spec; user guide. | feature | medium | feat(frontend): let submitters unpublish their submission while the benchmark is open. | 1ccc2a8 | S-4 | - |
-| ✅ S-6 | F-1 | Spec for `SubmissionView`: own vs. foreign submission, unpublish patch. | test-coverage | medium | test(frontend): cover the submitted data and unpublishing on the submission page. | 881fdd4 | S-5 | - |
-| ✅ S-7 | F-2 | Late unpublishing refused only for still-published submissions; integration test. | bug | low | fix(backend): refuse late unpublishing only for submissions that are still published. | 888b9f3 | S-4 | - |
-| ✅ S-8 | F-3 | "N/A" for empty data URL and tags in "My submissions". | style | low | fix(frontend): show "N/A" for an empty submission data URL or empty tags in "My submissions". | a3f6f9f | S-2 | - |
-| ✅ S-9 | F-4 | Shared deadline timer for both buttons. | design | low | refactor(frontend): share the deadline timer of "Submit solution" and "Unpublish submission". | 1d3bffb | S-5 | - |
+| ✅ S-1 | - | This plan, with the issue's mockups. | docs | low | docs(plans): plan showing submitters their submitted data, links and unpublishing. | e843324 | - | - |
+| ✅ S-2 | - | Per-cell links in the table; "My submissions" with KPI, links and "Submission data"; specs. | feature | medium | feat(frontend): show the submission data URL and link campaign, objective and KPI in "My submissions". | 44caaff | S-1 | - |
+| ✅ S-3 | - | `SubmittedDataComponent` on own submission pages; spec. | feature | medium | feat(frontend): show submitters what they submitted on the submission page. | 83ee959 | S-1 | - |
+| ✅ S-4 | - | Refuse unpublishing after the deadline for non-admins; integration tests; breaking for late unpublishing (§8.2). | feature | medium | feat(backend): refuse unpublishing a submission after its benchmark's deadline, except for admins. | d62518b | S-1 | - |
+| ✅ S-5 | - | `UnpublishSubmissionComponent` on own published submissions; spec; user guide. | feature | medium | feat(frontend): let submitters unpublish their submission while the benchmark is open. | a9cc70b | S-4 | - |
+| ✅ S-6 | F-1 | Spec for `SubmissionView`: own vs. foreign submission, unpublish patch. | test-coverage | medium | test(frontend): cover the submitted data and unpublishing on the submission page. | 7a74dc8 | S-5 | - |
+| ✅ S-7 | F-2 | Late unpublishing refused only for still-published submissions; integration test. | bug | low | fix(backend): refuse late unpublishing only for submissions that are still published. | 4e13c83 | S-4 | - |
+| ✅ S-8 | F-3 | "N/A" for empty data URL and tags in "My submissions". | style | low | fix(frontend): show "N/A" for an empty submission data URL or empty tags in "My submissions". | 1c8da4d | S-2 | - |
+| ✅ S-9 | F-4 | Shared deadline timer for both buttons. | design | low | refactor(frontend): share the deadline timer of "Submit solution" and "Unpublish submission". | a2aa294 | S-5 | - |
+| ✅ S-10 | - | Refuse publishing after the deadline for non-admins (a change of `published` either way); integration tests; breaking for late publishing (§8.2). | feature | medium | feat(backend): refuse publishing a submission after its benchmark's deadline, except for admins. | 17e4e29 | S-7 | - |
+| ✅ S-11 | - | `UnpublishSubmissionComponent` becomes `PublishSubmissionComponent` for both directions, replacing the page's own publish button; specs; user guide. | feature | medium | feat(frontend): disable "Publish submission" after the benchmark's deadline, as "Unpublish submission". | 84571bc | S-9, S-10 | - |
 
 ### 11.2 Rebase and merge
 
@@ -401,9 +417,9 @@ Issue references: PR #762 closes #760; no code or TODO references #760.
 | `ts/frontend/src/app/components/table/table.component.spec.ts` | Per-cell links. |
 | `ts/frontend/src/app/views/my-submissions/my-submissions.view.spec.ts` | "Submitted for" and "Submission data". |
 | `ts/frontend/src/app/components/submitted-data/submitted-data.component.{ts,html,spec.ts}` | The "Submitted data" block. |
-| `ts/frontend/src/app/components/unpublish-submission/unpublish-submission.component.{ts,html,spec.ts}` | The unpublish button and its deadline note. |
+| `ts/frontend/src/app/components/publish-submission/publish-submission.component.{ts,html,spec.ts}` | The publish/unpublish button and its deadline note (S-5 added it as `unpublish-submission`, S-11 renames it). |
 | `ts/frontend/src/app/features/deadline/deadline-timer{,.spec}.ts` | The timer both buttons use to re-render when the deadline passes (F-4). |
-| `ts/frontend/src/app/views/submission/submission.view.spec.ts` | The page: own vs. other users' submissions, unpublishing (F-1). |
+| `ts/frontend/src/app/views/submission/submission.view.spec.ts` | The page: own vs. other users' submissions, unpublishing (F-1), publishing (S-11). |
 
 ### 12.2 Modified files
 
@@ -414,9 +430,10 @@ Issue references: PR #762 closes #760; no code or TODO references #760.
 | `ts/frontend/src/app/components/table/table.component.{ts,html}` | `TableCell` text variant with `links`; links with `stopPropagation`. |
 | `ts/frontend/src/app/views/my-submissions/my-submissions.view.ts` | Tests loaded; "Submitted for" links; "Submission data" column; "N/A" for empty values (F-3). |
 | `ts/frontend/src/app/components/submit-solution/submit-solution.component.ts` | Uses `DeadlineTimer` instead of its own timer (F-4). |
-| `ts/frontend/src/app/views/submission/submission.view.{ts,html}` | Loads the tests; renders the two components for own submissions; `unpublish()`. |
-| `ts/backend/src/app/features/controller/submission.controller.mts` | `patchSubmissionByUuid`: 410 for late unpublishing of published submissions by non-admins; swagger. |
-| `ts/backend/test/integration/submission.controller.spec.ts` | Unpublishing around the deadline. |
-| `docs/USER_GUIDE.md` | Participants: see own submitted data, unpublish until the deadline. |
+| `ts/frontend/src/app/views/submission/submission.view.{ts,html}` | Loads the tests; renders the two components for own submissions; `setPublished()`. |
+| `ts/backend/src/app/features/controller/submission.controller.mts` | `patchSubmissionByUuid`: 410 for a late change of `published` by non-admins; swagger. |
+| `ts/backend/test/integration/submission.controller.spec.ts` | Publishing and unpublishing around the deadline. |
+| `ts/frontend/src/app/features/deadline/deadline-timer.ts` | Doc comment names "Publish/Unpublish submission" (S-11). |
+| `docs/USER_GUIDE.md` | Participants: see own submitted data, publish and unpublish until the deadline. |
 
 Unchanged on purpose: the status section, `SubmitSolutionComponent`'s behaviour, the API's response shapes, the schema.
