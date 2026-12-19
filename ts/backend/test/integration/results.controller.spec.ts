@@ -478,6 +478,29 @@ describe.sequential('Results controller', () => {
       assertApiResponse(res)
       expect(res.body.body).toEqual([{ suite_id: unknownId, items: [] }])
     })
+
+    // a known submission, read as admin, so it is readable whether published or not
+    test('test results of a known submission', async () => {
+      const submissionId = scorableSubmissionOptions.params.submission_id
+      const res = await controller.testGet(
+        '/results/submissions/:submission_id/tests/:test_ids',
+        { params: { submission_id: submissionId, test_ids: unknownId } },
+        testAdminJwt,
+      )
+      assertApiResponse(res)
+      expect(res.body.body).toEqual([{ test_id: unknownId, scorings: [], scenario_scorings: [] }])
+    })
+
+    test('scenario results of a known submission', async () => {
+      const submissionId = scorableSubmissionOptions.params.submission_id
+      const res = await controller.testGet(
+        '/results/submissions/:submission_id/scenarios/:scenario_ids',
+        { params: { submission_id: submissionId, scenario_ids: unknownId } },
+        testAdminJwt,
+      )
+      assertApiResponse(res)
+      expect(res.body.body).toEqual([{ scenario_id: unknownId, scorings: [] }])
+    })
   })
 
   describe('should return aggregated campaign leaderboard', () => {

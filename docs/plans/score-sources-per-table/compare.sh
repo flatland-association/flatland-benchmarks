@@ -2,6 +2,9 @@
 # Compares and times the seven statements of issue #772 before and after the per-table rewrite, on a database that
 # has the migrated seed data plus synthetic-benchmark.sql loaded. Usage: sh compare.sh <benchmark id printed by
 # synthetic-benchmark.sql> <psql connection args...>, e.g. sh compare.sh 405cffc2-... -h /tmp -p 55432 -U benchmarks -d bench772
+# Writes to the database: adds the suite 00000000-0000-0000-0000-000000000772 (holding the benchmark) if it is
+# missing. Leaves the statements (<name>_old.sql, <name>_new.sql, <name>_cmp.sql) in a new temporary folder, printed
+# at the end.
 set -eu
 B=$1; shift
 DIR=$(cd "$(dirname "$0")" && pwd); OUT=$(mktemp -d)

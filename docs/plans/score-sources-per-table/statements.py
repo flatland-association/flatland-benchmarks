@@ -37,7 +37,8 @@ def new_tail(campaign):
     return f"""t AS (SELECT * FROM tests WHERE id IN (SELECT unnest(test_ids) FROM b)),
 sc AS (SELECT * FROM scenarios WHERE id IN (SELECT unnest(scenario_ids) FROM t)),
 f AS (SELECT * FROM fields WHERE id IN (SELECT unnest(field_ids) FROM sc UNION SELECT unnest(field_ids) FROM t UNION SELECT unnest(field_ids) FROM b{extra})),
-r AS (SELECT * FROM results WHERE submission_id IN (SELECT id FROM s) AND scenario_id IN (SELECT id FROM sc))"""
+r AS (SELECT * FROM results WHERE (submission_id, scenario_id) IN (
+  SELECT s.id, unnest(t.scenario_ids) FROM s JOIN b ON b.id = s.benchmark_id JOIN t ON t.id = ANY(b.test_ids)))"""
 cols = lambda names, al: ", ".join(f"json_agg(DISTINCT to_jsonb({n})) AS {n}" for n in names)
 newcols = lambda pairs: ", ".join(f"{agg(a)} AS {n}" for n, a in pairs)
 P6 = [('submissions','s'),('benchmarks','b'),('tests','t'),('scenarios','sc'),('fields','f'),('results','r')]

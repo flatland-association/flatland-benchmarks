@@ -21,26 +21,26 @@ import { SqlService } from './sql-service.mjs'
 
 const logger = new Logger('aggregator-service')
 
-// the models are aggregated to arrays in SQL query:
+// the models are aggregated to arrays in SQL query (one array per table, `[]` when empty):
 interface SubmissionScenarioScoreSources {
-  scenarios: (ScenarioDefinitionRow | null)[]
-  fields: (FieldDefinitionRow | null)[]
-  results: (ResultRow | null)[]
+  scenarios: ScenarioDefinitionRow[]
+  fields: FieldDefinitionRow[]
+  results: ResultRow[]
 }
 
 interface SubmissionTestScoreSources extends SubmissionScenarioScoreSources {
-  tests: (TestDefinitionRow | null)[]
+  tests: TestDefinitionRow[]
 }
 
 export interface SubmissionScoreSources extends SubmissionTestScoreSources {
-  submissions: (SubmissionRow | null)[]
+  submissions: SubmissionRow[]
   // benchmarks required as well, because the field definitions for
   // submission score aggregation are stored in there.
-  benchmarks: (BenchmarkDefinitionRow | null)[]
+  benchmarks: BenchmarkDefinitionRow[]
 }
 
 interface CampaignOverviewSources extends SubmissionScoreSources {
-  suites: (SuiteDefinitionRow | null)[]
+  suites: SuiteDefinitionRow[]
 }
 
 /**
@@ -62,8 +62,9 @@ interface CampaignOverviewSources extends SubmissionScoreSources {
  */
 export class AggregatorService extends Service {
   sql?: SqlService
-  // results by submission and scenario, per loaded `results` array (built on first lookup, see `findResults`)
-  private resultsIndex = new WeakMap<(ResultRow | null)[], Map<string, ResultRow[]>>()
+  // indexes of the loaded rows, per loaded array (built on the first lookup, see `findById` and `findResults`)
+  private idIndex = new WeakMap<object[], Map<string, object>>()
+  private resultsIndex = new WeakMap<ResultRow[], Map<string, readonly ResultRow[]>>()
 
   constructor(config: configuration) {
     super(config)
@@ -199,7 +200,7 @@ export class AggregatorService extends Service {
     logger.trace('loadSubmissionScenarioScoreSources', { submissionId, scenarioIds })
     this.sql = SqlService.getInstance()
     // load relevant sources (relevant means: referenced from scenarioId), each table on its own (see
-    // loadLeaderboardSources)
+    // benchmarkSourcesQuery)
     const [sources] = await this.sql.query<SubmissionScenarioScoreSources>`
       WITH sc AS (SELECT * FROM scenarios WHERE id = ANY(${scenarioIds})),
       f AS (SELECT * FROM fields WHERE id IN (SELECT unnest(field_ids) FROM sc)),
@@ -209,7 +210,7 @@ export class AggregatorService extends Service {
         COALESCE((SELECT json_agg(to_jsonb(f) ORDER BY to_jsonb(f)) FROM f), '[]') AS fields,
         COALESCE((SELECT json_agg(to_jsonb(r) ORDER BY to_jsonb(r)) FROM r), '[]') AS results
     `
-    return sources ?? ({ scenarios: [], fields: [], results: [] } satisfies SubmissionScenarioScoreSources)
+    return sources
   }
 
   /**
@@ -218,7 +219,7 @@ export class AggregatorService extends Service {
   async loadSubmissionTestScoreSources(submissionId: string, testIds: string[]): Promise<SubmissionTestScoreSources> {
     this.sql = SqlService.getInstance()
     // load relevant sources (relevant means: referenced from testId), each table on its own (see
-    // loadLeaderboardSources)
+    // benchmarkSourcesQuery)
     const [sources] = await this.sql.query<SubmissionTestScoreSources>`
       WITH t AS (SELECT * FROM tests WHERE id = ANY(${testIds})),
       sc AS (SELECT * FROM scenarios WHERE id IN (SELECT unnest(scenario_ids) FROM t)),
@@ -233,15 +234,7 @@ export class AggregatorService extends Service {
         COALESCE((SELECT json_agg(to_jsonb(f) ORDER BY to_jsonb(f)) FROM f), '[]') AS fields,
         COALESCE((SELECT json_agg(to_jsonb(r) ORDER BY to_jsonb(r)) FROM r), '[]') AS results
     `
-    return (
-      sources ??
-      ({
-        tests: [],
-        scenarios: [],
-        fields: [],
-        results: [],
-      } satisfies SubmissionTestScoreSources)
-    )
+    return sources
   }
 
   /**
@@ -254,40 +247,13 @@ export class AggregatorService extends Service {
     // IMPORTANT: Do not shortcut to "reference tests from submission directly",
     // since submission might be for fewer tests than required by benchmark
     // definition for correct aggregation of submission score.
-    // Each table on its own, see loadLeaderboardSources.
+    // Each table on its own, see benchmarkSourcesQuery.
     const [sources] = await this.sql.query<SubmissionScoreSources>`
       WITH s AS (SELECT * FROM submissions WHERE id = ANY(${submissionIds})),
       b AS (SELECT * FROM benchmarks WHERE id IN (SELECT benchmark_id FROM s)),
-      t AS (SELECT * FROM tests WHERE id IN (SELECT unnest(test_ids) FROM b)),
-      sc AS (SELECT * FROM scenarios WHERE id IN (SELECT unnest(scenario_ids) FROM t)),
-      f AS (
-        SELECT * FROM fields
-        WHERE id IN (
-          SELECT unnest(field_ids) FROM sc
-          UNION SELECT unnest(field_ids) FROM t
-          UNION SELECT unnest(field_ids) FROM b
-        )
-      ),
-      r AS (SELECT * FROM results WHERE submission_id IN (SELECT id FROM s) AND scenario_id IN (SELECT id FROM sc))
-      SELECT
-        COALESCE((SELECT json_agg(to_jsonb(s) ORDER BY to_jsonb(s)) FROM s), '[]') AS submissions,
-        COALESCE((SELECT json_agg(to_jsonb(b) ORDER BY to_jsonb(b)) FROM b), '[]') AS benchmarks,
-        COALESCE((SELECT json_agg(to_jsonb(t) ORDER BY to_jsonb(t)) FROM t), '[]') AS tests,
-        COALESCE((SELECT json_agg(to_jsonb(sc) ORDER BY to_jsonb(sc)) FROM sc), '[]') AS scenarios,
-        COALESCE((SELECT json_agg(to_jsonb(f) ORDER BY to_jsonb(f)) FROM f), '[]') AS fields,
-        COALESCE((SELECT json_agg(to_jsonb(r) ORDER BY to_jsonb(r)) FROM r), '[]') AS results
+      ${this.benchmarkSourcesQuery(false)}
     `
-    return (
-      sources ??
-      ({
-        submissions: [],
-        benchmarks: [],
-        tests: [],
-        scenarios: [],
-        fields: [],
-        results: [],
-      } satisfies SubmissionScoreSources)
-    )
+    return sources
   }
 
   /**
@@ -295,44 +261,14 @@ export class AggregatorService extends Service {
    */
   async loadLeaderboardSources(benchmarkIds: string[]): Promise<SubmissionScoreSources> {
     this.sql = SqlService.getInstance()
-    // load relevant sources (relevant means: referenced from benchmark)
-    // Each table is loaded on its own, in one CTE filtered by the IDs of its parent CTE, instead of joining them:
-    // joins would multiply the rows (submissions x scenarios x fields x results), see issue #772. `IN (subquery)`
-    // returns every row once, so no DISTINCT is needed. Each array is ordered by its JSON value, the order
-    // `json_agg(DISTINCT ...)` gave before (leaderboard ties and campaign tops depend on it), and is `[]` when empty.
+    // load relevant sources (relevant means: referenced from benchmark), each table on its own (see
+    // benchmarkSourcesQuery)
     const [sources] = await this.sql.query<SubmissionScoreSources>`
       WITH b AS (SELECT * FROM benchmarks WHERE id = ANY(${benchmarkIds})),
       s AS (SELECT * FROM submissions WHERE benchmark_id IN (SELECT id FROM b) AND published = true),
-      t AS (SELECT * FROM tests WHERE id IN (SELECT unnest(test_ids) FROM b)),
-      sc AS (SELECT * FROM scenarios WHERE id IN (SELECT unnest(scenario_ids) FROM t)),
-      f AS (
-        SELECT * FROM fields
-        WHERE id IN (
-          SELECT unnest(field_ids) FROM sc
-          UNION SELECT unnest(field_ids) FROM t
-          UNION SELECT unnest(field_ids) FROM b
-        )
-      ),
-      r AS (SELECT * FROM results WHERE submission_id IN (SELECT id FROM s) AND scenario_id IN (SELECT id FROM sc))
-      SELECT
-        COALESCE((SELECT json_agg(to_jsonb(b) ORDER BY to_jsonb(b)) FROM b), '[]') AS benchmarks,
-        COALESCE((SELECT json_agg(to_jsonb(s) ORDER BY to_jsonb(s)) FROM s), '[]') AS submissions,
-        COALESCE((SELECT json_agg(to_jsonb(t) ORDER BY to_jsonb(t)) FROM t), '[]') AS tests,
-        COALESCE((SELECT json_agg(to_jsonb(sc) ORDER BY to_jsonb(sc)) FROM sc), '[]') AS scenarios,
-        COALESCE((SELECT json_agg(to_jsonb(f) ORDER BY to_jsonb(f)) FROM f), '[]') AS fields,
-        COALESCE((SELECT json_agg(to_jsonb(r) ORDER BY to_jsonb(r)) FROM r), '[]') AS results
+      ${this.benchmarkSourcesQuery(false)}
     `
-    return (
-      sources ??
-      ({
-        submissions: [],
-        benchmarks: [],
-        tests: [],
-        scenarios: [],
-        fields: [],
-        results: [],
-      } satisfies SubmissionScoreSources)
-    )
+    return sources
   }
 
   /**
@@ -341,41 +277,13 @@ export class AggregatorService extends Service {
   async loadCampaignItemOverviewSources(benchmarkIds: string[]): Promise<SubmissionScoreSources> {
     this.sql = SqlService.getInstance()
     // load relevant sources (relevant means: referenced from benchmark), each table on its own (see
-    // loadLeaderboardSources)
+    // benchmarkSourcesQuery)
     const [sources] = await this.sql.query<SubmissionScoreSources>`
       WITH b AS (SELECT * FROM benchmarks WHERE id = ANY(${benchmarkIds})),
       s AS (SELECT * FROM submissions WHERE benchmark_id IN (SELECT id FROM b) AND published = true),
-      t AS (SELECT * FROM tests WHERE id IN (SELECT unnest(test_ids) FROM b)),
-      sc AS (SELECT * FROM scenarios WHERE id IN (SELECT unnest(scenario_ids) FROM t)),
-      f AS (
-        SELECT * FROM fields
-        WHERE id IN (
-          SELECT unnest(field_ids) FROM sc
-          UNION SELECT unnest(field_ids) FROM t
-          UNION SELECT unnest(field_ids) FROM b
-          UNION SELECT unnest(campaign_field_ids) FROM b
-        )
-      ),
-      r AS (SELECT * FROM results WHERE submission_id IN (SELECT id FROM s) AND scenario_id IN (SELECT id FROM sc))
-      SELECT
-        COALESCE((SELECT json_agg(to_jsonb(b) ORDER BY to_jsonb(b)) FROM b), '[]') AS benchmarks,
-        COALESCE((SELECT json_agg(to_jsonb(s) ORDER BY to_jsonb(s)) FROM s), '[]') AS submissions,
-        COALESCE((SELECT json_agg(to_jsonb(t) ORDER BY to_jsonb(t)) FROM t), '[]') AS tests,
-        COALESCE((SELECT json_agg(to_jsonb(sc) ORDER BY to_jsonb(sc)) FROM sc), '[]') AS scenarios,
-        COALESCE((SELECT json_agg(to_jsonb(f) ORDER BY to_jsonb(f)) FROM f), '[]') AS fields,
-        COALESCE((SELECT json_agg(to_jsonb(r) ORDER BY to_jsonb(r)) FROM r), '[]') AS results
+      ${this.benchmarkSourcesQuery(true)}
     `
-    return (
-      sources ??
-      ({
-        submissions: [],
-        benchmarks: [],
-        tests: [],
-        scenarios: [],
-        fields: [],
-        results: [],
-      } satisfies SubmissionScoreSources)
-    )
+    return sources
   }
 
   /**
@@ -384,11 +292,37 @@ export class AggregatorService extends Service {
   async loadCampaignOverviewSources(suiteIds: string[]): Promise<CampaignOverviewSources> {
     this.sql = SqlService.getInstance()
     // load relevant sources (relevant means: referenced from suite), each table on its own (see
-    // loadLeaderboardSources)
+    // benchmarkSourcesQuery)
     const [sources] = await this.sql.query<CampaignOverviewSources>`
       WITH su AS (SELECT * FROM suites WHERE id = ANY(${suiteIds})),
       b AS (SELECT * FROM benchmarks WHERE id IN (SELECT unnest(benchmark_ids) FROM su)),
       s AS (SELECT * FROM submissions WHERE benchmark_id IN (SELECT id FROM b) AND published = true),
+      ${this.benchmarkSourcesQuery(true, true)}
+    `
+    return sources
+  }
+
+  /**
+   * Returns the end of a sources statement that already has the CTEs `b` (benchmarks) and `s` (submissions): the
+   * CTEs `t` (tests), `sc` (scenarios), `f` (fields) and `r` (results) and the `SELECT` of every CTE as one JSON
+   * array each.
+   *
+   * Each table is loaded on its own, in one CTE filtered by the IDs of its parent CTE, instead of joining them: joins
+   * would multiply the rows (submissions x scenarios x fields x results), see issue #772. `IN (subquery)` returns
+   * every row once, so no DISTINCT is needed. Results are loaded per submission for the scenarios of its own
+   * benchmark only, as the joins did. Each array is ordered by its JSON value, the order `json_agg(DISTINCT ...)` gave
+   * before (leaderboard ties and campaign tops depend on it), and is `[]` when empty. Unlike the joins' arrays, it
+   * has no `null` entries: the `*Sources` types and the `find*` lookups rely on that.
+   * @param campaign also load the fields of `campaign_field_ids`
+   * @param suites also select the CTE `su` (suites) as `suites`
+   */
+  private benchmarkSourcesQuery(campaign: boolean, suites = false) {
+    const sql = this.sql!.fragment
+    const campaignFields = campaign ? sql`UNION SELECT unnest(campaign_field_ids) FROM b` : sql``
+    const suitesColumn = suites
+      ? sql`COALESCE((SELECT json_agg(to_jsonb(su) ORDER BY to_jsonb(su)) FROM su), '[]') AS suites,`
+      : sql``
+    return sql`
       t AS (SELECT * FROM tests WHERE id IN (SELECT unnest(test_ids) FROM b)),
       sc AS (SELECT * FROM scenarios WHERE id IN (SELECT unnest(scenario_ids) FROM t)),
       f AS (
@@ -397,12 +331,17 @@ export class AggregatorService extends Service {
           SELECT unnest(field_ids) FROM sc
           UNION SELECT unnest(field_ids) FROM t
           UNION SELECT unnest(field_ids) FROM b
-          UNION SELECT unnest(campaign_field_ids) FROM b
+          ${campaignFields}
         )
       ),
-      r AS (SELECT * FROM results WHERE submission_id IN (SELECT id FROM s) AND scenario_id IN (SELECT id FROM sc))
+      r AS (
+        SELECT * FROM results
+        WHERE (submission_id, scenario_id) IN (
+          SELECT s.id, unnest(t.scenario_ids) FROM s JOIN b ON b.id = s.benchmark_id JOIN t ON t.id = ANY(b.test_ids)
+        )
+      )
       SELECT
-        COALESCE((SELECT json_agg(to_jsonb(su) ORDER BY to_jsonb(su)) FROM su), '[]') AS suites,
+        ${suitesColumn}
         COALESCE((SELECT json_agg(to_jsonb(b) ORDER BY to_jsonb(b)) FROM b), '[]') AS benchmarks,
         COALESCE((SELECT json_agg(to_jsonb(s) ORDER BY to_jsonb(s)) FROM s), '[]') AS submissions,
         COALESCE((SELECT json_agg(to_jsonb(t) ORDER BY to_jsonb(t)) FROM t), '[]') AS tests,
@@ -410,100 +349,107 @@ export class AggregatorService extends Service {
         COALESCE((SELECT json_agg(to_jsonb(f) ORDER BY to_jsonb(f)) FROM f), '[]') AS fields,
         COALESCE((SELECT json_agg(to_jsonb(r) ORDER BY to_jsonb(r)) FROM r), '[]') AS results
     `
-    return (
-      sources ??
-      ({
-        submissions: [],
-        suites: [],
-        benchmarks: [],
-        tests: [],
-        scenarios: [],
-        fields: [],
-        results: [],
-      } satisfies CampaignOverviewSources)
-    )
+  }
+
+  /**
+   * Returns the row of `rows` with the ID `id`, the first if there are several. Looks it up in an index built on the
+   * first lookup in `rows` (and kept as long as `rows` is), instead of scanning `rows` on every lookup (issue #772).
+   * Freezes `rows` then, so a later change throws instead of leaving the index stale.
+   */
+  private findById<T extends { id: string }>(rows: T[], id: string): T | undefined {
+    let index = this.idIndex.get(rows) as Map<string, T> | undefined
+    if (!index) {
+      index = new Map()
+      for (const row of rows) {
+        if (!index.has(row.id)) {
+          index.set(row.id, row)
+        }
+      }
+      Object.freeze(rows)
+      this.idIndex.set(rows, index)
+    }
+    return index.get(id)
   }
 
   /**
    * Returns the `FieldDefinitionRow` from `sources` matching `fieldId`.
    */
-  findField(sources: { fields: (FieldDefinitionRow | null)[] }, fieldId: string): FieldDefinitionRow | undefined {
-    const field = sources.fields.find((fieldDefRow) => fieldDefRow?.id === fieldId)
+  findField(sources: { fields: FieldDefinitionRow[] }, fieldId: string): FieldDefinitionRow | undefined {
+    const field = this.findById(sources.fields, fieldId)
     if (!field) {
       logger.warn(`field ${fieldId} not found in sources`, sources.fields)
     }
-    return field ?? undefined
+    return field
   }
 
   /**
    * Returns the `ScenarioDefinitionRow` from `sources` matching `scenarioId`.
    */
-  findScenario(
-    sources: { scenarios: (ScenarioDefinitionRow | null)[] },
-    scenarioId: string,
-  ): ScenarioDefinitionRow | undefined {
-    const scenario = sources.scenarios.find((scenarioDefRow) => scenarioDefRow?.id === scenarioId)
+  findScenario(sources: { scenarios: ScenarioDefinitionRow[] }, scenarioId: string): ScenarioDefinitionRow | undefined {
+    const scenario = this.findById(sources.scenarios, scenarioId)
     if (!scenario) {
       logger.warn(`scenario ${scenarioId} not found in sources`, sources.scenarios)
     }
-    return scenario ?? undefined
+    return scenario
   }
 
   /**
    * Returns the `TestDefinitionRow` from `sources` matching `scenarioId`.
    */
-  findTest(sources: { tests: (TestDefinitionRow | null)[] }, testId: string): TestDefinitionRow | undefined {
-    const test = sources.tests.find((testDefRow) => testDefRow?.id === testId)
+  findTest(sources: { tests: TestDefinitionRow[] }, testId: string): TestDefinitionRow | undefined {
+    const test = this.findById(sources.tests, testId)
     if (!test) {
       logger.warn(`test ${testId} not found in sources`, sources.tests)
     }
-    return test ?? undefined
+    return test
   }
 
   /**
    * Returns the `SubmissionRow` from `sources` matching `submissionId`.
    */
-  findSubmission(sources: { submissions: (SubmissionRow | null)[] }, submissionId: string): SubmissionRow | undefined {
-    const submission = sources.submissions.find((submission) => submission?.id === submissionId)
+  findSubmission(sources: { submissions: SubmissionRow[] }, submissionId: string): SubmissionRow | undefined {
+    const submission = this.findById(sources.submissions, submissionId)
     if (!submission) {
       logger.warn(`submission ${submissionId} not found in sources`, sources.submissions)
     }
-    return submission ?? undefined
+    return submission
   }
 
   /**
    * Returns the `BenchmarkDefinitionRow` from `sources` matching `benchmarkId`.
    */
   findBenchmark(
-    sources: { benchmarks: (BenchmarkDefinitionRow | null)[] },
+    sources: { benchmarks: BenchmarkDefinitionRow[] },
     benchmarkId: string,
   ): BenchmarkDefinitionRow | undefined {
-    const benchmark = sources.benchmarks.find((benchmarkDefRow) => benchmarkDefRow?.id === benchmarkId)
+    const benchmark = this.findById(sources.benchmarks, benchmarkId)
     if (!benchmark) {
       logger.warn(`benchmark ${benchmarkId} not found in sources`, sources.benchmarks)
     }
-    return benchmark ?? undefined
+    return benchmark
   }
 
   /**
    * Returns the `ResultRow`s from `sources` of `submissionId` for `scenarioId`, in their order in `sources.results`.
-   * Looks them up in an index built once per `sources.results` array, instead of scanning all results for every
-   * scenario of every submission (issue #772). The array must not change after the first lookup.
+   * Looks them up in an index built on the first lookup in `sources.results`, instead of scanning all results for
+   * every scenario of every submission (issue #772). Freezes `sources.results` and the returned lists then, so a
+   * later change throws instead of leaving the index stale or changing what later lookups return.
    */
-  findResults(sources: { results: (ResultRow | null)[] }, submissionId: string, scenarioId: string): ResultRow[] {
+  findResults(sources: { results: ResultRow[] }, submissionId: string, scenarioId: string): readonly ResultRow[] {
     let index = this.resultsIndex.get(sources.results)
     if (!index) {
-      index = new Map()
+      const lists = new Map<string, ResultRow[]>()
       for (const result of sources.results) {
-        if (!result) continue
         const key = `${result.submission_id}/${result.scenario_id}`
-        const results = index.get(key)
-        if (results) {
-          results.push(result)
+        const list = lists.get(key)
+        if (list) {
+          list.push(result)
         } else {
-          index.set(key, [result])
+          lists.set(key, [result])
         }
       }
+      index = new Map([...lists].map(([key, list]) => [key, Object.freeze(list)]))
+      Object.freeze(sources.results)
       this.resultsIndex.set(sources.results, index)
     }
     return index.get(`${submissionId}/${scenarioId}`) ?? []
@@ -512,12 +458,12 @@ export class AggregatorService extends Service {
   /**
    * Returns the `SuiteDefinitionRow` from `sources` matching `suiteId`.
    */
-  findSuite(sources: { suites: (SuiteDefinitionRow | null)[] }, suiteId: string): SuiteDefinitionRow | undefined {
-    const suite = sources.suites.find((suiteDefRow) => suiteDefRow?.id === suiteId)
+  findSuite(sources: { suites: SuiteDefinitionRow[] }, suiteId: string): SuiteDefinitionRow | undefined {
+    const suite = this.findById(sources.suites, suiteId)
     if (!suite) {
       logger.warn(`suite ${suiteId} not found in sources`, sources.suites)
     }
-    return suite ?? undefined
+    return suite
   }
 
   // Score calculation
@@ -651,9 +597,7 @@ export class AggregatorService extends Service {
     const benchmark = this.findBenchmark(sources, benchmarkId)
     if (benchmark) {
       // build leaderboard by adding scored submissions as items...
-      const submissions = sources.submissions
-        .filter((s) => !!s)
-        .filter((submissionRow) => submissionRow.benchmark_id === benchmarkId)
+      const submissions = sources.submissions.filter((submissionRow) => submissionRow.benchmark_id === benchmarkId)
       benchmarkLeaderboard.items = submissions.map((submission) =>
         this.calculateSubmissionScore(sources, submission.id),
       )
@@ -747,7 +691,7 @@ export class AggregatorService extends Service {
   /**
    * Returns an array of `Scoring` objects for given `fieldIds`.
    */
-  prepareScoringsForFields(sources: { fields: (FieldDefinitionRow | null)[] }, fieldIds: string[]): Scoring[] {
+  prepareScoringsForFields(sources: { fields: FieldDefinitionRow[] }, fieldIds: string[]): Scoring[] {
     return fieldIds.map((fieldId) => {
       const field = this.findField(sources, fieldId)
       return {
@@ -766,7 +710,7 @@ export class AggregatorService extends Service {
     scorings: Scoring[],
     field: FieldDefinitionRow,
     children: { scorings?: Scoring[] }[],
-    results: ResultRow[] = [],
+    results: readonly ResultRow[] = [],
   ) {
     // if agg_func is nullish, take first match from results
     if (!field.agg_func) {

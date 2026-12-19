@@ -783,10 +783,10 @@ export class ResultsController extends Controller {
     // multiply the rows, see issue #772); every array is `[]` when empty.
     const submissionIds = Array.from(new Set(resources.map((r) => r.submission_id)))
     const [sources] = await sql.query<{
-      submissions: { id: string; test_ids: string[]; scenario_ids: Record<string, string[]> | null }[] | null
-      tests: { id: string; scenario_ids: string[] }[] | null
-      scenarios: { id: string; field_ids: string[] }[] | null
-      fields: { id: string; key: string }[] | null
+      submissions: { id: string; test_ids: string[]; scenario_ids: Record<string, string[]> | null }[]
+      tests: { id: string; scenario_ids: string[] }[]
+      scenarios: { id: string; field_ids: string[] }[]
+      fields: { id: string; key: string }[]
     }>`
       WITH s AS (SELECT id, test_ids, scenario_ids FROM submissions WHERE id = ANY(${submissionIds})),
       t AS (SELECT id, scenario_ids FROM tests WHERE id IN (SELECT unnest(test_ids) FROM s)),
@@ -802,7 +802,7 @@ export class ResultsController extends Controller {
     // for every resource, check the chain of references
     resources.forEach((resource) => {
       // submission from sources
-      const submission = sources.submissions?.find((s) => s.id === resource.submission_id)
+      const submission = sources.submissions.find((s) => s.id === resource.submission_id)
       if (!submission) {
         throw new ControllerError(
           'Referenced submission does not exist',
@@ -811,8 +811,8 @@ export class ResultsController extends Controller {
         )
       }
       // test must be referenced by submission
-      const referencedTests = sources.tests?.filter((t) => submission?.test_ids.includes(t.id))
-      const test = referencedTests?.find((t) => t.id === resource.test_id)
+      const referencedTests = sources.tests.filter((t) => submission?.test_ids.includes(t.id))
+      const test = referencedTests.find((t) => t.id === resource.test_id)
       if (!test) {
         throw new ControllerError(
           'Referenced test is not available',
@@ -821,8 +821,8 @@ export class ResultsController extends Controller {
         )
       }
       // scenario must be referenced by test
-      const referencedScenarios = sources.scenarios?.filter((s) => test?.scenario_ids.includes(s.id))
-      const scenario = referencedScenarios?.find((s) => s.id === resource.scenario_id)
+      const referencedScenarios = sources.scenarios.filter((s) => test?.scenario_ids.includes(s.id))
+      const scenario = referencedScenarios.find((s) => s.id === resource.scenario_id)
       if (!scenario) {
         throw new ControllerError(
           'Referenced scenario is not available',
@@ -840,8 +840,8 @@ export class ResultsController extends Controller {
         )
       }
       // field must be referenced by scenario
-      const referencedFields = sources.fields?.filter((f) => scenario?.field_ids.includes(f.id))
-      const field = referencedFields?.find((f) => f.key === resource.key)
+      const referencedFields = sources.fields.filter((f) => scenario?.field_ids.includes(f.id))
+      const field = referencedFields.find((f) => f.key === resource.key)
       // check key belongs to scenarios field definition
       if (!field) {
         throw new ControllerError(
