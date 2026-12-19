@@ -779,6 +779,8 @@ export class ResultsController extends Controller {
     const sql = SqlService.getInstance()
     // load sources (greedy, filter later on)
     // (derived via referenced submissions -> tests -> scenarios -> fields)
+    // Each table on its own, in one CTE filtered by the IDs of its parent CTE, instead of joining them (joins would
+    // multiply the rows, see issue #772); every array is `[]` when empty.
     const submissionIds = Array.from(new Set(resources.map((r) => r.submission_id)))
     const [sources] = await sql.query<{
       submissions: { id: string; test_ids: string[]; scenario_ids: Record<string, string[]> | null }[] | null
@@ -786,16 +788,15 @@ export class ResultsController extends Controller {
       scenarios: { id: string; field_ids: string[] }[] | null
       fields: { id: string; key: string }[] | null
     }>`
+      WITH s AS (SELECT id, test_ids, scenario_ids FROM submissions WHERE id = ANY(${submissionIds})),
+      t AS (SELECT id, scenario_ids FROM tests WHERE id IN (SELECT unnest(test_ids) FROM s)),
+      sc AS (SELECT id, field_ids FROM scenarios WHERE id IN (SELECT unnest(scenario_ids) FROM t)),
+      f AS (SELECT id, key FROM fields WHERE id IN (SELECT unnest(field_ids) FROM sc))
       SELECT
-        json_agg(DISTINCT jsonb_build_object('id', submissions.id, 'test_ids', submissions.test_ids, 'scenario_ids', submissions.scenario_ids)) AS submissions,
-        json_agg(DISTINCT jsonb_build_object('id', tests.id, 'scenario_ids', tests.scenario_ids)) AS tests,
-        json_agg(DISTINCT jsonb_build_object('id', scenarios.id, 'field_ids', scenarios.field_ids)) AS scenarios,
-        json_agg(DISTINCT jsonb_build_object('id', fields.id, 'key', fields.key)) AS fields
-      FROM submissions
-      LEFT JOIN tests ON tests.id = ANY(submissions.test_ids)
-      LEFT JOIN scenarios ON scenarios.id = ANY(tests.scenario_ids)
-      LEFT JOIN fields ON fields.id = ANY(scenarios.field_ids)
-      WHERE submissions.id = ANY(${submissionIds})
+        COALESCE((SELECT json_agg(to_jsonb(s) ORDER BY to_jsonb(s)) FROM s), '[]') AS submissions,
+        COALESCE((SELECT json_agg(to_jsonb(t) ORDER BY to_jsonb(t)) FROM t), '[]') AS tests,
+        COALESCE((SELECT json_agg(to_jsonb(sc) ORDER BY to_jsonb(sc)) FROM sc), '[]') AS scenarios,
+        COALESCE((SELECT json_agg(to_jsonb(f) ORDER BY to_jsonb(f)) FROM f), '[]') AS fields
     `
     logger.debug('loaded sources', sources)
     // for every resource, check the chain of references
