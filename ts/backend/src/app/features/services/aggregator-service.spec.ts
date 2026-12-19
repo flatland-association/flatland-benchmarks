@@ -202,6 +202,48 @@ describe('Aggregator Service', () => {
     })
   })
 
+  describe('finds the results of a submission for a scenario', () => {
+    const result = (submission_id: string, scenario_id: string, key: string, value: number) => ({
+      submission_id,
+      scenario_id,
+      test_id: 't',
+      key,
+      value,
+    })
+    const results = [
+      result('sub-1', 'sc-1', 'a', 1),
+      null,
+      result('sub-2', 'sc-1', 'a', 2),
+      result('sub-1', 'sc-2', 'a', 3),
+      result('sub-1', 'sc-1', 'b', 4),
+    ]
+
+    test.each([
+      { submissionId: 'sub-1', scenarioId: 'sc-1', values: [1, 4] },
+      { submissionId: 'sub-2', scenarioId: 'sc-1', values: [2] },
+      { submissionId: 'sub-1', scenarioId: 'sc-2', values: [3] },
+      { submissionId: 'sub-2', scenarioId: 'sc-2', values: [] },
+    ])('$submissionId, $scenarioId: $values, in source order', (testCase) => {
+      const aggregator = AggregatorService.getInstance()
+      // the same as scanning all results, which the lookup replaces
+      const scanned = results
+        .filter((r) => !!r)
+        .filter((r) => r.submission_id === testCase.submissionId && r.scenario_id === testCase.scenarioId)
+      const found = aggregator.findResults({ results }, testCase.submissionId, testCase.scenarioId)
+      expect(found).toEqual(scanned)
+      expect(found.map((r) => r.value)).toEqual(testCase.values)
+    })
+
+    test('per results array', () => {
+      const aggregator = AggregatorService.getInstance()
+      expect(aggregator.findResults({ results }, 'sub-1', 'sc-2')).toHaveLength(1)
+      // another array (another request's sources) gets its own index
+      expect(aggregator.findResults({ results: [result('sub-1', 'sc-2', 'a', 5), null] }, 'sub-1', 'sc-2')).toEqual([
+        result('sub-1', 'sc-2', 'a', 5),
+      ])
+    })
+  })
+
   test('calculate submission score correctly with only selected tests and agg_fields present in the benchmark definition', () => {
     const sources = {
       submissions: [

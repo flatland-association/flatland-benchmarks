@@ -62,6 +62,8 @@ interface CampaignOverviewSources extends SubmissionScoreSources {
  */
 export class AggregatorService extends Service {
   sql?: SqlService
+  // results by submission and scenario, per loaded `results` array (built on first lookup, see `findResults`)
+  private resultsIndex = new WeakMap<(ResultRow | null)[], Map<string, ResultRow[]>>()
 
   constructor(config: configuration) {
     super(config)
@@ -484,6 +486,30 @@ export class AggregatorService extends Service {
   }
 
   /**
+   * Returns the `ResultRow`s from `sources` of `submissionId` for `scenarioId`, in their order in `sources.results`.
+   * Looks them up in an index built once per `sources.results` array, instead of scanning all results for every
+   * scenario of every submission (issue #772). The array must not change after the first lookup.
+   */
+  findResults(sources: { results: (ResultRow | null)[] }, submissionId: string, scenarioId: string): ResultRow[] {
+    let index = this.resultsIndex.get(sources.results)
+    if (!index) {
+      index = new Map()
+      for (const result of sources.results) {
+        if (!result) continue
+        const key = `${result.submission_id}/${result.scenario_id}`
+        const results = index.get(key)
+        if (results) {
+          results.push(result)
+        } else {
+          index.set(key, [result])
+        }
+      }
+      this.resultsIndex.set(sources.results, index)
+    }
+    return index.get(`${submissionId}/${scenarioId}`) ?? []
+  }
+
+  /**
    * Returns the `SuiteDefinitionRow` from `sources` matching `suiteId`.
    */
   findSuite(sources: { suites: (SuiteDefinitionRow | null)[] }, suiteId: string): SuiteDefinitionRow | undefined {
@@ -518,9 +544,7 @@ export class AggregatorService extends Service {
     const scenario = this.findScenario(sources, scenarioId)
     if (scenario) {
       scenarioScored.scorings = this.prepareScoringsForFields(sources, scenario.field_ids)
-      const results = sources.results
-        .filter((r) => !!r)
-        .filter((resultRow) => resultRow.scenario_id === scenarioId && resultRow.submission_id === submissionId)
+      const results = this.findResults(sources, submissionId, scenarioId)
       scenario.field_ids.forEach((fieldId) => {
         const field = this.findField(sources, fieldId)
         if (field) {
