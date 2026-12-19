@@ -1,9 +1,9 @@
 # Load scores' sources and result references per table instead of one joined product (#772)
 
-> **Status:** plan of 2026-12-18, revised 2026-12-19 (all statements of the pattern, §3), built 2026-12-19 (S-1–S-3). Based on `main` `bdb7dc74` (v0.22.0, same as the remote `main`). Issue
+> **Status:** plan of 2026-12-18, revised 2026-12-19 (all statements of the pattern, §3), built 2026-12-19 (S-1–S-10). Based on `main` `bdb7dc74` (v0.22.0, same as the remote `main`). Issue
 > [#772](https://github.com/flatland-association/flatland-benchmarks/issues/772) ("Backend: a test's leaderboard takes
 > 3–5 s, almost all in the one SQL query that loads the whole benchmark"). Branch `perf/772-score-sources-per-table`
-> (S-1–S-3 committed), no PR yet. Open questions: Q-3 (§9.1, blocks no step).
+> (S-1–S-10 committed; review findings F-1–F-8 fixed in 886cc20c, S-4–S-10 in one commit), PR [#774](https://github.com/flatland-association/flatland-benchmarks/pull/774). Open questions: Q-3 (§9.1, blocks no step).
 >
 > **Why:** the test page waits 3–5 s for its leaderboard. Almost all of that time goes into the one SQL statement that
 > loads a benchmark's definitions, submissions and results as a joined product. The time grows with the number of
@@ -311,6 +311,14 @@ SELECT
   returns `undefined` either way, so the answer stays 400 "Referenced submission does not exist". The type's
   `| null` stays (harmless) or goes, as S-3's review decides.
 
+### 4.7 Review findings (phase 2)
+
+The code review of 2026-12-19 (§9.3) found no bug in the built behaviour. Its findings tighten what the change relies
+on: results correlated per submission (F-1), the unknown-ID behaviour tested for every endpoint (F-2), the results
+index read-only (F-3, F-4), types that say the arrays have no `null`s (F-5), one place for the shared CTEs (F-6), the
+measurement script's side effects documented (F-7), and the remaining linear lookups (F-8, from `main`). Steps S-4 to
+S-10 (§11.1, phase 2).
+
 ## 5. Building block view
 
 *The components the change adds or changes: an overview, why the system is split this way, what each is responsible
@@ -429,10 +437,30 @@ score or rank.
 
 *Findings from code reviews, PR comments and TODOs, with their status and the commits that fix them.*
 
-None yet.
+PR [#774](https://github.com/flatland-association/flatland-benchmarks/pull/774), based on `main` bdb7dc74. Code
+review findings (F-1–F-8) were added on 2026-12-19, at 7ae25a2a; their line numbers refer to it (`/code-review` at
+medium: F-1, F-3–F-5, F-8; the custom review's own checks: F-2, F-5's dead fallbacks, F-6, F-7). F-1–F-8 were
+fixed together in 886cc20c (S-4–S-10, one commit). PR review (CleverManu, approved, 2026-12-19): one review thread
+(F-9); no conversation comments, review bodies or TODOs. In Fixed: ✅ fixed, ⏭️ taken over by a
+follow-up (§1.4), empty for open; "resolved" in Source marks threads resolved and checkboxes ticked on GitHub; ⚠️
+marks a comment resolved on GitHub without a code change and without a reason; ❌ next to ✅ a finding fixed in the
+code whose PR comment is not resolved yet.
 
 | Fixed | ID | Source | Category | Severity | Finding | Commit message |
 |---|---|---|---|---|---|---|
+| ✅ | F-1 | code review | robustness | Low | `ts/backend/src/app/features/services/aggregator-service.mts:271,316,359,403`: the `r` CTE loads the results of every submission in `s` for every scenario in `sc`. The old join only loaded a submission's results for the scenarios of its own benchmark. With submissions of several benchmarks (`getSubmissionScore` of several IDs, a leaderboard of several benchmarks, a campaign overview), a submission's result rows for another benchmark's scenarios would now be loaded. Not reachable through the API (the upload check only accepts scenarios of the submission's tests, the submission check only tests of its benchmark), and scoring ignores them, as `findResults` is keyed by submission and scenario; the multi-benchmark comparisons were equal. Fix: correlate `r` per submission, `(submission_id, scenario_id) IN (SELECT s.id, unnest(t.scenario_ids) FROM s JOIN b ON b.id = s.benchmark_id JOIN t ON t.id = ANY(b.test_ids))`. Fixed in 886cc20c (S-4). | `fix(backend): load a submission's results only for its own benchmark, and index and type the loaded sources.` |
+| ✅ | F-2 | code review | test-coverage | Low | `ts/backend/test/integration/results.controller.spec.ts:441-485`: the new tests cover unknown benchmark and suite IDs only. Unknown test or scenario IDs of a known, readable submission (`GET /results/submissions/:submission_id/tests/:test_ids`, `…/scenarios/:scenario_ids`) also reached `NULL` sources on `main` (a `TypeError`, 500) and now answer empty scorings (200), untested. Fix: two integration tests. Fixed in 886cc20c (S-5). | `fix(backend): load a submission's results only for its own benchmark, and index and type the loaded sources.` |
+| ✅ | F-3 | code review | robustness | Low | `ts/backend/src/app/features/services/aggregator-service.mts:509`: `findResults` returns the array stored in its index. A caller that sorts or pushes to it changes what every later lookup for the same submission and scenario returns, e.g. which value `aggregateScore`'s `results.find` picks. No caller does today. Fix: return `readonly ResultRow[]` and freeze the indexed arrays. Fixed in 886cc20c (S-6). | `fix(backend): load a submission's results only for its own benchmark, and index and type the loaded sources.` |
+| ✅ | F-4 | code review | robustness | Low | `ts/backend/src/app/features/services/aggregator-service.mts:493-507`: the index is built once per `sources.results` array and never rebuilt; a change to the array after the first lookup is ignored. Only the doc comment says so; no check, no test. Fix, with F-3: freeze `sources.results` when the index is built, so a later change throws instead of being ignored. Fixed in 886cc20c (S-6). | `fix(backend): load a submission's results only for its own benchmark, and index and type the loaded sources.` |
+| ✅ | F-5 | code review | type-hints | Low | `ts/backend/src/app/features/services/aggregator-service.mts:26-28,212,237,281,326,369,414,498`, `ts/backend/src/app/features/controller/results.controller.mts:786-789,805,814`: the statements now always return one row of arrays without `null`s, but the types still say `(X \| null)[]` and `[] \| null`, the loaders keep their `sources ?? { … }` fallbacks, `findResults` skips `null`s, and `checkValidity` reads with `?.`. Dead code, and a later regression to `null` would not be caught by the compiler. Fix: narrow the types, drop the fallbacks and the `?.`; the unit spec's hand-written sources lose their `null` entries. Fixed in 886cc20c (S-7). | `fix(backend): load a submission's results only for its own benchmark, and index and type the loaded sources.` |
+| ✅ | F-6 | code review | design | Low | `ts/backend/src/app/features/services/aggregator-service.mts:250-421`: the four loaders that read submissions repeat the same `t`, `sc`, `f` and `r` CTEs (13 lines each) and the same `COALESCE(json_agg(…))` column lines (six or seven each); the plan left a shared helper to this review (§4.3). Fix: one private method, `benchmarkSourcesQuery`, that follows the loaders' own `b` and `s` CTEs and builds the rest (flags: add `campaign_field_ids`, select `suites`). Fixed in 886cc20c (S-8). | `fix(backend): load a submission's results only for its own benchmark, and index and type the loaded sources.` |
+| ✅ | F-7 | code review | docs | Low | `docs/plans/score-sources-per-table/compare.sh:7,10`: the script inserts a suite (`Suite772`) into the database it compares on and leaves its statements in a `mktemp -d` folder, but its header says neither. Fix: say both in the header. Fixed in 886cc20c (S-9). | `fix(backend): load a submission's results only for its own benchmark, and index and type the loaded sources.` |
+| ✅ | F-8 | code review | performance | Low | `ts/backend/src/app/features/services/aggregator-service.mts:430-475`: `findField`, `findScenario`, `findTest`, `findSubmission` and `findBenchmark` still scan their arrays on every lookup; only the results got an index. For the issue-sized benchmark, scoring takes 23-29 ms in total with this PR (§4.2), so the gain left is small. On `main` the same scans ran as well. Fix: the same per-array index for them (and `findSuite`), `findById`. Fixed in 886cc20c (S-10). | `fix(backend): load a submission's results only for its own benchmark, and index and type the loaded sources.` |
+| ✅ ❌ | F-9 | PR review [r4987718197](https://github.com/flatland-association/flatland-benchmarks/pull/774#discussion_r4987718197) (CleverManu) | process | Low | `docs/plans/score-sources-per-table/compare.sh:1`: the PR description's last "Carried out" row names 886cc20c, but the commit was not on the remote branch yet (head 7ae25a2a). Fix: none in the code; 886cc20c was pushed after the comment and is the PR's head now, so the row stays. Reply in the thread. | - |
+
+Issue references: the PR relates to #772 (it leaves the issue's proposal 2 to a follow-up, §1.4). The code refers to
+#772 in four comments (`aggregator-service.mts`: `benchmarkSourcesQuery`, `findById`, `findResults`;
+`results.controller.mts`: `checkValidity`) as the reason for the design, not as open work.
 
 ## 10. Glossary
 
@@ -455,11 +483,28 @@ None yet.
 
 *One row per commit: what it does, the findings it fixes, its message, and its SHAs once committed.*
 
+#### Phase 1: Load per table ✅
+
 | ID | Findings | Step | Category | Severity | Commit message | Commit(s) | Needs | Blocked by |
 |---|---|---|---|---|---|---|---|---|
 | ✅ S-1 | - | The six loaders as per-table CTEs (§4.3); old/new comparison per loader (§4.2); integration test for unknown IDs (Q-5). | performance | High | `perf(backend): load the aggregator's sources per table instead of one joined product.` | 48b03a71 | - | - |
 | ✅ S-2 | - | Results lookup by submission and scenario (§4.4); measured before and after. | performance | Medium | `perf(backend): look up a scenario's results by key instead of scanning all results.` | f130ae02 | S-1 | - |
 | ✅ S-3 | - | `checkValidity`'s statement as per-table CTEs (§4.6); old/new comparison (§4.2); the upload specs stay green. | performance | Low | `perf(backend): load the references of uploaded results per table instead of one joined product.` | ac05da47 | - | - |
+
+#### Phase 2: Review findings ✅
+
+The code review findings of §9.3, one step each (F-3 and F-4 share one), fixes first, then refactorings and docs.
+All seven were committed together, in 886cc20c (`fix(backend): …`), at the user's request.
+
+| ID | Findings | Step | Category | Severity | Commit message | Commit(s) | Needs | Blocked by |
+|---|---|---|---|---|---|---|---|---|
+| ✅ S-4 | F-1 | Correlate the `r` CTE per submission with its own benchmark's scenarios, in the four loaders that read submissions; rerun the comparison with submissions of several benchmarks. | robustness | Low | `fix(backend): load a submission's results only for the scenarios of its own benchmark.` | 886cc20c | - | - |
+| ✅ S-5 | F-2 | Integration tests for unknown test and scenario IDs of a known submission. | test-coverage | Low | `test(backend): cover unknown test and scenario IDs of a known submission.` | 886cc20c | - | - |
+| ✅ S-6 | F-3, F-4 | `findResults` returns `readonly ResultRow[]` and freezes `sources.results` and its indexed arrays; a unit spec that a change after the first lookup throws. | robustness | Low | `refactor(backend): keep the loaded results and their index read-only.` | 886cc20c | - | - |
+| ✅ S-7 | F-5 | Narrow the sources' types to arrays without `null`; drop the `?? { … }` fallbacks, `findResults`' null check and `checkValidity`'s `?.`. | type-hints | Low | `refactor(backend): type the loaded sources as arrays without nulls.` | 886cc20c | S-6 | - |
+| ✅ S-8 | F-6 | One private method builds the shared CTEs and columns of the four loaders that read submissions. | design | Low | `refactor(backend): share the CTEs of the aggregator's loaders.` | 886cc20c | S-4 | - |
+| ✅ S-9 | F-7 | `compare.sh`'s header says that it adds a suite and where it leaves the statements; `statements.py`'s results CTE follows S-4. | docs | Low | `docs(plans): say what compare.sh writes.` | 886cc20c | - | - |
+| ✅ S-10 | F-8 | A per-array index for `findField`, `findScenario`, `findTest`, `findSubmission`, `findBenchmark`, as for the results; measured before and after. | performance | Low | `perf(backend): look up the definitions the aggregator scores by ID instead of scanning them.` | 886cc20c | S-6 | - |
 
 ## 12. Change inventory
 
