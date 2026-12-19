@@ -196,16 +196,16 @@ export class AggregatorService extends Service {
   ): Promise<SubmissionScenarioScoreSources> {
     logger.trace('loadSubmissionScenarioScoreSources', { submissionId, scenarioIds })
     this.sql = SqlService.getInstance()
-    // load relevant sources (relevant means: referenced from scenarioId)
+    // load relevant sources (relevant means: referenced from scenarioId), each table on its own (see
+    // loadLeaderboardSources)
     const [sources] = await this.sql.query<SubmissionScenarioScoreSources>`
+      WITH sc AS (SELECT * FROM scenarios WHERE id = ANY(${scenarioIds})),
+      f AS (SELECT * FROM fields WHERE id IN (SELECT unnest(field_ids) FROM sc)),
+      r AS (SELECT * FROM results WHERE submission_id = ${submissionId} AND scenario_id IN (SELECT id FROM sc))
       SELECT
-        json_agg(DISTINCT to_jsonb(scenarios)) AS scenarios,
-        json_agg(DISTINCT to_jsonb(fields)) AS fields,
-        json_agg(DISTINCT to_jsonb(results)) AS results
-      FROM scenarios
-      LEFT JOIN fields ON fields.id = ANY(scenarios.field_ids)
-      LEFT JOIN results ON results.scenario_id = scenarios.id AND results.submission_id = ${submissionId}
-      WHERE scenarios.id = ANY(${scenarioIds})
+        COALESCE((SELECT json_agg(to_jsonb(sc) ORDER BY to_jsonb(sc)) FROM sc), '[]') AS scenarios,
+        COALESCE((SELECT json_agg(to_jsonb(f) ORDER BY to_jsonb(f)) FROM f), '[]') AS fields,
+        COALESCE((SELECT json_agg(to_jsonb(r) ORDER BY to_jsonb(r)) FROM r), '[]') AS results
     `
     return sources ?? ({ scenarios: [], fields: [], results: [] } satisfies SubmissionScenarioScoreSources)
   }
@@ -215,18 +215,21 @@ export class AggregatorService extends Service {
    */
   async loadSubmissionTestScoreSources(submissionId: string, testIds: string[]): Promise<SubmissionTestScoreSources> {
     this.sql = SqlService.getInstance()
-    // load relevant sources (relevant means: referenced from testId)
+    // load relevant sources (relevant means: referenced from testId), each table on its own (see
+    // loadLeaderboardSources)
     const [sources] = await this.sql.query<SubmissionTestScoreSources>`
+      WITH t AS (SELECT * FROM tests WHERE id = ANY(${testIds})),
+      sc AS (SELECT * FROM scenarios WHERE id IN (SELECT unnest(scenario_ids) FROM t)),
+      f AS (
+        SELECT * FROM fields
+        WHERE id IN (SELECT unnest(field_ids) FROM sc UNION SELECT unnest(field_ids) FROM t)
+      ),
+      r AS (SELECT * FROM results WHERE submission_id = ${submissionId} AND scenario_id IN (SELECT id FROM sc))
       SELECT
-        json_agg(DISTINCT to_jsonb(tests)) AS tests,
-        json_agg(DISTINCT to_jsonb(scenarios)) AS scenarios,
-        json_agg(DISTINCT to_jsonb(fields)) AS fields,
-        json_agg(DISTINCT to_jsonb(results)) AS results
-      FROM tests
-      LEFT JOIN scenarios ON scenarios.id = ANY(tests.scenario_ids)
-      LEFT JOIN fields ON fields.id = ANY(scenarios.field_ids || tests.field_ids)
-      LEFT JOIN results ON results.scenario_id = scenarios.id AND results.submission_id = ${submissionId}
-      WHERE tests.id = ANY(${testIds})
+        COALESCE((SELECT json_agg(to_jsonb(t) ORDER BY to_jsonb(t)) FROM t), '[]') AS tests,
+        COALESCE((SELECT json_agg(to_jsonb(sc) ORDER BY to_jsonb(sc)) FROM sc), '[]') AS scenarios,
+        COALESCE((SELECT json_agg(to_jsonb(f) ORDER BY to_jsonb(f)) FROM f), '[]') AS fields,
+        COALESCE((SELECT json_agg(to_jsonb(r) ORDER BY to_jsonb(r)) FROM r), '[]') AS results
     `
     return (
       sources ??
@@ -249,21 +252,28 @@ export class AggregatorService extends Service {
     // IMPORTANT: Do not shortcut to "reference tests from submission directly",
     // since submission might be for fewer tests than required by benchmark
     // definition for correct aggregation of submission score.
+    // Each table on its own, see loadLeaderboardSources.
     const [sources] = await this.sql.query<SubmissionScoreSources>`
+      WITH s AS (SELECT * FROM submissions WHERE id = ANY(${submissionIds})),
+      b AS (SELECT * FROM benchmarks WHERE id IN (SELECT benchmark_id FROM s)),
+      t AS (SELECT * FROM tests WHERE id IN (SELECT unnest(test_ids) FROM b)),
+      sc AS (SELECT * FROM scenarios WHERE id IN (SELECT unnest(scenario_ids) FROM t)),
+      f AS (
+        SELECT * FROM fields
+        WHERE id IN (
+          SELECT unnest(field_ids) FROM sc
+          UNION SELECT unnest(field_ids) FROM t
+          UNION SELECT unnest(field_ids) FROM b
+        )
+      ),
+      r AS (SELECT * FROM results WHERE submission_id IN (SELECT id FROM s) AND scenario_id IN (SELECT id FROM sc))
       SELECT
-        json_agg(DISTINCT to_jsonb(submissions)) AS submissions,
-        json_agg(DISTINCT to_jsonb(benchmarks)) AS benchmarks,
-        json_agg(DISTINCT to_jsonb(tests)) AS tests,
-        json_agg(DISTINCT to_jsonb(scenarios)) AS scenarios,
-        json_agg(DISTINCT to_jsonb(fields)) AS fields,
-        json_agg(DISTINCT to_jsonb(results)) AS results
-      FROM submissions
-      LEFT JOIN benchmarks ON benchmarks.id = submissions.benchmark_id
-      LEFT JOIN tests ON tests.id = ANY(benchmarks.test_ids)
-      LEFT JOIN scenarios ON scenarios.id = ANY(tests.scenario_ids)
-      LEFT JOIN fields ON fields.id = ANY(scenarios.field_ids || tests.field_ids || benchmarks.field_ids)
-      LEFT JOIN results ON results.scenario_id = scenarios.id AND results.submission_id = submissions.id
-      WHERE submissions.id = ANY(${submissionIds})
+        COALESCE((SELECT json_agg(to_jsonb(s) ORDER BY to_jsonb(s)) FROM s), '[]') AS submissions,
+        COALESCE((SELECT json_agg(to_jsonb(b) ORDER BY to_jsonb(b)) FROM b), '[]') AS benchmarks,
+        COALESCE((SELECT json_agg(to_jsonb(t) ORDER BY to_jsonb(t)) FROM t), '[]') AS tests,
+        COALESCE((SELECT json_agg(to_jsonb(sc) ORDER BY to_jsonb(sc)) FROM sc), '[]') AS scenarios,
+        COALESCE((SELECT json_agg(to_jsonb(f) ORDER BY to_jsonb(f)) FROM f), '[]') AS fields,
+        COALESCE((SELECT json_agg(to_jsonb(r) ORDER BY to_jsonb(r)) FROM r), '[]') AS results
     `
     return (
       sources ??
@@ -284,21 +294,31 @@ export class AggregatorService extends Service {
   async loadLeaderboardSources(benchmarkIds: string[]): Promise<SubmissionScoreSources> {
     this.sql = SqlService.getInstance()
     // load relevant sources (relevant means: referenced from benchmark)
+    // Each table is loaded on its own, in one CTE filtered by the IDs of its parent CTE, instead of joining them:
+    // joins would multiply the rows (submissions x scenarios x fields x results), see issue #772. `IN (subquery)`
+    // returns every row once, so no DISTINCT is needed. Each array is ordered by its JSON value, the order
+    // `json_agg(DISTINCT ...)` gave before (leaderboard ties and campaign tops depend on it), and is `[]` when empty.
     const [sources] = await this.sql.query<SubmissionScoreSources>`
+      WITH b AS (SELECT * FROM benchmarks WHERE id = ANY(${benchmarkIds})),
+      s AS (SELECT * FROM submissions WHERE benchmark_id IN (SELECT id FROM b) AND published = true),
+      t AS (SELECT * FROM tests WHERE id IN (SELECT unnest(test_ids) FROM b)),
+      sc AS (SELECT * FROM scenarios WHERE id IN (SELECT unnest(scenario_ids) FROM t)),
+      f AS (
+        SELECT * FROM fields
+        WHERE id IN (
+          SELECT unnest(field_ids) FROM sc
+          UNION SELECT unnest(field_ids) FROM t
+          UNION SELECT unnest(field_ids) FROM b
+        )
+      ),
+      r AS (SELECT * FROM results WHERE submission_id IN (SELECT id FROM s) AND scenario_id IN (SELECT id FROM sc))
       SELECT
-        json_agg(DISTINCT to_jsonb(benchmarks)) AS benchmarks,
-        json_agg(DISTINCT to_jsonb(submissions)) AS submissions,
-        json_agg(DISTINCT to_jsonb(tests)) AS tests,
-        json_agg(DISTINCT to_jsonb(scenarios)) AS scenarios,
-        json_agg(DISTINCT to_jsonb(fields)) AS fields,
-        json_agg(DISTINCT to_jsonb(results)) AS results
-      FROM benchmarks
-      LEFT JOIN submissions ON submissions.benchmark_id = benchmarks.id AND submissions.published = true
-      LEFT JOIN tests ON tests.id = ANY(benchmarks.test_ids)
-      LEFT JOIN scenarios ON scenarios.id = ANY(tests.scenario_ids)
-      LEFT JOIN fields ON fields.id = ANY(scenarios.field_ids || tests.field_ids || benchmarks.field_ids)
-      LEFT JOIN results ON results.scenario_id = scenarios.id AND results.submission_id = submissions.id
-      WHERE benchmarks.id = ANY(${benchmarkIds})
+        COALESCE((SELECT json_agg(to_jsonb(b) ORDER BY to_jsonb(b)) FROM b), '[]') AS benchmarks,
+        COALESCE((SELECT json_agg(to_jsonb(s) ORDER BY to_jsonb(s)) FROM s), '[]') AS submissions,
+        COALESCE((SELECT json_agg(to_jsonb(t) ORDER BY to_jsonb(t)) FROM t), '[]') AS tests,
+        COALESCE((SELECT json_agg(to_jsonb(sc) ORDER BY to_jsonb(sc)) FROM sc), '[]') AS scenarios,
+        COALESCE((SELECT json_agg(to_jsonb(f) ORDER BY to_jsonb(f)) FROM f), '[]') AS fields,
+        COALESCE((SELECT json_agg(to_jsonb(r) ORDER BY to_jsonb(r)) FROM r), '[]') AS results
     `
     return (
       sources ??
@@ -318,22 +338,30 @@ export class AggregatorService extends Service {
    */
   async loadCampaignItemOverviewSources(benchmarkIds: string[]): Promise<SubmissionScoreSources> {
     this.sql = SqlService.getInstance()
-    // load relevant sources (relevant means: referenced from benchmark)
+    // load relevant sources (relevant means: referenced from benchmark), each table on its own (see
+    // loadLeaderboardSources)
     const [sources] = await this.sql.query<SubmissionScoreSources>`
+      WITH b AS (SELECT * FROM benchmarks WHERE id = ANY(${benchmarkIds})),
+      s AS (SELECT * FROM submissions WHERE benchmark_id IN (SELECT id FROM b) AND published = true),
+      t AS (SELECT * FROM tests WHERE id IN (SELECT unnest(test_ids) FROM b)),
+      sc AS (SELECT * FROM scenarios WHERE id IN (SELECT unnest(scenario_ids) FROM t)),
+      f AS (
+        SELECT * FROM fields
+        WHERE id IN (
+          SELECT unnest(field_ids) FROM sc
+          UNION SELECT unnest(field_ids) FROM t
+          UNION SELECT unnest(field_ids) FROM b
+          UNION SELECT unnest(campaign_field_ids) FROM b
+        )
+      ),
+      r AS (SELECT * FROM results WHERE submission_id IN (SELECT id FROM s) AND scenario_id IN (SELECT id FROM sc))
       SELECT
-        json_agg(DISTINCT to_jsonb(benchmarks)) AS benchmarks,
-        json_agg(DISTINCT to_jsonb(submissions)) AS submissions,
-        json_agg(DISTINCT to_jsonb(tests)) AS tests,
-        json_agg(DISTINCT to_jsonb(scenarios)) AS scenarios,
-        json_agg(DISTINCT to_jsonb(fields)) AS fields,
-        json_agg(DISTINCT to_jsonb(results)) AS results
-      FROM benchmarks
-      LEFT JOIN submissions ON submissions.benchmark_id = benchmarks.id AND submissions.published = true
-      LEFT JOIN tests ON tests.id = ANY(benchmarks.test_ids)
-      LEFT JOIN scenarios ON scenarios.id = ANY(tests.scenario_ids)
-      LEFT JOIN fields ON fields.id = ANY(scenarios.field_ids || tests.field_ids || benchmarks.field_ids || benchmarks.campaign_field_ids)
-      LEFT JOIN results ON results.scenario_id = scenarios.id AND results.submission_id = submissions.id
-      WHERE benchmarks.id = ANY(${benchmarkIds})
+        COALESCE((SELECT json_agg(to_jsonb(b) ORDER BY to_jsonb(b)) FROM b), '[]') AS benchmarks,
+        COALESCE((SELECT json_agg(to_jsonb(s) ORDER BY to_jsonb(s)) FROM s), '[]') AS submissions,
+        COALESCE((SELECT json_agg(to_jsonb(t) ORDER BY to_jsonb(t)) FROM t), '[]') AS tests,
+        COALESCE((SELECT json_agg(to_jsonb(sc) ORDER BY to_jsonb(sc)) FROM sc), '[]') AS scenarios,
+        COALESCE((SELECT json_agg(to_jsonb(f) ORDER BY to_jsonb(f)) FROM f), '[]') AS fields,
+        COALESCE((SELECT json_agg(to_jsonb(r) ORDER BY to_jsonb(r)) FROM r), '[]') AS results
     `
     return (
       sources ??
@@ -353,24 +381,32 @@ export class AggregatorService extends Service {
    */
   async loadCampaignOverviewSources(suiteIds: string[]): Promise<CampaignOverviewSources> {
     this.sql = SqlService.getInstance()
-    // load relevant sources (relevant means: referenced from benchmark)
+    // load relevant sources (relevant means: referenced from suite), each table on its own (see
+    // loadLeaderboardSources)
     const [sources] = await this.sql.query<CampaignOverviewSources>`
+      WITH su AS (SELECT * FROM suites WHERE id = ANY(${suiteIds})),
+      b AS (SELECT * FROM benchmarks WHERE id IN (SELECT unnest(benchmark_ids) FROM su)),
+      s AS (SELECT * FROM submissions WHERE benchmark_id IN (SELECT id FROM b) AND published = true),
+      t AS (SELECT * FROM tests WHERE id IN (SELECT unnest(test_ids) FROM b)),
+      sc AS (SELECT * FROM scenarios WHERE id IN (SELECT unnest(scenario_ids) FROM t)),
+      f AS (
+        SELECT * FROM fields
+        WHERE id IN (
+          SELECT unnest(field_ids) FROM sc
+          UNION SELECT unnest(field_ids) FROM t
+          UNION SELECT unnest(field_ids) FROM b
+          UNION SELECT unnest(campaign_field_ids) FROM b
+        )
+      ),
+      r AS (SELECT * FROM results WHERE submission_id IN (SELECT id FROM s) AND scenario_id IN (SELECT id FROM sc))
       SELECT
-        json_agg(DISTINCT to_jsonb(suites)) AS suites,
-        json_agg(DISTINCT to_jsonb(benchmarks)) AS benchmarks,
-        json_agg(DISTINCT to_jsonb(submissions)) AS submissions,
-        json_agg(DISTINCT to_jsonb(tests)) AS tests,
-        json_agg(DISTINCT to_jsonb(scenarios)) AS scenarios,
-        json_agg(DISTINCT to_jsonb(fields)) AS fields,
-        json_agg(DISTINCT to_jsonb(results)) AS results
-      FROM suites
-      LEFT JOIN benchmarks ON benchmarks.id = ANY(suites.benchmark_ids)
-      LEFT JOIN submissions ON submissions.benchmark_id = benchmarks.id AND submissions.published = true
-      LEFT JOIN tests ON tests.id = ANY(benchmarks.test_ids)
-      LEFT JOIN scenarios ON scenarios.id = ANY(tests.scenario_ids)
-      LEFT JOIN fields ON fields.id = ANY(scenarios.field_ids || tests.field_ids || benchmarks.field_ids || benchmarks.campaign_field_ids)
-      LEFT JOIN results ON results.scenario_id = scenarios.id AND results.submission_id = submissions.id
-      WHERE suites.id = ANY(${suiteIds})
+        COALESCE((SELECT json_agg(to_jsonb(su) ORDER BY to_jsonb(su)) FROM su), '[]') AS suites,
+        COALESCE((SELECT json_agg(to_jsonb(b) ORDER BY to_jsonb(b)) FROM b), '[]') AS benchmarks,
+        COALESCE((SELECT json_agg(to_jsonb(s) ORDER BY to_jsonb(s)) FROM s), '[]') AS submissions,
+        COALESCE((SELECT json_agg(to_jsonb(t) ORDER BY to_jsonb(t)) FROM t), '[]') AS tests,
+        COALESCE((SELECT json_agg(to_jsonb(sc) ORDER BY to_jsonb(sc)) FROM sc), '[]') AS scenarios,
+        COALESCE((SELECT json_agg(to_jsonb(f) ORDER BY to_jsonb(f)) FROM f), '[]') AS fields,
+        COALESCE((SELECT json_agg(to_jsonb(r) ORDER BY to_jsonb(r)) FROM r), '[]') AS results
     `
     return (
       sources ??

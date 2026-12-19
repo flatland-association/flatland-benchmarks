@@ -435,6 +435,51 @@ describe.sequential('Results controller', () => {
     expect(res.body.body.at(0)?.items.every((scoring) => scoring.scorings === null)).toBeTruthy()
   })
 
+  // unknown IDs load empty sources (issue #772), so the boards are empty instead of failing
+  describe('should return empty boards for unknown IDs', () => {
+    const unknownId = '00000000-0000-0000-0000-00000000dead'
+
+    test('benchmark leaderboard', async () => {
+      const res = await controller.testGet(
+        '/results/benchmarks/:benchmark_ids',
+        { params: { benchmark_ids: unknownId } },
+        testUserJwt,
+      )
+      assertApiResponse(res)
+      expect(res.body.body).toEqual([{ benchmark_id: unknownId, items: [] }])
+    })
+
+    test('test leaderboard', async () => {
+      const res = await controller.testGet(
+        '/results/benchmarks/:benchmark_id/tests/:test_ids',
+        { params: { benchmark_id: unknownId, test_ids: unknownId } },
+        testUserJwt,
+      )
+      assertApiResponse(res)
+      expect(res.body.body).toEqual([{ benchmark_id: unknownId, test_id: unknownId, items: [] }])
+    })
+
+    test('campaign item board', async () => {
+      const res = await controller.testGet(
+        '/results/campaign-items/:benchmark_ids',
+        { params: { benchmark_ids: unknownId } },
+        testUserJwt,
+      )
+      assertApiResponse(res)
+      expect(res.body.body).toEqual([{ benchmark_id: unknownId, items: [], scorings: [] }])
+    })
+
+    test('campaign leaderboard', async () => {
+      const res = await controller.testGet(
+        '/results/campaigns/:suite_ids',
+        { params: { suite_ids: unknownId } },
+        testUserJwt,
+      )
+      assertApiResponse(res)
+      expect(res.body.body).toEqual([{ suite_id: unknownId, items: [] }])
+    })
+  })
+
   describe('should return aggregated campaign leaderboard', () => {
     let overview: CampaignOverview | undefined
 
