@@ -3,6 +3,20 @@
 All notable changes will be documented in this file, updated by [release-please](https://github.com/googleapis/release-please) based on [Conventional Commit messages](https://www.conventionalcommits.org/en/v1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.22.1](https://github.com/flatland-association/flatland-benchmarks/compare/v0.22.0...v0.22.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **backend:** load a submission's results only for its own benchmark, and index and type the loaded sources. ([886cc20](https://github.com/flatland-association/flatland-benchmarks/commit/886cc20cb72edd9d99b1cf19014f4d2969af400d))
+
+
+### Performance Improvements
+
+* **backend:** load leaderboards, scores and upload checks per table instead of one joined product ([f5810bd](https://github.com/flatland-association/flatland-benchmarks/commit/f5810bdfb57fb2c1edee66daccb594777a25a673))
+* **backend:** load the references of uploaded results per table instead of one joined product. ([ac05da4](https://github.com/flatland-association/flatland-benchmarks/commit/ac05da47af37ad9d97f43cb4a0a8420855dc003d))
+* **backend:** look up a scenario's results by key instead of scanning all results. ([f130ae0](https://github.com/flatland-association/flatland-benchmarks/commit/f130ae02e30de0926b8f8f98d532349fb28c1735))
+
 ## [0.22.0](https://github.com/flatland-association/flatland-benchmarks/compare/v0.21.0...v0.22.0) (2026-12-18)
 
 
