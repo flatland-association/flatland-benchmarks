@@ -202,6 +202,91 @@ describe('Aggregator Service', () => {
     })
   })
 
+  describe('finds the results of a submission for a scenario', () => {
+    const result = (submission_id: string, scenario_id: string, key: string, value: number) => ({
+      submission_id,
+      scenario_id,
+      test_id: 't',
+      key,
+      value,
+    })
+    const results = [
+      result('sub-1', 'sc-1', 'a', 1),
+      result('sub-2', 'sc-1', 'a', 2),
+      result('sub-1', 'sc-2', 'a', 3),
+      result('sub-1', 'sc-1', 'b', 4),
+    ]
+
+    test.each([
+      { submissionId: 'sub-1', scenarioId: 'sc-1', values: [1, 4] },
+      { submissionId: 'sub-2', scenarioId: 'sc-1', values: [2] },
+      { submissionId: 'sub-1', scenarioId: 'sc-2', values: [3] },
+      { submissionId: 'sub-2', scenarioId: 'sc-2', values: [] },
+    ])('$submissionId, $scenarioId: $values, in source order', (testCase) => {
+      const aggregator = AggregatorService.getInstance()
+      // the same as scanning all results, which the lookup replaces
+      const scanned = results.filter(
+        (r) => r.submission_id === testCase.submissionId && r.scenario_id === testCase.scenarioId,
+      )
+      const found = aggregator.findResults({ results }, testCase.submissionId, testCase.scenarioId)
+      expect(found).toEqual(scanned)
+      expect(found.map((r) => r.value)).toEqual(testCase.values)
+    })
+
+    test('per results array', () => {
+      const aggregator = AggregatorService.getInstance()
+      expect(aggregator.findResults({ results }, 'sub-1', 'sc-2')).toHaveLength(1)
+      // another array (another request's sources) gets its own index
+      expect(aggregator.findResults({ results: [result('sub-1', 'sc-2', 'a', 5)] }, 'sub-1', 'sc-2')).toEqual([
+        result('sub-1', 'sc-2', 'a', 5),
+      ])
+    })
+
+    test('read-only once indexed', () => {
+      const aggregator = AggregatorService.getInstance()
+      const own = [result('sub-1', 'sc-1', 'a', 1)]
+      const found = aggregator.findResults({ results: own }, 'sub-1', 'sc-1')
+      // a change after the first lookup throws instead of leaving the index stale
+      expect(() => own.push(result('sub-1', 'sc-1', 'b', 2))).toThrow(TypeError)
+      // nor can a caller change what later lookups return
+      expect(() => (found as typeof own).push(result('sub-1', 'sc-1', 'b', 2))).toThrow(TypeError)
+      expect(aggregator.findResults({ results: own }, 'sub-1', 'sc-1')).toEqual([result('sub-1', 'sc-1', 'a', 1)])
+    })
+  })
+
+  describe('finds definitions by ID', () => {
+    const fields = [
+      { id: 'f-1', key: 'a', description: '', agg_func: null, agg_fields: null, agg_weights: null, agg_lateral: false },
+      { id: 'f-2', key: 'b', description: '', agg_func: null, agg_fields: null, agg_weights: null, agg_lateral: false },
+      {
+        id: 'f-1',
+        key: 'duplicate',
+        description: '',
+        agg_func: null,
+        agg_fields: null,
+        agg_weights: null,
+        agg_lateral: false,
+      },
+    ] as FieldDefinitionRow[]
+
+    test.each([
+      { fieldId: 'f-1', key: 'a' },
+      { fieldId: 'f-2', key: 'b' },
+      { fieldId: 'f-3', key: undefined },
+    ])('$fieldId: the first match, as a scan would find it', (testCase) => {
+      const aggregator = AggregatorService.getInstance()
+      expect(aggregator.findField({ fields }, testCase.fieldId)).toBe(fields.find((f) => f.id === testCase.fieldId))
+      expect(aggregator.findField({ fields }, testCase.fieldId)?.key).toBe(testCase.key)
+    })
+
+    test('read-only once indexed', () => {
+      const aggregator = AggregatorService.getInstance()
+      const own = [{ ...fields[0] }]
+      aggregator.findField({ fields: own }, 'f-1')
+      expect(() => own.push({ ...fields[1] })).toThrow(TypeError)
+    })
+  })
+
   test('calculate submission score correctly with only selected tests and agg_fields present in the benchmark definition', () => {
     const sources = {
       submissions: [
@@ -599,7 +684,6 @@ describe('Aggregator Service', () => {
           scenario_id: '5a60713d-01f2-4d32-9867-21904629e254',
           submission_id: 'c3ce1c1c-f1ca-4ab4-8da9-b6dc43c588d0',
         },
-        null,
       ],
     } as SubmissionScoreSources
     const submissionId = 'c3ce1c1c-f1ca-4ab4-8da9-b6dc43c588d0'
