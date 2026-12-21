@@ -1,3 +1,6 @@
+import { context, trace } from '@opentelemetry/api'
+import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks'
+import { TracerProvider } from '@opentelemetry/sdk-trace'
 import ansiStyles from 'ansi-styles'
 import { afterAll, beforeAll, beforeEach, describe, expect, MockInstance, test, vi } from 'vitest'
 import { cliOptions } from '../config/command-line.mjs'
@@ -180,6 +183,45 @@ describe('Logger', () => {
     if (testCase.expects?.noMatch) {
       expect(stdoutOutput).not.toMatch(testCase.expects.noMatch)
     }
+  })
+})
+
+describe('Logger trace fields', () => {
+  let stdoutMock: MockInstance
+  let stdoutOutput = ''
+
+  beforeAll(() => {
+    stdoutMock = vi.spyOn(process.stdout, 'write').mockImplementation((val) => {
+      stdoutOutput += val as string
+      return true
+    })
+    context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable())
+    trace.setGlobalTracerProvider(new TracerProvider())
+  })
+
+  afterAll(() => {
+    stdoutMock.mockReset()
+    trace.disable()
+    context.disable()
+  })
+
+  beforeEach(() => {
+    stdoutOutput = ''
+    Logger.setOptions({})
+  })
+
+  test('should add the active span IDs after the category', () => {
+    trace.getTracer('test').startActiveSpan('request', (span) => {
+      new Logger('logger-unit-test').info('logged-message')
+      const { traceId, spanId } = span.spanContext()
+      expect(stdoutOutput).toContain(`[logger-unit-test] trace_id=${traceId} span_id=${spanId}: [ 'logged-message' ]`)
+      span.end()
+    })
+  })
+
+  test('should leave the line as before outside a span', () => {
+    new Logger('logger-unit-test').info('logged-message')
+    expect(stdoutOutput).toContain("[logger-unit-test]: [ 'logged-message' ]")
   })
 })
 

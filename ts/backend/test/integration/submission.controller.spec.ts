@@ -8,6 +8,7 @@ import { SubmissionController } from '../../src/app/features/controller/submissi
 import { Logger } from '../../src/app/features/logger/logger.mjs'
 import { CeleryService, TaskNotConfirmedError } from '../../src/app/features/services/celery-client-service.mjs'
 import { SqlService } from '../../src/app/features/services/sql-service.mjs'
+import { traceSubmissions } from '../../src/app/features/telemetry/telemetry.mjs'
 import {
   assertApiResponse,
   ControllerTestAdapter,
@@ -20,6 +21,14 @@ import {
 import { getTestConfig } from './setup.mjs'
 
 Logger.setOptions({ '--log-level': 'OFF' })
+
+// as if the backend ran with OpenTelemetry (src/instrumentation/instrumentation.mts): the handlers then look up the
+// suite and mark the span, which is checked through the mocked traceSubmissions
+vi.mock('../../src/app/features/telemetry/telemetry.mjs', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../src/app/features/telemetry/telemetry.mjs')>()),
+  isTracing: () => true,
+  traceSubmissions: vi.fn(),
+}))
 
 const testSubmission: StripId<SubmissionRow> = {
   benchmark_id: '20ccc7c1-034c-4880-8946-bffc3fed1359',
@@ -134,6 +143,19 @@ describe.sequential('Submission controller', () => {
     assertApiResponse(res)
     submissionUuid = res.body.body.id
     expect(celeryMock).toHaveBeenCalledTimes(0)
+  })
+
+  test('should mark the span with the submission, its benchmark and its suite', async () => {
+    vi.mocked(traceSubmissions).mockClear()
+    for (const path of ['/submissions', '/submissions/skip_enqueue'] as const) {
+      const res = await controller.testPost(path, { body: testSubmission }, testUserJwt)
+      assertApiResponse(res)
+      // the suite holding the benchmark (ts/backend/src/migration/data/V13.5__demo_data_suite.sql)
+      expect(traceSubmissions).toHaveBeenCalledWith(res.body.body.id, {
+        benchmarkId: testSubmission.benchmark_id,
+        suiteId: '845e4cff-cf74-4382-9829-0facf11c5794',
+      })
+    }
   })
 
   test('should allow post submissions with tags', async () => {

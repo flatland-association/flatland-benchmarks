@@ -8,6 +8,11 @@ await esbuild.build({
   // esbuild does not inspect tsconfig.json "files" to determine entryPoints
   // nor "outDir" to determine outfile, hence, define them here
   // https://esbuild.github.io/content-types/#tsconfig-json
-  entryPoints: ['src/app/main.mts'],
-  outfile: '../../out-tsc/backend/main.min.mjs',
+  // the app, and the OpenTelemetry instrumentation loaded before it with `node --import` (src/instrumentation/)
+  entryPoints: {
+    'main.min': 'src/app/main.mts',
+    instrumentation: 'src/instrumentation/instrumentation.mts',
+  },
+  outdir: '../../out-tsc/backend',
+  outExtension: { '.js': '.mjs' },
 })

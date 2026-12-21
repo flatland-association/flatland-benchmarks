@@ -7,6 +7,7 @@ import { Logger } from '../logger/logger.mjs'
 import { AuthService } from '../services/auth-service.mjs'
 import { CeleryService, TaskNotConfirmedError } from '../services/celery-client-service.mjs'
 import { SqlService } from '../services/sql-service.mjs'
+import { isTracing, traceSubmissions } from '../telemetry/telemetry.mjs'
 import { ControllerError } from './controller-utils.mjs'
 import { Controller, GetHandler, PatchHandler, PostHandler } from './controller.mjs'
 import { isAdmin, isSubmitter, redactSubmissions } from './submission-access.mjs'
@@ -186,6 +187,12 @@ export class SubmissionController extends Controller {
       )
     `
     })
+    // every submission, also OFFLINE-only ones, so the "FAB: evaluations" dashboard lists it with its frontend link;
+    // the suite only when traced, as it costs a query
+    if (isTracing()) {
+      const suiteId = await this.findSuiteId(req.body.benchmark_id, sql)
+      traceSubmissions(id, { benchmarkId: req.body.benchmark_id, suiteId })
+    }
     // get tests
     const tests = await sql.query<TestDefinitionRow>`
         SELECT * FROM tests
@@ -208,7 +215,10 @@ export class SubmissionController extends Controller {
       } else {
         queue = req.body.benchmark_id as string
       }
-      logger.info(`Sending task ${id} for tests ${payload.tests.join(', ')} to celery into queue ${queue}.`)
+      // the ID as a field, so the line is found by it in the central logs (observability/LABELS.md)
+      logger.info(
+        `Sending task submission_id=${id} for tests ${payload.tests.join(', ')} to celery into queue ${queue}.`,
+      )
       // as an object, so the logger redacts the submission data URL, which may carry credentials
       logger.debug(`Payload of task ${id}:`, payload)
       try {
@@ -383,6 +393,11 @@ export class SubmissionController extends Controller {
       )
     `
     })
+    // as in postSubmission: the dashboard lists every submission with its frontend link
+    if (isTracing()) {
+      const suiteId = await this.findSuiteId(req.body.benchmark_id, sql)
+      traceSubmissions(id, { benchmarkId: req.body.benchmark_id, suiteId })
+    }
     logger.info('All tests are offline loop, no celery task sent.')
     this.respond(req, res, { id })
   }
@@ -1154,6 +1169,19 @@ export class SubmissionController extends Controller {
       seen.add(status.submission_id)
     }
     this.respond(req, res, statusRows)
+  }
+
+  /**
+   * The suite holding the benchmark, or `undefined`. Suites keep their benchmarks' IDs (`suites.benchmark_ids`), and
+   * a benchmark belongs to one suite by convention only (CLAUDE.md, #767), so this takes the first match.
+   */
+  private async findSuiteId(benchmarkId: string, sql: SqlService): Promise<string | undefined> {
+    const rows = await sql.query<{ id: string }>`
+      SELECT id FROM suites
+      WHERE ${benchmarkId} = ANY(benchmark_ids)
+      LIMIT 1
+    `
+    return rows[0]?.id
   }
 
   private async isDeadlinePassed(benchmarkId: string, sql: SqlService): Promise<boolean> {
