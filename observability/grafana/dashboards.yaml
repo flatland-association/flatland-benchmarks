@@ -1,0 +1,11 @@
+# Loads the dashboards of observability/grafana/dashboards/ (mounted at /var/lib/grafana/dashboards).
+apiVersion: 1
+
+providers:
+  - name: fab
+    folder: FAB
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards

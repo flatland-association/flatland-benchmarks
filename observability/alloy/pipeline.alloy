@@ -1,0 +1,135 @@
+// Shared pipeline for every stage (local compose, Kubernetes, the VM): receives OTLP traces and metrics, derives
+// RED metrics and the service graph from the spans, and writes logs, traces and metrics to the targets named by env:
+//   STAGE                         label `stage` on logs, resource attribute `deployment.environment` on spans
+//   TEMPO_OTLP_ENDPOINT           e.g. tempo:4317 (OTLP/gRPC, no TLS)
+//   PROMETHEUS_REMOTE_WRITE_URL   e.g. http://prometheus:9090/api/v1/write
+//   LOKI_PUSH_URL                 e.g. http://loki:3100/loki/api/v1/push
+// The log sources (sources-docker.alloy or sources-kubernetes.alloy) forward to loki.process.fab.receiver.
+// Labels and fields: LABELS.md.
+
+otelcol.receiver.otlp "default" {
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+  output {
+    traces  = [otelcol.processor.transform.stage.input]
+    metrics = [otelcol.processor.transform.stage.input]
+  }
+}
+
+// Alloy has no resource processor: the resource attribute is set with OTTL
+otelcol.processor.transform "stage" {
+  error_mode = "ignore"
+  trace_statements {
+    context    = "resource"
+    statements = ["set(attributes[\"deployment.environment\"], \"" + sys.env("STAGE") + "\")"]
+  }
+  metric_statements {
+    context    = "resource"
+    statements = ["set(attributes[\"deployment.environment\"], \"" + sys.env("STAGE") + "\")"]
+  }
+  output {
+    traces  = [otelcol.connector.spanmetrics.default.input, otelcol.connector.servicegraph.default.input, otelcol.processor.batch.default.input]
+    metrics = [otelcol.processor.batch.default.input]
+  }
+}
+
+// RED metrics per service and span name: traces_span_metrics_calls_total, traces_span_metrics_duration_milliseconds_*
+otelcol.connector.spanmetrics "default" {
+  dimension {
+    name = "http.response.status_code"
+  }
+  dimension {
+    name = "deployment.environment"
+  }
+  histogram {
+    unit = "ms"
+    explicit {
+      buckets = ["5ms", "25ms", "100ms", "500ms", "1s", "5s", "30s", "2m", "10m", "1h"]
+    }
+  }
+  namespace = "traces.span.metrics"
+  output {
+    metrics = [otelcol.processor.batch.default.input]
+  }
+}
+
+// edges between services (backend -> broker -> orchestrator) for Grafana's service map
+otelcol.connector.servicegraph "default" {
+  dimensions = ["deployment.environment"]
+  output {
+    metrics = [otelcol.processor.batch.default.input]
+  }
+}
+
+otelcol.processor.batch "default" {
+  output {
+    traces  = [otelcol.exporter.otlp.tempo.input]
+    metrics = [otelcol.exporter.prometheus.default.input]
+  }
+}
+
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = sys.env("TEMPO_OTLP_ENDPOINT")
+    tls {
+      insecure = true
+    }
+  }
+}
+
+otelcol.exporter.prometheus "default" {
+  forward_to = [prometheus.remote_write.default.receiver]
+}
+
+prometheus.remote_write "default" {
+  endpoint {
+    url = sys.env("PROMETHEUS_REMOTE_WRITE_URL")
+  }
+  external_labels = {
+    stage = sys.env("STAGE"),
+  }
+}
+
+// trace_id and submission_id from the log line into structured metadata (no labels: unbounded values), so
+// `{stage="local"} | submission_id="..."` and Grafana's trace_id link work. Format: `... trace_id=<32 hex> ...`
+// (backend logger, orchestrators' `submission_id=<id>` log lines).
+loki.process "fab" {
+  stage.regex {
+    expression = "trace_id=(?P<trace_id>[0-9a-f]{32})"
+  }
+  stage.regex {
+    expression = "submission_id=(?P<submission_id>[0-9a-fA-F-]{36})"
+  }
+  // The backend controller's request/response lines (controller.mts: respond, respondError and the handler wrapper):
+  // ["POST /submissions/<id>/statuses: Request",…] (--log-stringify) or [ 'POST …: Request', … ] (without), "…: Response
+  // 200", "…: Error response 500"; logged at DEBUG only (--log-level). The path holds real
+  // IDs (unbounded values): structured metadata only, never a label. Query strings are left out.
+  stage.regex {
+    expression = "\\[ ?[\"'](?P<http_method>[A-Z]+) (?P<http_path>/[^:?\"' ]*)[^:\"']*: (?:Request|(?:Error r|R)esponse (?P<http_status>\\d{3}))"
+  }
+  stage.structured_metadata {
+    values = {
+      trace_id      = "",
+      submission_id = "",
+      http_method   = "",
+      http_path     = "",
+      http_status   = "",
+    }
+  }
+  stage.static_labels {
+    values = {
+      stage = sys.env("STAGE"),
+    }
+  }
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = sys.env("LOKI_PUSH_URL")
+  }
+}

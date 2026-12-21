@@ -222,6 +222,14 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - POSTGRES_DB=${POSTGRES_DB}
       - CUSTOMIZATION=fab
+      # tracing (instrumentation.mts): off unless OTEL_TRACES_EXPORTER is set, e.g. by --env-file .env.observability
+      - OTEL_TRACES_EXPORTER=${OTEL_TRACES_EXPORTER:-none}
+      - OTEL_METRICS_EXPORTER=${OTEL_METRICS_EXPORTER:-none}
+      - OTEL_LOGS_EXPORTER=none
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://alloy:4318
+      - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+      - OTEL_SERVICE_NAME=fab-backend-fab
+      - OTEL_RESOURCE_ATTRIBUTES=deployment.environment=${STAGE:-local}
     depends_on:
       rabbit:
         condition: service_healthy
@@ -468,6 +476,81 @@ services:
       - flatland-benchmarks
 
 
+  # --- observability (profile `observability`, observability/README.md): logs, traces and span metrics of the stack,
+  # with the same Alloy pipeline as the deployed stages. Grafana: http://localhost:${GRAFANA_PORT:-3000}
+  alloy:
+    profiles: [ observability ]
+    image: grafana/alloy:v1.23.0
+    command: [ "run", "--server.http.listen-addr=0.0.0.0:12345", "--storage.path=/var/lib/alloy/data", "/etc/alloy-fab" ]
+    environment:
+      - STAGE=${STAGE:-local}
+      - TEMPO_OTLP_ENDPOINT=tempo:4317
+      - PROMETHEUS_REMOTE_WRITE_URL=http://prometheus:9090/api/v1/write
+      - LOKI_PUSH_URL=http://loki:3100/loki/api/v1/push
+    # a directory of its own: the image's /etc/alloy/config.alloy would be loaded too and clash with pipeline.alloy
+    volumes:
+      - ./observability/alloy/pipeline.alloy:/etc/alloy-fab/pipeline.alloy:ro
+      - ./observability/alloy/sources-docker.alloy:/etc/alloy-fab/sources-docker.alloy:ro
+      - ${COMPUTE_WORKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock:ro
+    ports:
+      # OTLP/HTTP for a backend running on the host (npm run start.*)
+      - ${ALLOY_OTLP_HTTP_PORT:-4318}:4318
+    depends_on: [ loki, tempo, prometheus ]
+    networks:
+      - flatland-benchmarks
+
+  loki:
+    profiles: [ observability ]
+    image: grafana/loki:3.7.11
+    command: [ "-config.file=/etc/loki/loki-local.yaml" ]
+    volumes:
+      - ./observability/loki/loki-local.yaml:/etc/loki/loki-local.yaml:ro
+      - observability-loki:/loki
+    networks:
+      - flatland-benchmarks
+
+  tempo:
+    profiles: [ observability ]
+    image: grafana/tempo:2.10.11
+    command: [ "-config.file=/etc/tempo/tempo-local.yaml" ]
+    volumes:
+      - ./observability/tempo/tempo-local.yaml:/etc/tempo/tempo-local.yaml:ro
+      - observability-tempo:/var/tempo
+    networks:
+      - flatland-benchmarks
+
+  prometheus:
+    profiles: [ observability ]
+    image: prom/prometheus:v3.17.0
+    command: [ "--config.file=/etc/prometheus/prometheus-local.yaml", "--web.enable-remote-write-receiver", "--storage.tsdb.retention.time=7d" ]
+    volumes:
+      - ./observability/prometheus/prometheus-local.yaml:/etc/prometheus/prometheus-local.yaml:ro
+      - observability-prometheus:/prometheus
+    networks:
+      - flatland-benchmarks
+
+  grafana:
+    profiles: [ observability ]
+    image: grafana/grafana:13.3.3
+    environment:
+      - LOKI_URL=http://loki:3100
+      - TEMPO_URL=http://tempo:3200
+      - PROMETHEUS_URL=http://prometheus:9090
+      # local only: no login, everyone is admin
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_AUTH_DISABLE_LOGIN_FORM=true
+      - GF_ANALYTICS_REPORTING_ENABLED=false
+    volumes:
+      - ./observability/grafana/datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
+      - ./observability/grafana/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - ${GRAFANA_PORT:-3000}:3000
+    depends_on: [ loki, tempo, prometheus ]
+    networks:
+      - flatland-benchmarks
+
 networks:
   flatland-benchmarks:
 
@@ -479,3 +562,6 @@ volumes:
   flatland-benchmarks-postgres:
   flatland3-benchmarks-data:
   flatland3-benchmarks-scenarios:
+  observability-loki:
+  observability-tempo:
+  observability-prometheus:

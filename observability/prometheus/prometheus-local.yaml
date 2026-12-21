@@ -1,0 +1,5 @@
+# Local only (compose profile `observability`): no scrapes, Alloy writes the span metrics by remote write
+# (Prometheus started with --web.enable-remote-write-receiver).
+global:
+  evaluation_interval: 30s
+scrape_configs: []
