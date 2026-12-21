@@ -229,7 +229,8 @@ services:
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://alloy:4318
       - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
       - OTEL_SERVICE_NAME=fab-backend-fab
-      - OTEL_RESOURCE_ATTRIBUTES=deployment.environment=${STAGE:-local}
+      # fab.frontend.url: where the "FAB: submissions" dashboard links a submission's page (observability/LABELS.md)
+      - OTEL_RESOURCE_ATTRIBUTES=deployment.environment=${STAGE:-local},fab.frontend.url=${FAB_FRONTEND_URL:-http://localhost}
     depends_on:
       rabbit:
         condition: service_healthy
