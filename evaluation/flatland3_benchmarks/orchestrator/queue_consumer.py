@@ -3,6 +3,7 @@ import json
 import logging
 
 from orchestration_job import trigger_orchestrator_job, _load_orchestration_config
+from telemetry import mark_submission, setup_tracing
 
 logger = logging.getLogger(__name__)
 # based on https://github.com/codalab/codabench/blob/develop/orchestrator/orchestrator.py
@@ -12,7 +13,7 @@ from typing import List
 
 from celery import Celery
 from celery.app.log import TaskFormatter
-from celery.signals import after_setup_task_logger
+from celery.signals import after_setup_task_logger, worker_process_init
 from kubernetes import config
 
 BENCHMARK_ID = os.environ.get("BENCHMARK_ID", "flatland3-evaluation")
@@ -37,10 +38,17 @@ def setup_task_logger(logger, *args, **kwargs):
     handler.setFormatter(tf)
 
 
+@worker_process_init.connect(weak=False)
+def init_tracing(*args, **kwargs):
+  # per worker process: continues the backend's trace from the task message (telemetry.py), off without OTEL_TRACES_EXPORTER
+  setup_tracing()
+
+
 # N.B. name to be used by send_task
 @app.task(name=BENCHMARK_ID, bind=True)
 def queue_consumer(self, submission_data_url: str, tests: List[str] = None, **kwargs):
   submission_id = self.request.id
+  mark_submission(submission_id)
   logger.info(f"// START received message for submission_id={submission_id},tests={tests}")
   config.load_incluster_config()
   _vars = {}

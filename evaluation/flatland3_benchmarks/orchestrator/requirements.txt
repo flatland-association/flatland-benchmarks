@@ -3,6 +3,11 @@ kubernetes==31.0.0
 pandas==2.2.3
 boto3==1.35.49
 python-dotenv==1.2.2
+# tracing, off unless OTEL_TRACES_EXPORTER is set (telemetry.py)
+opentelemetry-api==1.46.2
+opentelemetry-sdk==1.46.2
+opentelemetry-exporter-otlp-proto-http==1.46.2
+opentelemetry-instrumentation-celery==0.67b2
 # DEPENDENCY SWITCH:
 fab-clientlib==0.19.2
 #git+https://github.com/flatland-association/flatland-benchmarks.git@main#subdirectory=fab-clientlib

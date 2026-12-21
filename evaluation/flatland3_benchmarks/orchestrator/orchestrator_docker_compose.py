@@ -12,11 +12,12 @@ from typing import List, Optional
 
 from celery import Celery
 from celery.app.log import TaskFormatter
-from celery.signals import after_setup_task_logger
+from celery.signals import after_setup_task_logger, worker_process_init
 from celery.utils.log import get_task_logger
 
 from orchestrator_common import FlatlandBenchmarksOrchestrator
 from s3_utils import S3_BUCKET, S3_UPLOAD_ROOT, s3_utils
+from telemetry import mark_submission, setup_tracing
 
 logger = get_task_logger(__name__)
 
@@ -51,6 +52,12 @@ SUDO = os.environ.get("SUDO", "true").lower() == "true"
 DATA_VOLUME_MOUNTPATH = os.environ.get("DATA_VOLUME_MOUNTPATH", "/app/data")
 SCENARIOS_VOLUME_MOUNTPATH = os.environ.get("SCENARIOS_VOLUME_MOUNTPATH", "/app/scenarios")
 RAILWAY_ORCHESTRATOR_RUN_LOCAL = os.environ.get("RAILWAY_ORCHESTRATOR_RUN_LOCAL", False)
+
+
+@worker_process_init.connect(weak=False)
+def init_tracing(*args, **kwargs):
+  # per worker process: continues the backend's trace from the task message (telemetry.py), off without OTEL_TRACES_EXPORTER
+  setup_tracing()
 
 
 # https://celery.school/custom-celery-task-logger
@@ -212,6 +219,7 @@ def orchestrator(self,
                  tests: List[str] = None,
                  **kwargs):
   submission_id = self.request.id
+  mark_submission(submission_id)
   aws_endpoint_url = os.environ.get("AWS_ENDPOINT_URL", None)
   aws_access_key_id = os.environ.get("AWS_ACCESS_KEY_ID", None)
   aws_secret_access_key = os.environ.get("AWS_SECRET_ACCESS_KEY", None)

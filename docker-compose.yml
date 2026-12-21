@@ -366,6 +366,12 @@ services:
       # data volumes for scenarios (input to submission image) and trajectories (output to submission image)
       - DATA_VOLUME=${COMPOSE_PROJECT_NAME}_orchestrator-data
       - SCENARIOS_VOLUME=${COMPOSE_PROJECT_NAME}_orchestrator-scenarios
+      # tracing (ai4realnet_orchestrators/telemetry.py): off unless OTEL_TRACES_EXPORTER is set, e.g. by --env-file .env.observability
+      - OTEL_TRACES_EXPORTER=${OTEL_TRACES_EXPORTER:-none}
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://alloy:4318
+      - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+      - OTEL_SERVICE_NAME=ai4realnet-orchestrator-railway
+      - OTEL_RESOURCE_ATTRIBUTES=deployment.environment=${STAGE:-local}
     logging:
       options:
         max-size: "20m"
@@ -426,6 +432,7 @@ services:
       - ./evaluation/flatland3_benchmarks/orchestrator/orchestrator_docker_compose.py:/app/orchestrator.py
       - ./evaluation/flatland3_benchmarks/orchestrator/orchestrator_common.py:/app/orchestrator_common.py
       - ./evaluation/flatland3_benchmarks/orchestrator/s3_utils.py:/app/s3_utils.py
+      - ./evaluation/flatland3_benchmarks/orchestrator/telemetry.py:/app/telemetry.py
       - ./fab-clientlib/:/app/fab-clientlib
       - ./docker/rabbitmq/certs:/cert_rabbitmq
       - flatland3-benchmarks-data:/app/data
@@ -467,6 +474,12 @@ services:
 
       - DATA_VOLUME=${COMPOSE_PROJECT_NAME}_flatland3-benchmarks-data
       - SCENARIOS_VOLUME=${COMPOSE_PROJECT_NAME}_flatland3-benchmarks-scenarios
+      # tracing (telemetry.py): off unless OTEL_TRACES_EXPORTER is set, e.g. by --env-file .env.observability
+      - OTEL_TRACES_EXPORTER=${OTEL_TRACES_EXPORTER:-none}
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://alloy:4318
+      - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+      - OTEL_SERVICE_NAME=flatland3-benchmarks-orchestrator
+      - OTEL_RESOURCE_ATTRIBUTES=deployment.environment=${STAGE:-local}
     logging:
       options:
         max-size: "20m"

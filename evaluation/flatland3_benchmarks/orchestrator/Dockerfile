@@ -26,6 +26,7 @@ FROM deps AS full
 ADD ./orchestrator.py ./orchestrator.py
 ADD ./orchestrator_common.py ./orchestrator_common.py
 ADD ./s3_utils.py ./s3_utils.py
+ADD ./telemetry.py ./telemetry.py
 ADD ./submission_job.yaml ./submission_job.yaml
 ADD ./orchestration_job.py ./orchestration_job.py
 ADD ./orchestration_job.yaml ./orchestration_job.yaml

@@ -24,6 +24,7 @@ from requests_oauthlib import OAuth2Session
 from fab_clientlib import DefaultApi, ApiClient, Configuration, ResultsSubmissionsSubmissionIdTestsTestIdsPostRequest, \
   ResultsSubmissionsSubmissionIdTestsTestIdsPostRequestDataInner, SubmissionsSubmissionIdsStatusesPostRequest
 from s3_utils import s3_utils, download_dir, S3_UPLOAD_ROOT
+from telemetry import scenario_span
 
 logger = logging.getLogger(__name__)
 
@@ -305,7 +306,10 @@ class FlatlandBenchmarksOrchestrator:
       self._post_started(fab, scenario_id, submission_data_url, submission_id, test_id, f"Run submission env_path={self.load_scenario_data(scenario_id)} ")
 
       pkl_path = self.load_scenario_data(scenario_id)
-      ret, termination_cause = self._run_submission_scenario_container(test_id, scenario_id, submission_data_url, pkl_path, **kwargs)
+      # one span per scenario around its container or Job (telemetry.py); the container itself is not traced
+      with scenario_span(submission_id, test_id, scenario_id) as span:
+        ret, termination_cause = self._run_submission_scenario_container(test_id, scenario_id, submission_data_url, pkl_path, **kwargs)
+        span.set_attribute("outcome", "Complete" if termination_cause is None else termination_cause)
       if termination_cause is not None:
         logger.warning(
           f"\\\\ END running submission submission_id={submission_id},test_id={test_id},scenario_id={scenario_id},env_path={self.load_scenario_data(scenario_id)}. {termination_cause}")
