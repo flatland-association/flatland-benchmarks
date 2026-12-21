@@ -10,7 +10,9 @@ services:
     ports:
       - ${POSTGRES_PORT}:5432
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready", "-d", "${POSTGRES_DB}" ]
+      # CMD-SHELL runs only its first string: the old "-d", "${POSTGRES_DB}" items never reached pg_isready, which then
+      # connected as the OS user root ("role root does not exist" every 30s). $$ reads the container's own variables.
+      test: [ "CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\"" ]
       interval: 30s
       timeout: 60s
       retries: 5
