@@ -91,6 +91,18 @@ class DockerComposeFlatlandBenchmarksOrchestrator(FlatlandBenchmarksOrchestrator
     # update image
     args = ["docker", "pull", submission_data_url, ]
     exec_with_logging(args if not SUDO else ["sudo"] + args)
+    # record the submission's Flatland version before the run, as the K8s orchestrator's print-flatland-version init container
+    # does (orchestrator.py, submission_job.yaml): a failure fails the scenario there too
+    args = [
+      "docker", "run", "--rm",
+      "-v", f"{DATA_VOLUME}:{DATA_VOLUME_MOUNTPATH}",
+      "--security-opt=no-new-privileges",
+      submission_data_url,
+      "python", "-c", "import sys, flatland; open(sys.argv[1], 'w').write(flatland.__version__)",
+      f"{DATA_VOLUME_MOUNTPATH}/{subdir}/print-flatland-version.log",
+    ]
+    exec_with_logging(args if not SUDO else ["sudo"] + args)
+
     args = [
              "docker", "run",
              # "--rm",
@@ -161,8 +173,12 @@ class DockerComposeFlatlandBenchmarksOrchestrator(FlatlandBenchmarksOrchestrator
       s3_utils.upload_to_s3(f, relative_upload_key, s3_bucket=self.s3_bucket, s3=self.s3)
     logger.info(f"Deleting {scenario_folder} after uploading s3 {self.s3_bucket}/{S3_UPLOAD_ROOT}/{scenario_folder.relative_to(data_volume)}")
     # a bit hacky: in test_containers_railway, /app/data is mounted as root.
+    # the scenario folder holds folders (serialised_state, event_logs) and files (print-flatland-version.log)
     for d in scenario_folder.iterdir():
-      shutil.rmtree(d)
+      if d.is_dir():
+        shutil.rmtree(d)
+      else:
+        d.unlink()
 
   @staticmethod
   def load_scenario_data(scenario_id: str) -> str:
