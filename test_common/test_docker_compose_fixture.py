@@ -123,3 +123,77 @@ def test_fixture_dumps_logs_and_reraises_on_other_exceptions(mock_docker_compose
     next(gen)
 
   basic.get_logs.assert_called_once()
+
+
+@patch("docker_compose_fixture.DockerCompose")
+def test_fixture_uses_module_profiles(mock_docker_compose_cls, monkeypatch):
+  basic = MagicMock()
+  mock_docker_compose_cls.return_value = basic
+  basic.get_logs.return_value = ("log-out", "log-err")
+  request = types.SimpleNamespace(module=types.SimpleNamespace(PROFILES=["full", "observability"]))
+
+  gen = _test_containers_generator(request, context=".")
+  next(gen)
+
+  assert mock_docker_compose_cls.call_args.kwargs["profiles"] == ["full", "observability"]
+
+
+@patch("docker_compose_fixture.DockerCompose")
+def test_fixture_defaults_to_profile_full(mock_docker_compose_cls):
+  mock_docker_compose_cls.return_value = MagicMock()
+
+  gen = _test_containers_generator(_fake_request(), context=".")
+  next(gen)
+
+  assert mock_docker_compose_cls.call_args.kwargs["profiles"] == ["full"]
+
+
+def _compose_mock(mock_docker_compose_cls, services=("fab-backend", "flyway"), containers=()):
+  basic = MagicMock()
+  mock_docker_compose_cls.return_value = basic
+  basic.get_logs.return_value = ("log-out", "log-err")
+  basic.compose_command_property = ["docker", "compose"]
+  basic._run_command.return_value = types.SimpleNamespace(stdout="\n".join(services).encode())
+  basic.get_containers.return_value = [types.SimpleNamespace(Service=s, State=st, ExitCode=code) for s, st, code in containers]
+  return basic
+
+
+def _run_fixture():
+  gen = _test_containers_generator(_fake_request(), context=".")
+  next(gen)
+  with pytest.raises(StopIteration):
+    next(gen)
+
+
+@patch("docker_compose_fixture.DockerCompose")
+def test_fixture_by_default_downs_a_running_stack_ups_and_downs(mock_docker_compose_cls, monkeypatch):
+  monkeypatch.delenv("KEEP_RUNNING", raising=False)
+  basic = _compose_mock(mock_docker_compose_cls, containers=[("fab-backend", "running", 0), ("flyway", "exited", 0)])
+  _run_fixture()
+  assert basic.stop.call_count == 2
+  basic.start.assert_called_once()
+
+
+@patch("docker_compose_fixture.DockerCompose")
+def test_fixture_keep_running_reuses_a_running_stack(mock_docker_compose_cls, monkeypatch):
+  monkeypatch.setenv("KEEP_RUNNING", "true")
+  basic = _compose_mock(mock_docker_compose_cls, containers=[("fab-backend", "running", 0), ("flyway", "exited", 0)])
+  _run_fixture()
+  basic.stop.assert_not_called()
+  basic.start.assert_not_called()
+
+
+@pytest.mark.parametrize("containers", [
+  [],
+  [("fab-backend", "running", 0)],
+  [("fab-backend", "running", 0), ("flyway", "exited", 1)],
+  [("fab-backend", "exited", 137), ("flyway", "exited", 0)],
+], ids=["down", "service-missing", "setup-failed", "service-exited"])
+@patch("docker_compose_fixture.DockerCompose")
+def test_fixture_keep_running_ups_a_stack_not_fully_up_and_leaves_it_up(mock_docker_compose_cls, monkeypatch, containers):
+  monkeypatch.setenv("KEEP_RUNNING", "true")
+  basic = _compose_mock(mock_docker_compose_cls, containers=containers)
+  _run_fixture()
+  # down once to clear a partial stack before up, never afterwards
+  basic.stop.assert_called_once()
+  basic.start.assert_called_once()
