@@ -1,0 +1,458 @@
+# Trace FAB and its orchestrators with OpenTelemetry, and see logs, traces and metrics locally
+
+> **Status:** plan of 2026-12-20, built by 2026-12-20; revised 2026-12-21 after the first local runs of S-5's test
+> (F-1–F-3, S-6–S-8). Based on `main` `383d503`. No issue
+> yet. Branch `feat/observability-opentelemetry`; companion branch `feat/railway-opentelemetry` in
+> `ai4realnet-orchestrators` (S-9 there, §1.4). Open questions: §9.1.
+>
+> **Why:** when an evaluation fails or is slow, the trail is spread over the backend's log, RabbitMQ, the
+> orchestrator's log and the Kubernetes Jobs, joined by hand through the submission ID. One trace per submission,
+> from the submit request to the last scenario, with the logs linked to it, makes that one click; the same pipeline
+> runs locally (compose profile `observability`) and on the deployed stages.
+
+## 1. Introduction and goals
+
+*What the change is for: the requirements, the qualities that matter, who has a stake, and what it leaves out.*
+
+### 1.1 Requirements overview (functional requirements)
+
+*The issue's text and the numbered requirements the rest of the plan refers to.*
+
+Goal (no issue yet): observability of FAB's request and evaluation flow, as far as it goes in the local compose setup,
+with configuration that the deployed stages reuse unchanged.
+
+Requirements:
+
+- **REQ-1** The backend traces its HTTP requests, its database queries and the Celery tasks it publishes, and is
+  silent (no SDK started) unless `OTEL_TRACES_EXPORTER` is set.
+- **REQ-2** The backend's log lines carry `trace_id=… span_id=…` while a span is active, so Loki links them to the trace.
+- **REQ-3** A submission's trace continues in the orchestrator: the flatland3 orchestrator's Celery task, its
+  orchestration Job (Kubernetes) and one span per scenario, all carrying `submission_id`.
+- **REQ-4** A compose profile `observability` runs Alloy, Loki, Tempo, Prometheus and Grafana, with the containers'
+  logs, the traces and the span metrics, linked in Grafana (log → trace, trace → logs, service map).
+- **REQ-5** One Alloy pipeline (`observability/alloy/pipeline.alloy`) for every stage; a stage differs only in its
+  log source (Docker or Kubernetes) and in env (targets, `STAGE`).
+- **REQ-6** Two dashboards, shared by every backend sending to the stack (FAB and AI4REALNET on prod), each shown
+  apart or together: requests and errors of the backends, and submissions (the submissions of a time range with links
+  to their traces, logs and frontend page; scenarios run and failed, durations; one submission's traces and logs).
+
+### 1.2 Quality goals (non-functional requirements)
+
+*The few qualities the design must reach, each with a concrete scenario.*
+
+| ID | Priority | Quality goal | Scenario |
+|---|---|---|---|
+| NFR-1 | 1 | No secrets in telemetry | A failing query whose values hold a password: the span has the statement without values and the SQLSTATE only; a failing scenario's span names the exception type, not its message (which may quote the submission data URL). |
+| NFR-2 | 2 | Off costs nothing | Without `OTEL_TRACES_EXPORTER`, the backend loads no SDK and the orchestrators start no provider; the tests run as before. |
+| NFR-3 | 3 | Untrusted code stays outside | A participant's container or scenario Job gets no `TRACEPARENT`, no `OTEL_*` env and no SDK. |
+
+### 1.3 Stakeholders
+
+*Who asks for the change, decides on it, reviews it or works with the result, and what they expect.*
+
+| Role | Name | Expectations |
+|---|---|---|
+| Operators of the stages | FAB maintainers | Find a submission's trail by its ID; see error rates without reading logs. |
+| Developers | FAB and orchestrator contributors | The same view locally, with one compose flag. |
+
+### 1.4 Follow-ups (not in this PR)
+
+*What this PR leaves out, why, and where it goes later.*
+
+| Follow-up | Why not in this PR | From | Findings | Issue |
+|---|---|---|---|---|
+| Railway orchestrator tracing (Celery task, span per scenario). | Other repo: `ai4realnet-orchestrators`, branch `feat/railway-opentelemetry`. The compose env for it is in this PR. | §4.6 | - | - |
+| Deployed stages: Alloy on Kubernetes and on the VM, stores, Grafana with login. | Infrastructure, outside this repo; uses `pipeline.alloy` and `sources-*.alloy` from here. | REQ-5 | - | untracked |
+| Alerts (error rate, failed evaluations). | Needs a few weeks of data to pick thresholds. | §4.5 | - | - |
+| Tracing of ATM and power-grid orchestrators. | Same helper as railway, once that is merged. | §4.6 | - | - |
+| Run `test_containers_observability.py` in CI (`checks.yml` matrix `it`). | Five more images per run; first see it green locally. | S-5 | - | - |
+| Single-scenario flatland3 runs (`scenario_ids` in the flatland3 orchestrator). | The railway orchestrator honours it, the flatland3 one runs all scenarios of a test; the short run uses Test_0 (2 scenarios). | S-5 | - | - |
+| Filter the log panels by backend. | Locally both backends' containers have `app="fab-backend"`; on Kubernetes only the namespace tells them apart, a label not agreed in `LABELS.md` yet. | §4.5 | - | - |
+| Admins see another user's unpublished submission (the dashboard's frontend link shows "not found" for the test's submissions). | Access rule of `GET /submissions/:id`, not observability. | §4.5 | - | [#773](https://github.com/flatland-association/flatland-benchmarks/issues/773) |
+| Persist Alloy's read positions (`/var/lib/alloy/data`) locally. | A recreated Alloy rereads the containers' logs, and Loki drops them as old or duplicate: noise, no loss. | §2.1 | - | - |
+| Frontend (browser) tracing. | Browser spans need a public OTLP endpoint and CORS; little gain before the backend view is used. | §3 | - | - |
+
+## 2. Constraints
+
+*What limits the design from outside: platform, organisation and conventions.*
+
+| ID | Constraint | Kind | Explanation |
+|---|---|---|---|
+| C-1 | The backend is an ESM bundle (esbuild, `packages: 'external'`). | technical | Auto-instrumentation must hook ESM imports: `register('@opentelemetry/instrumentation/hook.mjs')` before the SDK, loaded with `node --import`. |
+| C-2 | postgres.js has no OpenTelemetry instrumentation. | technical | Database spans are written by hand in `SqlService` (Q-2). |
+| C-3 | Celery's prefork pool. | technical | The SDK starts per worker process (`worker_process_init`); a provider started before the fork loses its export thread. |
+| C-4 | Participants' code is untrusted. | organisational | No trace context or telemetry endpoint reaches it (NFR-3). |
+| C-5 | Public repo. | organisational | No stage hostnames, addresses or bucket names here; deployments set them by env. |
+| C-6 | Node ≥ 22.15 for `@opentelemetry/sdk-node` 0.303. | technical | CI runs Node 22.x, the images Node 23.5. |
+
+### 2.1 Limitations
+
+*What the built code gets wrong or ignores, each with the TODO or issue that tracks it.*
+
+- The configs of Alloy, Loki, Tempo, Prometheus and Grafana run locally (2026-12-21), but S-5's test has not passed
+  end to end yet (§4.2, REQ-4 row). It is not in CI's matrix yet (§1.4).
+- The backend → Celery link relies on the amqplib instrumentation's `traceparent` header reaching Celery's
+  `task.request`; asserted by S-5's test, not yet green (§4.2, REQ-4 row).
+- `http_method`, `http_path`, `http_status` exist only on the backend's DEBUG request/response lines: a backend
+  logging at INFO has none, and a 404 leaves no line at all. Lines logged before Alloy loaded the extraction keep
+  none; a recreated Alloy rereads old lines without adding them (§4.4, §1.4).
+- The scenario span measures the orchestrator's wait for the container or Job, including its image pull.
+- Database spans cover `SqlService.query` and transactions; other postgres.js calls (none today) would be untraced.
+
+### 2.2 Assumptions
+
+*What must hold for the design to be correct, but is not checked in code.*
+
+Not checked in code; they hold by construction of the compose file and the deployments' env.
+
+- Alloy is reachable from the backend and the orchestrators at `OTEL_EXPORTER_OTLP_ENDPOINT` (compose: `alloy:4318`).
+- `STAGE` is set on Alloy; services' `deployment.environment` is overwritten by it.
+- Log lines name submissions as `submission_id=<uuid>` (backend and orchestrators do so).
+
+## 3. Context and scope (checked 2026-12-20 on `main` `383d503`)
+
+*The code on the base branch that the change works in, as it is before the change, and where the change stops.*
+
+- Backend: `ts/backend/esbuild.mjs` bundles `src/app/main.mts` to `main.min.mjs`; `deployment/backend/start.sh` and
+  `start_reverseproxy.sh` start it with `node main.min.mjs`. `SqlService` runs postgres.js tagged templates;
+  `CeleryService` publishes with amqplib; `logger.mts` formats lines with a log4js pattern layout. No telemetry.
+- Orchestrators: `evaluation/flatland3_benchmarks/orchestrator/` — `queue_consumer.py` (Celery, Kubernetes) starts the
+  orchestration Job (`orchestration_job.py`), which runs `K8sFlatlandBenchmarksOrchestrator`;
+  `orchestrator_docker_compose.py` (Celery, compose) runs the same base class `FlatlandBenchmarksOrchestrator`
+  (`orchestrator_common.py`), whose `_run_submission_test` loops over the scenarios.
+- `docker-compose.yml`: profiles `tsdev`, `tsdevwithorchestrators`, `full`, `debug`; no observability services.
+
+Scope: the backend's startup, `SqlService`, the logger, the controllers' submission handling, the flatland3
+orchestrator, the compose file and a new `observability/` folder. Frontend, API, database schema and the evaluation
+results are not touched.
+
+## 4. Solution strategy
+
+*The fundamental choices and why, the rules the design follows, how it is verified, and the design of each part.*
+
+| Quality goal | Scenario | Solution approach | Details |
+|---|---|---|---|
+| NFR-1 | secrets in spans | statements without values, SQLSTATE only, exception types only, no exception events | §4.3, §4.6 |
+| NFR-2 | off costs nothing | the SDK is imported only when `OTEL_TRACES_EXPORTER` names an exporter | §4.3 |
+| NFR-3 | untrusted code | trace context only into the orchestration Job, never into scenario Jobs or containers | §4.6 |
+
+### 4.1 Design principles
+
+*The rules the design follows, each with its decision, the concepts it reuses instead of building new ones, and what
+is not new on purpose.*
+
+- **DP-1 Standard env configures everything.** `OTEL_TRACES_EXPORTER`, `OTEL_EXPORTER_OTLP_ENDPOINT`,
+  `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES`; no FAB-specific settings. (Q-1)
+- **DP-2 One pipeline, many stages.** The stage-specific parts are the log source file and env; the pipeline file is
+  the same everywhere. (REQ-5)
+- **DP-3 Telemetry never sees values or messages.** Spans carry statements, IDs and types, never parameters,
+  exception messages or URLs. (NFR-1, Q-2)
+- **DP-4 No telemetry into untrusted code.** The trace stops at the orchestrator's span around a scenario. (NFR-3)
+- **DP-5 Unbounded IDs are not Loki labels** (except `submission_id` on Kubernetes, from the Job's existing label):
+  `trace_id` and `submission_id` are structured metadata. (Q-3)
+
+Reused concepts:
+
+| Need | Reused concept | Instead of |
+|---|---|---|
+| Trace context across RabbitMQ | amqplib instrumentation (publish) and Celery instrumentation (consume), W3C `traceparent` | own headers in `CeleryService` |
+| Trace context into a Job | env `TRACEPARENT` (W3C trace context in env) | a new Job argument |
+| Log ↔ trace link | `trace_id` in the line, extracted by Alloy | OTLP logs from the backend |
+| RED metrics | Alloy's `spanmetrics` connector | Prometheus client code in the backend |
+| Container logs | Alloy's `loki.source.docker` / `loki.source.kubernetes` | a log shipper per service |
+
+Not new on purpose: API endpoints, database schema, log format (only the `%x{trace}` token added), Celery task
+signatures, the orchestrators' results and statuses.
+
+### 4.2 Verification
+
+*How each requirement and quality goal is shown to work: tests, CI checks, before and after screenshots.*
+
+Screenshots: none yet; Grafana views to be added after the local compose run (REQ-4 row).
+
+| ID | Requirement | Test or check | Result | Screenshots |
+|---|---|---|---|---|
+| REQ-1 | backend spans | `sql-service.spec.ts` "SQL Service traces"; smoke run with `OTEL_TRACES_EXPORTER=console` (Express and HTTP spans) | ✅ (136 unit tests, check, build) | - |
+| REQ-2 | trace fields in logs | `logger.spec.ts` "Logger trace fields", `telemetry.spec.ts` | ✅ | - |
+| REQ-3 | orchestrator trace | `orchestrator/test_telemetry.py` (round trip, Job env, scenario spans), `test_orchestrator.py` | ✅ 12 passed | - |
+| REQ-4 | compose profile | `test_containers_observability.py` (S-5): submits Test_0 and Test_0+Test_1, asserts the trace from backend to every scenario, the log lines by `submission_id` and `trace_id`, the span metrics, all through Grafana's datasource proxy | 💡 run locally 2026-12-21, not green yet: the runs found F-1–F-3; with S-8 the orchestrator runs every scenario | - |
+| REQ-5 | one pipeline | inspection: `pipeline.alloy` reads targets only from env | ✅ | - |
+| REQ-6 | dashboards | `test_containers_observability.py` checks they are provisioned; their panels by eye with `KEEP_RUNNING=true` | 💡 not run | - |
+| NFR-1 | no secrets | `sql-service.spec.ts` (no value, SQLSTATE only, no events), `test_telemetry.py` (exception type only) | ✅ | - |
+| NFR-2 | off | `test_setup_tracing_is_off_without_exporter`; smoke run without env: no output | ✅ | - |
+| NFR-3 | untrusted code | `test_scenario_job_gets_no_trace_context` | ✅ | - |
+
+### 4.3 Backend (REQ-1, REQ-2; Q-1, Q-2)
+
+*Instrumentation, database spans and trace fields in log lines.*
+
+- `src/instrumentation/instrumentation.mts`, a second esbuild entry point, loaded by `node --import
+  ./instrumentation.mjs`. It returns at once unless `OTEL_TRACES_EXPORTER` is set and not `none`; otherwise it
+  registers the ESM hook, starts `NodeSDK` with the HTTP (ignoring `/health` and `/api-docs`), Express and amqplib
+  instrumentations and shuts down on SIGTERM. Service name: `OTEL_SERVICE_NAME`, else `fab-backend-<CUSTOMIZATION>`.
+- `SqlService`: `traceQuery` wraps every query in a CLIENT span `postgresql` renamed to the statement's first word,
+  with `db.system`, `db.name`, `db.statement` (the template with `$n` placeholders); on error the status names the
+  SQLSTATE only.
+- `telemetry.mts`: `traceLogFields()` (the logger's `%x{trace}` token) and `traceSubmissions(ids)`, called by the
+  controller wrapper for `submission_id`/`submission_ids` path params and by `postSubmission`.
+
+### 4.4 Observability profile and shared Alloy pipeline (REQ-4, REQ-5; Q-3)
+
+*What runs locally and what the stages reuse.*
+
+- `observability/alloy/pipeline.alloy`: OTLP receiver (4317, 4318) → resource `deployment.environment` = `STAGE` →
+  `spanmetrics` + `servicegraph` → batch → Tempo (OTLP/gRPC) and Prometheus (remote write); logs: `loki.process`
+  extracts `trace_id` and `submission_id` into structured metadata, adds label `stage`, → Loki. From the backend's
+  request/response lines (`GET /submissions/<id>: Response 200`, `…: Error response 404`) it also extracts
+  `http_method`, `http_path` (without query string) and `http_status` into structured metadata, never labels (the path
+  holds IDs); the README shows how to find one API call's lines in Explore.
+- `sources-docker.alloy` (compose, VM) and `sources-kubernetes.alloy` (pods through the API, `orchestration` label →
+  `submission_id`).
+- Compose profile `observability`: `alloy`, `loki`, `tempo`, `prometheus`, `grafana` (anonymous admin, local only),
+  pinned images, three named volumes. `.env.observability` turns tracing on in fab-backend and the orchestrators.
+- Grafana datasources with fixed uids `loki`, `tempo`, `prometheus` and their links.
+
+### 4.5 Dashboards (REQ-6)
+
+*Two dashboards, from span metrics and logs only.*
+
+- "FAB: requests and errors": request rate, error rate and p95 latency per route, database queries per statement,
+  the backend's ERROR/WARN lines.
+- Both carry the variable `backend` (multi-select, "All"): the backends by service name (`fab-backend-<customization>`),
+  so FAB and AI4REALNET, which share the prod stack, are shown apart or together; request panels per backend and
+  route. Not the log panels yet (§1.4).
+- "FAB: submissions" (uid `fab-submissions`, was "FAB: evaluations"): a table of the submissions posted in the time
+  range (TraceQL on the request spans with `benchmark_id`), its `submission_id` linking to the dashboard filtered to
+  it, to its logs and traces in Explore (Grafana internal links to `loki` and `tempo`), and to the submission's
+  frontend page; scenarios finished and failed per orchestrator, p50/p95 scenario duration,
+  Celery tasks per queue, and for a picked or entered `submission_id` its traces (TraceQL) and logs.
+- The frontend link needs the submission's suite and benchmark and the backend's frontend URL: the backend sets
+  `benchmark_id` and `suite_id` on the request span that creates a submission (the suite by one query, only when
+  traced), and carries its frontend's URL as the resource attribute `fab.frontend.url` (`OTEL_RESOURCE_ATTRIBUTES`,
+  per deployment; PAT-7).
+
+### 4.6 Orchestrators (REQ-3; Q-4)
+
+*The trace from the Celery task to the scenarios.*
+
+- `orchestrator/telemetry.py`: `setup_tracing()` (off without `OTEL_TRACES_EXPORTER`; `otlp` or `console`; Celery
+  instrumentation), `mark_submission()`, `traceparent_env()`/`context_from_env()`, `orchestration_span()`,
+  `scenario_span()`, `shutdown_tracing()`.
+- `queue_consumer.py` and `orchestrator_docker_compose.py` start tracing in `worker_process_init` and mark the task
+  span with `submission_id`.
+- `orchestration_job.py` puts `TRACEPARENT` and the `OTEL_*` env into the orchestration Job; the Job continues the
+  trace in `orchestration <submission_id>` and flushes at exit. The scenario Jobs it starts get neither.
+- `orchestrator_common.py` wraps each scenario's container or Job in `scenario <scenario_id>` with `test_id`,
+  `scenario_id`, `submission_id` and `outcome`.
+- The railway orchestrator (other repo) gets the same helper; the compose file here already sets its env.
+
+## 5. Building block view
+
+*The components the change adds or changes: an overview, why the system is split this way, what each is responsible
+for, the important interfaces, and the planned data model.*
+
+### 5.1 FAB with observability
+
+*One white box: its building blocks, why it is split this way, and the interfaces between them.*
+
+```mermaid
+flowchart LR
+  backend["fab-backend 🟨"] -->|AMQP + traceparent| rabbit["RabbitMQ ⬜"]
+  rabbit --> orch["orchestrators 🟨"]
+  orch -->|TRACEPARENT env| job["orchestration Job 🟨"]
+  job --> scen["scenario Jobs and containers ⬜"]
+  backend -->|OTLP| alloy["Alloy 🟩"]
+  orch -->|OTLP| alloy
+  job -->|OTLP| alloy
+  alloy -->|traces| tempo["Tempo 🟩"]
+  alloy -->|span metrics| prom["Prometheus 🟩"]
+  alloy -->|container logs| loki["Loki 🟩"]
+  grafana["Grafana 🟩"] --> tempo
+  grafana --> prom
+  grafana --> loki
+```
+
+Notation: [flowchart in Mermaid](https://mermaid.js.org/syntax/flowchart.html); 🟩 added, 🟨 modified, ⬜ unchanged.
+
+**Motivation:** the services only emit (OTLP, stdout); Alloy alone knows the stores and the stage (DP-1, DP-2), so a
+stage swaps stores without touching a service.
+
+**Contained building blocks:**
+
+| Component | Responsibility | Change |
+|---|---|---|
+| fab-backend | Serves the API and publishes evaluation tasks. Not a telemetry store. | 🟨 modified: its requests, queries and published tasks show up as traces, its log lines link to them. |
+| flatland3 orchestrator | Runs a submission's scenarios. Not for the participants' code's telemetry. | 🟨 modified: each submission's evaluation continues the backend's trace, one span per scenario. |
+| Alloy | Collects logs and OTLP, derives metrics, writes to the stores of its stage. Not a store. | 🟩 added: one pipeline for local and deployed stages. |
+| Loki, Tempo, Prometheus | Store logs, traces, metrics (local profile only). Not for the deployed stages' retention. | 🟩 added: local stores, 7 days. |
+| Grafana | Shows dashboards and links logs, traces and metrics. Not an alerting system yet. | 🟩 added: two dashboards and linked datasources. |
+
+**Important interfaces:** OTLP/HTTP to `alloy:4318`; W3C `traceparent` in AMQP headers and in the env
+`TRACEPARENT`; the log fields `trace_id=`, `submission_id=` (`observability/LABELS.md`).
+
+## 6. Runtime view
+
+*How the components work together at runtime: the flows and modes the change adds or changes, when it changes behaviour.*
+
+### 6.1 Trace of a submission on Kubernetes (REQ-3)
+
+*From the submit request to the scenarios.*
+
+```mermaid
+sequenceDiagram
+  participant B as fab-backend
+  participant R as RabbitMQ
+  participant Q as queue consumer (Celery)
+  participant J as orchestration Job
+  participant S as scenario Job
+  B->>B: span POST /submissions with submission_id
+  B->>R: publish task, header traceparent
+  R->>Q: deliver task
+  Q->>Q: span run task (continues trace), submission_id
+  Q->>J: create Job with env TRACEPARENT
+  J->>J: span orchestration (continues trace)
+  loop each scenario
+    J->>S: create Job (no trace context)
+    J->>J: span scenario with outcome
+  end
+```
+
+Notation: [sequence diagram in Mermaid](https://mermaid.js.org/syntax/sequenceDiagram.html).
+
+## 8. Crosscutting concepts
+
+*What the change introduces that other code will follow, and what it changes for existing callers.*
+
+### 8.1 New patterns
+
+*What is new compared with the base branch.*
+
+Compared with `main` `383d503`. What is reused, and what is not new on purpose, is in §4.1.
+
+| ID | New | Defined in |
+|---|---|---|
+| PAT-1 | Backend started with `node --import ./instrumentation.mjs`; the hook decides itself whether to trace. | §4.3, Q-1 |
+| PAT-2 | Database spans by hand through `traceQuery`, statements without values. | §4.3, Q-2 |
+| PAT-3 | Log lines carry `trace_id=… span_id=…`; IDs as `submission_id=<uuid>`. | §4.3, LABELS.md |
+| PAT-4 | Trace context into a Kubernetes Job as env `TRACEPARENT`, never into a scenario Job. | §4.6, Q-4 |
+| PAT-5 | Tracing in a Celery worker starts in `worker_process_init`. | §4.6 |
+| PAT-6 | Compose fixture lifecycles: "up and down" (default), "keep running" (`KEEP_RUNNING=true`), `ATTENDED=true`. | S-5, `docker_compose_fixture.py` |
+| PAT-7 | A deployment's frontend URL as the backend's resource attribute `fab.frontend.url`, for dashboard links per row. | §4.5, LABELS.md |
+
+### 8.2 Breaking changes
+
+*What breaks for whom, and the migration path.*
+
+None for callers. Deployments that start the backend with their own command (not `start.sh`) still run, untraced,
+until they add `--import ./instrumentation.mjs`. The log line gains ` trace_id=… span_id=…` before `:` only while a
+span is active, that is only with tracing on.
+
+## 9. Decisions
+
+*The decisions behind the plan: the questions still open, the decisions taken, and how each review finding was settled.*
+
+### 9.1 Open questions
+
+*Choices not made yet, each with its options and a proposal.*
+
+💡 **(Q-5) Tempo 2.10 or 3.x locally?**
+- a) `grafana/tempo:2.10.11`: the monolithic config used here is the long-documented one.
+- b) 3.x: current, but its config changed and couldn't be checked here.
+
+*Proposal:* a) for now; move with the deployed stages' Tempo version.
+
+### 9.2 Decision log
+
+*Every decision by date, with why it was taken and what follows from it.*
+
+| Date | Decision | Why | Consequences |
+|---|---|---|---|
+| 2026-12-20 | ✅ Q-1: the instrumentation checks `OTEL_TRACES_EXPORTER` itself; the start scripts always use `--import`. | One start command for every stage; off means no SDK import. | `start.sh`, `start_reverseproxy.sh`, `private:serve` changed (PAT-1). |
+| 2026-12-20 | ✅ Q-2: database spans by hand. | postgres.js has no instrumentation; wrapping `SqlService` keeps values out. | `traceQuery` (PAT-2). |
+| 2026-12-20 | ✅ Q-3: `trace_id` and `submission_id` as structured metadata, not labels. | Unbounded values blow up Loki's index. | LogQL `| submission_id="…"` (LABELS.md). |
+| 2026-12-20 | ✅ Q-4: no telemetry into untrusted containers; Jobs get `TRACEPARENT` in env. | Untrusted code must not reach the collector or learn the trace. | Scenario spans measure from outside (§2.1). |
+
+### 9.3 Code Review Findings
+
+*Findings from code reviews, PR comments and TODOs, with their status and the commits that fix them.*
+
+| Fixed | ID | Source | Category | Severity | Finding | Commit message |
+|---|---|---|---|---|---|---|
+| 💡 | F-1 | local run of S-5, 2026-12-21 | bug | low | `docker-compose.yml`: the Postgres health check's `CMD-SHELL` runs only its first string, so `pg_isready` connects as the OS user `root`, and Postgres logs `role "root" does not exist` every 30 s. Step S-6. | `fix(docker): pass the user and database to pg_isready so the Postgres health check stops logging role root errors.` |
+| 💡 | F-2 | local run of S-5, 2026-12-21 | bug | medium | `docker/fab-frontend/additional-entrypoint.sh`: the local frontend calls the API at `api-localhost`, which neither resolves nor is the backend; the walkthrough's frontend pages stay empty. Step S-7. | `fix(docker): point the local frontend's API calls at the backend's published port 8000.` |
+| 💡 | F-3 | local run of S-5, 2026-12-21 | bug | high | `orchestrator_docker_compose.py`: no `print-flatland-version.log` (on K8s the init container writes it), so the evaluation fails; once written, the cleanup's `rmtree` fails on that file (`NotADirectoryError`). Step S-8. | `fix(orchestrator): record the submission's Flatland version before the run in the docker compose orchestrator, as the K8s one does.` |
+
+## 10. Glossary
+
+*The domain and technical words the plan uses, with their code symbols.*
+
+- **Trace** (W3C `trace_id`): all spans of one submission's flow. Not a log.
+- **Span**: one timed operation (a request, a query, a scenario), with attributes.
+- **`traceparent`**: the W3C header (or env `TRACEPARENT`) that carries the trace context between processes.
+- **Stage** (`STAGE`, `deployment.environment`): `local`, `int`, `prod`, …; one Alloy per stage.
+- **Span metrics** (`traces_span_metrics_*`): request counts and durations derived from spans by Alloy. Not
+  application metrics.
+- **Structured metadata**: per-line key/values in Loki, filterable but not indexed as labels.
+
+## 11. Execution plan and status
+
+*The commits that build the change, in order, and which of them are done: the source of the PR's status.*
+
+### 11.1 Steps
+
+*One row per commit: what it does, the findings it fixes, its message, and its SHAs once committed.*
+
+| ID | Findings | Step | Category | Severity | Commit message | Commit(s) | Needs | Blocked by |
+|---|---|---|---|---|---|---|---|---|
+| 💡 S-6 | F-1 | Postgres health check: one `CMD-SHELL` string with `$$POSTGRES_USER` and `$$POSTGRES_DB`. | bug | low | `fix(docker): pass the user and database to pg_isready so the Postgres health check stops logging role root errors.` |  | - | - |
+| 💡 S-7 | F-2 | Local frontend: `additional-entrypoint.sh` rewrites `apiBase` to `http://localhost:8000`, as it does the Keycloak issuer. | bug | medium | `fix(docker): point the local frontend's API calls at the backend's published port 8000.` |  | - | - |
+| 💡 S-8 | F-3 | docker compose orchestrator: write `print-flatland-version.log` with the submission's image before the run (a failure fails the scenario, as on K8s); the cleanup deletes files as well as folders. | bug | high | `fix(orchestrator): record the submission's Flatland version before the run in the docker compose orchestrator, as the K8s one does.` |  | - | - |
+| 💡 S-1 | - | Backend tracing: instrumentation entry point, start scripts, database spans, trace fields in logs, `submission_id` on spans, and `benchmark_id`, `suite_id` on the span that creates a submission. | feature | - | `feat(backend): trace requests, queries and published tasks with OpenTelemetry, off unless OTEL_TRACES_EXPORTER is set.` |  | - | - |
+| 💡 S-2 | - | `observability/` (Alloy pipeline and sources, local stores, Grafana datasources), compose profile `observability`, `OTEL_*` env, `.env.observability`, README (with the queries for one API call's logs and where to enter them), LABELS; `http_method`, `http_path`, `http_status` from the backend's request/response lines. | feature | - | `feat(observability): add the compose profile observability with one Alloy pipeline for every stage.` |  | S-1 | Q-5 |
+| 💡 S-3 | - | Dashboards "FAB: requests and errors" and "FAB: submissions", with the `backend` filter (the backend sets `benchmark_id`, `suite_id` on the submission-creating span in S-1); `fab.frontend.url` in the compose env; per row, links to the submission's logs and traces in Explore. | feature | - | `feat(observability): add Grafana dashboards for requests and submissions, per backend, linked to traces, logs and the frontend.` |  | S-2 | - |
+| 💡 S-4 | - | flatland3 orchestrator tracing: `telemetry.py`, Celery, `TRACEPARENT` into the orchestration Job, scenario spans, requirements, Dockerfiles. | feature | - | `feat(orchestrator): continue the submission's trace in the flatland3 orchestrator, one span per scenario.` |  | S-2 | - |
+| 💡 S-5 | - | Integration test of the profile `observability` (short and long submission); the compose fixture gets module-level `PROFILES` and the lifecycle `KEEP_RUNNING=true` (reuse a stack that is up, else start it, never stop it); `.env.observability` becomes a full env file; README walkthrough. | test | - | `test(observability): assert that a submission's traces, logs and span metrics arrive, optionally keeping the stack running.` |  | S-3, S-4 | - |
+
+## 12. Change inventory
+
+*Every file the change adds, modifies, renames or removes, and what stays unchanged on purpose.*
+
+### 12.1 New files
+
+*The files the change adds, and what each adds.*
+
+| File | Adds |
+|---|---|
+| `ts/backend/src/instrumentation/instrumentation.mts` | SDK start behind `OTEL_TRACES_EXPORTER` (S-1) |
+| `ts/backend/src/app/features/telemetry/telemetry.mts`, `telemetry.spec.ts` | `traceLogFields`, `isTracing`, `traceSubmissions`, also with the submission's benchmark and suite (S-1) |
+| `observability/alloy/pipeline.alloy`, `sources-docker.alloy`, `sources-kubernetes.alloy` | shared pipeline and log sources (S-2) |
+| `observability/loki/loki-local.yaml`, `tempo/tempo-local.yaml`, `prometheus/prometheus-local.yaml` | local stores (S-2) |
+| `observability/grafana/datasources.yaml`, `dashboards.yaml` | datasources and dashboard provider (S-2) |
+| `observability/README.md`, `LABELS.md` | how to run it; labels and fields (S-2) |
+| `.env.observability` | a copy of `.env` that turns tracing on, like `.env.test.*` (S-2, S-5) |
+| `observability/grafana/dashboards/fab-requests.json`, `fab-submissions.json` | dashboards (S-3) |
+| `evaluation/flatland3_benchmarks/orchestrator/telemetry.py`, `test_telemetry.py` | orchestrator tracing helper and tests (S-4) |
+| `evaluation/flatland3_benchmarks/test_containers_observability.py` | integration test of the profile `observability` (S-5) |
+
+### 12.2 Modified files
+
+*The files the change modifies, and what changes in each.*
+
+| File | Changes |
+|---|---|
+| `package.json`, `package-lock.json` | OpenTelemetry dependencies (S-1) |
+| `ts/backend/esbuild.mjs`, `ts/backend/package.json`, `ts/backend/tsconfig.check.json` | second entry point `instrumentation`, copied and loaded with `--import` (S-1) |
+| `deployment/backend/start.sh`, `start_reverseproxy.sh` | `node --import ./instrumentation.mjs` (S-1) |
+| `ts/backend/src/app/features/services/sql-service.mts`, `.spec.ts` | `traceQuery`, database spans (S-1) |
+| `ts/backend/src/app/features/logger/logger.mts`, `.spec.ts` | `%x{trace}` token (S-1) |
+| `ts/backend/src/app/features/controller/controller.mts`, `submission.controller.mts` | `traceSubmissions`; `submission_id=` in the send-task log line; `findSuiteId`, the new submission's span with `benchmark_id`, `suite_id` (S-1) |
+| `ts/backend/test/integration/submission.controller.spec.ts` | the new submission's span gets its benchmark and suite (S-1) |
+| `test_common/docker_compose_fixture.py`, `test_docker_compose_fixture.py` | module-level `PROFILES`; `KEEP_RUNNING=true` reuses a stack that is up and leaves it running (S-5) |
+| `docker-compose.yml` | Postgres health check (S-6); profile `observability`, `OTEL_*` env of fab-backend and both orchestrators, `telemetry.py` mount (S-2, S-4); `fab.frontend.url` (S-3) |
+| `docker/fab-frontend/additional-entrypoint.sh` | local frontend calls the backend at `http://localhost:8000` (S-7) |
+| `evaluation/flatland3_benchmarks/orchestrator/orchestrator_docker_compose.py` | `print-flatland-version.log` before the run, cleanup of files (S-8); tracing (S-4) |
+| `evaluation/flatland3_benchmarks/orchestrator/queue_consumer.py`, `orchestration_job.py`, `orchestrator_common.py` | tracing (S-4) |
+| `evaluation/flatland3_benchmarks/orchestrator/requirements.txt`, `Dockerfile`; `docker/flatland3_benchmarks/orchestrator/Dockerfile` | OpenTelemetry packages, `telemetry.py` in the image; the local image installs the current requirements on top of the deps image (S-4) |
+
+Unchanged on purpose: API, database schema, the frontend's code (S-7 only rewrites the local image's built bundle), the participants' images and the scenario Job definition
+(`submission_job.yaml`).
