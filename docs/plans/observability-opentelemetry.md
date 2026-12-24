@@ -1,7 +1,8 @@
 # Trace FAB and its orchestrators with OpenTelemetry, and see logs, traces and metrics locally
 
 > **Status:** plan of 2026-12-20, built by 2026-12-20; revised 2026-12-21 after the first local runs of S-5's test
-> (F-1–F-3, S-6–S-8). Based on `main` `383d503`. No issue
+> (F-1–F-3, S-6–S-8); extended 2026-12-23 by Keycloak's login events (S-10) and the Netzgrafik-Editor (NGE)
+> backend's traces and request log without a new image (S-11); 2026-12-24 Keycloak's HTTP access log (S-10). Based on `main` `383d503`. No issue
 > yet. Branch `feat/observability-opentelemetry`; companion branch `feat/railway-opentelemetry` in
 > `ai4realnet-orchestrators` (S-9 there, §1.4). Open questions: §9.1.
 >
@@ -35,6 +36,14 @@ Requirements:
 - **REQ-6** Two dashboards, shared by every backend sending to the stack (FAB and AI4REALNET on prod), each shown
   apart or together: requests and errors of the backends, and submissions (the submissions of a time range with links
   to their traces, logs and frontend page; scenarios run and failed, durations; one submission's traces and logs).
+- **REQ-7** Keycloak's user events are counted as metrics (logins, failed logins by error, sign-ups, by realm and
+  client) and logged as lines (successes too, and the admin events), every HTTP request to Keycloak is a line of its
+  access log (user, 2026-12-24: "only access log, no traces"), and a dashboard shows logins, failed logins, sign-ups,
+  admin activity and the requests.
+- **REQ-8** The NGE backend (Spring Boot, published image) is traced and logs one line per request, configured at run
+  time only: no new image, no code change.
+- **REQ-9** A dashboard "NGE: requests and errors" with the same panels as "FAB: requests and errors", plus the
+  responses by status from the request log.
 
 ### 1.2 Quality goals (non-functional requirements)
 
@@ -62,6 +71,7 @@ Requirements:
 | Follow-up | Why not in this PR | From | Findings | Issue |
 |---|---|---|---|---|
 | Railway orchestrator tracing (Celery task, span per scenario). | Other repo: `ai4realnet-orchestrators`, branch `feat/railway-opentelemetry`. The compose env for it is in this PR. | §4.6 | - | - |
+| The local realm JSON gets Keycloak 25's client scope `basic` (the `sub` claim), so the local account console works. | Not observability; the realm file predates it, and FAB's own clients don't need it. | §2.1 | - | - |
 | Deployed stages: Alloy on Kubernetes and on the VM, stores, Grafana with login. | Infrastructure, outside this repo; uses `pipeline.alloy` and `sources-*.alloy` from here. | REQ-5 | - | untracked |
 | Alerts (error rate, failed evaluations). | Needs a few weeks of data to pick thresholds. | §4.5 | - | - |
 | Tracing of ATM and power-grid orchestrators. | Same helper as railway, once that is merged. | §4.6 | - | - |
@@ -70,6 +80,9 @@ Requirements:
 | Filter the log panels by backend. | Locally both backends' containers have `app="fab-backend"`; on Kubernetes only the namespace tells them apart, a label not agreed in `LABELS.md` yet. | §4.5 | - | - |
 | Admins see another user's unpublished submission (the dashboard's frontend link shows "not found" for the test's submissions). | Access rule of `GET /submissions/:id`, not observability. | §4.5 | - | [#773](https://github.com/flatland-association/flatland-benchmarks/issues/773) |
 | Persist Alloy's read positions (`/var/lib/alloy/data`) locally. | A recreated Alloy rereads the containers' logs, and Loki drops them as old or duplicate: noise, no loss. | §2.1 | - | - |
+| NGE on Kubernetes: an init container in our fork of the NGE Helm chart copies the agent into an `emptyDir`; the deployment's values set the env of §4.8. | Infrastructure repo and chart fork; this PR only shows the pattern in compose. | §4.8 | - | - |
+| Keycloak on the deployed stages: the env of §4.7 and a scrape of port 9000. | Infrastructure, outside this repo. | §4.7 | - | - |
+| Admin activity as a metric. | Keycloak counts only user events; admin events exist only as log lines. | §4.7 | - | - |
 | Frontend (browser) tracing. | Browser spans need a public OTLP endpoint and CORS; little gain before the backend view is used. | §3 | - | - |
 
 ## 2. Constraints
@@ -98,6 +111,20 @@ Requirements:
   none; a recreated Alloy rereads old lines without adding them (§4.4, §1.4).
 - The scenario span measures the orchestrator's wait for the container or Job, including its image pull.
 - Database spans cover `SqlService.query` and transactions; other postgres.js calls (none today) would be untraced.
+- Admin events name the admin's realm (`master`), not the changed one, and `resourcePath` has no realm: the admin
+  panels show all realms' admin activity, whatever the `realm` filter (checked locally 2026-12-23).
+- Keycloak's admin activity is counted from log lines, not from a metric: lines older than Loki's retention, or lost by
+  Alloy, are not counted (§4.7). `keycloak_user_events_total` restarts at 0 with Keycloak (a counter; `increase()`
+  handles it).
+- The Keycloak and NGE parts ran locally on 2026-12-23 (logins, failed logins, client logins as metrics and lines; NGE's
+  spans, access log and `trace_id` in its lines; a sign-up; an admin's change of a user) (§4.2, REQ-7–REQ-9 rows).
+- The local realm JSON has no client scope `basic` (Keycloak 25+), so its tokens lack `sub` and the local account
+  console fails ("Something went wrong"); sign-ups are tried on the registration URL instead (`observability/README.md`).
+  Not this PR's: the realm file predates it (§1.4).
+- NGE's spans are named by the Spring MVC route; requests rejected before Spring's dispatcher (e.g. by the security
+  filter, 401) get a span named by method only (`GET`). The request log has them with their path.
+- Keycloak's access lines have no duration: `%D` prints `-`, as Keycloak doesn't record a request's start (Quarkus'
+  `record-request-start-time` is no Keycloak option); slow Keycloak requests show up only in the callers' spans.
 
 ### 2.2 Assumptions
 
@@ -108,6 +135,11 @@ Not checked in code; they hold by construction of the compose file and the deplo
 - Alloy is reachable from the backend and the orchestrators at `OTEL_EXPORTER_OTLP_ENDPOINT` (compose: `alloy:4318`).
 - `STAGE` is set on Alloy; services' `deployment.environment` is overwritten by it.
 - Log lines name submissions as `submission_id=<uuid>` (backend and orchestrators do so).
+- Keycloak 26.x: the feature `user-event-metrics` and the `jboss-logging` listener's line format
+  (`type="…", realmName="…"`, admin events with `operationType="…"`, `resourceType="…"`) stay as in 26.x; the realm
+  keeps `jboss-logging` in its event listeners (its default).
+- The NGE image is a Spring Boot buildpacks image that runs on a JVM honouring `JAVA_TOOL_OPTIONS`, with Tomcat as
+  web server (the property names `server.tomcat.accesslog.*`).
 
 ## 3. Context and scope (checked 2026-12-20 on `main` `383d503`)
 
@@ -160,6 +192,10 @@ Reused concepts:
 | Log ↔ trace link | `trace_id` in the line, extracted by Alloy | OTLP logs from the backend |
 | RED metrics | Alloy's `spanmetrics` connector | Prometheus client code in the backend |
 | Container logs | Alloy's `loki.source.docker` / `loki.source.kubernetes` | a log shipper per service |
+| Keycloak login counts | Keycloak's own user event metrics on its management port | an event listener extension, or counting log lines |
+| NGE traces without a new image | the OpenTelemetry Java agent from the OpenTelemetry Operator's published image, copied in at start | a rebuilt image, the OpenTelemetry Operator |
+| NGE request log | Tomcat's access log (Spring Boot properties as env) | a servlet filter in NGE |
+| NGE RED metrics and dashboard | the span metrics and the panels of "FAB: requests and errors" | NGE's actuator metrics |
 
 Not new on purpose: API endpoints, database schema, log format (only the `%x{trace}` token added), Celery task
 signatures, the orchestrators' results and statuses.
@@ -178,6 +214,9 @@ Screenshots: none yet; Grafana views to be added after the local compose run (RE
 | REQ-4 | compose profile | `test_containers_observability.py` (S-5): submits Test_0 and Test_0+Test_1, asserts the trace from backend to every scenario, the log lines by `submission_id` and `trace_id`, the span metrics, all through Grafana's datasource proxy | 💡 run locally 2026-12-21, not green yet: the runs found F-1–F-3; with S-8 the orchestrator runs every scenario | - |
 | REQ-5 | one pipeline | inspection: `pipeline.alloy` reads targets only from env | ✅ | - |
 | REQ-6 | dashboards | `test_containers_observability.py` checks they are provisioned; their panels by eye with `KEEP_RUNNING=true` | 💡 not run | - |
+| REQ-7 | Keycloak events | `test_containers_observability.py`: `keycloak_user_events_total{event="client_login"}` arrives, the token request's access line in Loki, dashboard provisioned; by hand: wrong and right password, a sign-up, a user created in the admin console, Grafana's login, then the dashboard; access lines without query string, `/resources/` left out | 💡 by hand on 2026-12-23: `login`, `login` with `invalid_user_credentials`, `client_login`, `register` counted, their lines and an admin `UPDATE` of a user in Loki; 2026-12-24: access lines for discovery, JWKS, token (200, 401) and the login page, without query string, none for `/resources/`, counted by endpoint in Loki; the test and the dashboard by eye not run | - |
+| REQ-8 | NGE traced, request log | by hand with `--profile nge`: `/actuator/health`, `/v1/projects` without token (401); traces of `nge-backend` in Tempo, access lines with `http_status` in Loki | ✅ by hand on 2026-12-23: agent 2.34.0 loaded, span metrics of `nge-backend`, access lines with method, path, status (200, 401) and duration in ms, `trace_id` in the lines | - |
+| REQ-9 | NGE dashboard | provisioned (test); panels by eye after the requests of REQ-8 | 💡 not run | - |
 | NFR-1 | no secrets | `sql-service.spec.ts` (no value, SQLSTATE only, no events), `test_telemetry.py` (exception type only) | ✅ | - |
 | NFR-2 | off | `test_setup_tracing_is_off_without_exporter`; smoke run without env: no output | ✅ | - |
 | NFR-3 | untrusted code | `test_scenario_job_gets_no_trace_context` | ✅ | - |
@@ -245,6 +284,54 @@ Screenshots: none yet; Grafana views to be added after the local compose run (RE
 - `orchestrator_common.py` wraps each scenario's container or Job in `scenario <scenario_id>` with `test_id`,
   `scenario_id`, `submission_id` and `outcome`.
 - The railway orchestrator (other repo) gets the same helper; the compose file here already sets its env.
+
+### 4.7 Keycloak login events (REQ-7)
+
+*Logins, failures, sign-ups and admin activity, from Keycloak's own metrics and event log, without a Keycloak
+extension.*
+
+- Env of the `keycloak` service: `KC_FEATURES=user-event-metrics`, `KC_EVENT_METRICS_USER_ENABLED=true`,
+  `KC_EVENT_METRICS_USER_TAGS=realm,idp,clientId` give `keycloak_user_events_total{realm, client_id, idp, event,
+  error}` on the management port 9000 (`/metrics`, already on through `KC_METRICS_ENABLED`). A failed login counts as
+  `event="login"` with its `error`; a success has `error=""` (Keycloak 27: `none`; the queries match both).
+- `KC_SPI_EVENTS_LISTENER__JBOSS_LOGGING__SUCCESS_LEVEL=info`: the realm's `jboss-logging` listener logs successes
+  too (default DEBUG; failures are WARN). It also logs the admin events (`operationType`, `resourceType`,
+  `resourcePath`). Both listeners run without "Save events": nothing is stored in Keycloak's database.
+- HTTP access log: `KC_HTTP_ACCESS_LOG_ENABLED=true`, one INFO line per request (category
+  `org.keycloak.http.access-log`), so the requests that are no event are visible too: Grafana's, FAB's and NGE's
+  token and JWKS requests, discovery, reading Admin API calls. Pattern `%h "%m %R" %s %b "%{i,User-Agent}"`: the
+  path without the query string (`%R`; `%U` and `%r` include it, and a login's query holds `state`, `nonce`,
+  `session_code`; checked 2026-12-24), no duration (`%D` prints `-`: Keycloak doesn't record the request's start);
+  `KC_HTTP_ACCESS_LOG_EXCLUDE=/resources/.*` leaves out the theme's static files. Runtime options, no build. Not
+  taken: traces (`KC_TRACING_ENABLED`, a build option; requests are enough for now).
+- Prometheus scrapes `keycloak:9000` (`prometheus-local.yaml`, job `keycloak`, labels `stage`, `app`).
+- Dashboard "Keycloak: logins, sign-ups and admin activity" (uid `keycloak-events`), variables `stage`, `realm`:
+  totals of logins, failed logins, sign-ups (metrics) and admin actions (log lines); logins by client, failures by
+  error and client, sign-ups by identity provider, admin actions by operation and resource; the lines of failed
+  logins, sign-ups and admin events; from the access log the requests by method and status, the OIDC and discovery
+  requests by realm, endpoint and status, and the lines with status 4xx or 5xx.
+- The local realm allows self-registration (`registrationAllowed`), so sign-ups can be tried.
+- The event lines hold user IDs and IP addresses, the access lines IP addresses, user agents and Admin API paths with
+  user IDs: personal data, kept as long as Loki keeps logs.
+
+### 4.8 NGE backend without a new image (REQ-8, REQ-9)
+
+*Traces and a request log for a Spring Boot image we don't build, by configuration and a mounted agent only.*
+
+- Compose profile `nge`: `nge-postgres`, `otel-javaagent` (the image
+  `ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java:2.34.0`, which holds `/javaagent.jar`, copies
+  it into the volume `otel-javaagent` and exits) and `nge-backend` (the published image, 3.0.2), which mounts the
+  volume and starts once the copy is done. On Kubernetes, the same as an init container and an `emptyDir` (§1.4).
+- Env of `nge-backend`: `JAVA_TOOL_OPTIONS=-javaagent:/otel/javaagent.jar`; `OTEL_JAVAAGENT_ENABLED` (off unless
+  `.env.observability` sets it, NFR-2), `OTEL_SERVICE_NAME=nge-backend`, the exporters, endpoint and
+  `deployment.environment` as for FAB; `LOGGING_PATTERN_CONSOLE` with `trace_id=%X{trace_id} span_id=%X{span_id}`
+  (PAT-3); `SERVER_TOMCAT_ACCESSLOG_*` writes Tomcat's access log to `/dev/stdout` with method, path, status and
+  duration. Token issuer: the local realm `flatland`.
+- `pipeline.alloy`: a second regex stage reads `http_method`, `http_path`, `http_status` from access-log lines (a
+  quoted request line followed by a status), so FAB's and NGE's request lines share the fields.
+- Dashboard "NGE: requests and errors" (uid `nge-requests`): the four span-metric panels of "FAB: requests and
+  errors" with the variable `service` (`nge-backend.*`), responses per minute by status and the request lines (from
+  the access log), ERROR/WARN lines.
 
 ## 5. Building block view
 
@@ -337,6 +424,9 @@ Compared with `main` `383d503`. What is reused, and what is not new on purpose, 
 | PAT-4 | Trace context into a Kubernetes Job as env `TRACEPARENT`, never into a scenario Job. | §4.6, Q-4 |
 | PAT-5 | Tracing in a Celery worker starts in `worker_process_init`. | §4.6 |
 | PAT-6 | Compose fixture lifecycles: "up and down" (default), "keep running" (`KEEP_RUNNING=true`), `ATTENDED=true`. | S-5, `docker_compose_fixture.py` |
+| PAT-8 | A Java service traced by the OpenTelemetry Java agent copied in at start (one-shot copy service or init container, shared volume, `JAVA_TOOL_OPTIONS`), not built into its image. | §4.8 |
+| PAT-9 | Access-log lines (`"GET /path HTTP/1.1" 200`) give the same `http_*` fields as FAB's request lines. | §4.8, LABELS.md |
+| PAT-10 | Services' own metrics scraped by Prometheus with the labels `stage` and `app`, next to the remote-written span metrics. | §4.7, `prometheus-local.yaml` |
 | PAT-7 | A deployment's frontend URL as the backend's resource attribute `fab.frontend.url`, for dashboard links per row. | §4.5, LABELS.md |
 
 ### 8.2 Breaking changes
@@ -345,7 +435,8 @@ Compared with `main` `383d503`. What is reused, and what is not new on purpose, 
 
 None for callers. Deployments that start the backend with their own command (not `start.sh`) still run, untraced,
 until they add `--import ./instrumentation.mjs`. The log line gains ` trace_id=… span_id=…` before `:` only while a
-span is active, that is only with tracing on.
+span is active, that is only with tracing on. The local Keycloak realm now allows self-registration (a "Register" link
+on its login page; local demo realm only, S-10).
 
 ## 9. Decisions
 
@@ -371,6 +462,9 @@ span is active, that is only with tracing on.
 | 2026-12-20 | ✅ Q-2: database spans by hand. | postgres.js has no instrumentation; wrapping `SqlService` keeps values out. | `traceQuery` (PAT-2). |
 | 2026-12-20 | ✅ Q-3: `trace_id` and `submission_id` as structured metadata, not labels. | Unbounded values blow up Loki's index. | LogQL `| submission_id="…"` (LABELS.md). |
 | 2026-12-20 | ✅ Q-4: no telemetry into untrusted containers; Jobs get `TRACEPARENT` in env. | Untrusted code must not reach the collector or learn the trace. | Scenario spans measure from outside (§2.1). |
+| 2026-12-23 | ✅ Keycloak's login events from its own user event metrics and the `jboss-logging` listener's lines; admin activity from the lines. | Built into Keycloak 26, no extension and no event store; admin events have no metric. | S-10; §2.1 (admin activity from lines). |
+| 2026-12-24 | ✅ Keycloak's HTTP access log on, without the query string; no Keycloak traces. | User: "only access log, no traces", after "do we log all api calls, in particular OIDC requests to Grafana?": events cover logins and token exchanges, not JWKS, discovery or reading Admin API calls. Traces need a build option and add little for now. | S-10; the infrastructure plan's Keycloak step gets the same env. |
+| 2026-12-23 | ✅ NGE traced by the Java agent copied in at start, as an init container in our fork of the NGE chart would (option c) of the infrastructure plan's question). | No new image and no OpenTelemetry Operator; the chart is ours. | S-11; PAT-8; the chart change is a follow-up (§1.4). |
 
 ### 9.3 Code Review Findings
 
@@ -393,6 +487,11 @@ span is active, that is only with tracing on.
 - **Span metrics** (`traces_span_metrics_*`): request counts and durations derived from spans by Alloy. Not
   application metrics.
 - **Structured metadata**: per-line key/values in Loki, filterable but not indexed as labels.
+- **User event** (Keycloak): a login, failed login (`LOGIN_ERROR`), sign-up (`REGISTER`), logout, … of a user or client;
+  counted in `keycloak_user_events_total`. Not an admin event.
+- **Admin event** (Keycloak): a change through the admin console or API (`operationType`, `resourceType`); logged only.
+- **NGE**: the Netzgrafik-Editor; here its backend (Spring Boot, image `netzgrafik-editor-backend`).
+- **Java agent** (`opentelemetry-javaagent.jar`): instruments a JVM at start through `-javaagent`, without code changes.
 
 ## 11. Execution plan and status
 
@@ -412,6 +511,8 @@ span is active, that is only with tracing on.
 | ✅ S-3 | - | Dashboards "FAB: requests and errors" and "FAB: submissions", with the `backend` filter (the backend sets `benchmark_id`, `suite_id` on the submission-creating span in S-1); `fab.frontend.url` in the compose env; per row, links to the submission's logs and traces in Explore. | feature | - | `feat(observability): add Grafana dashboards for requests and submissions, per backend, linked to traces, logs and the frontend.` | 37c6cd6 | S-2 | - |
 | ✅ S-4 | - | flatland3 orchestrator tracing: `telemetry.py`, Celery, `TRACEPARENT` into the orchestration Job, scenario spans, requirements, Dockerfiles. | feature | - | `feat(orchestrator): continue the submission's trace in the flatland3 orchestrator, one span per scenario.` | f2771b1 | S-2 | - |
 | ✅ S-5 | - | Integration test of the profile `observability` (short and long submission); the compose fixture gets module-level `PROFILES` and the lifecycle `KEEP_RUNNING=true` (reuse a stack that is up, else start it, never stop it); `.env.observability` becomes a full env file; README walkthrough. | test | - | `test(observability): assert that a submission's traces, logs and span metrics arrive, optionally keeping the stack running.` | 5f47e26 | S-3, S-4 | - |
+| ✅ S-10 | - | Keycloak: user event metrics and success lines (env), HTTP access log without query strings (env), Prometheus scrape of port 9000, dashboard "Keycloak: logins, sign-ups and admin activity", the dashboards' Grafana folder renamed from "FAB" to "Flatland" (it now holds NGE's and Keycloak's too), self-registration in the local realm, the integration test checks the `client_login` metric, the token request's access line and the dashboards, README section, LABELS. | feature | - | `feat(observability): count and log Keycloak's logins, failed logins, sign-ups, admin events and HTTP requests, with a dashboard.` | d34cbf9 | S-5 | - |
+| ✅ S-11 | - | NGE: compose profile `nge` (Postgres, agent copy, backend with agent, log pattern and access log), access-log regex in `pipeline.alloy`, dashboard "NGE: requests and errors", README section, LABELS. | feature | - | `feat(observability): trace the NGE backend with the OpenTelemetry Java agent and log its requests, without a new image.` | 18db4f8 | S-5 | - |
 
 ## 12. Change inventory
 
@@ -425,14 +526,16 @@ span is active, that is only with tracing on.
 |---|---|
 | `ts/backend/src/instrumentation/instrumentation.mts` | SDK start behind `OTEL_TRACES_EXPORTER` (S-1) |
 | `ts/backend/src/app/features/telemetry/telemetry.mts`, `telemetry.spec.ts` | `traceLogFields`, `isTracing`, `traceSubmissions`, also with the submission's benchmark and suite (S-1) |
-| `observability/alloy/pipeline.alloy`, `sources-docker.alloy`, `sources-kubernetes.alloy` | shared pipeline and log sources (S-2) |
-| `observability/loki/loki-local.yaml`, `tempo/tempo-local.yaml`, `prometheus/prometheus-local.yaml` | local stores (S-2) |
+| `observability/alloy/pipeline.alloy`, `sources-docker.alloy`, `sources-kubernetes.alloy` | shared pipeline and log sources (S-2); access-log fields (S-11) |
+| `observability/loki/loki-local.yaml`, `tempo/tempo-local.yaml`, `prometheus/prometheus-local.yaml` | local stores (S-2); Keycloak scrape (S-10) |
 | `observability/grafana/datasources.yaml`, `dashboards.yaml` | datasources and dashboard provider (S-2) |
-| `observability/README.md`, `LABELS.md` | how to run it; labels and fields (S-2) |
-| `.env.observability` | a copy of `.env` that turns tracing on, like `.env.test.*` (S-2, S-5) |
+| `observability/README.md`, `LABELS.md` | how to run it; labels and fields (S-2); sections "Keycloak" (S-10) and "NGE" (S-11) |
+| `.env.observability` | a copy of `.env` that turns tracing on, like `.env.test.*` (S-2, S-5); `OTEL_JAVAAGENT_ENABLED` (S-11) |
 | `observability/grafana/dashboards/fab-requests.json`, `fab-submissions.json` | dashboards (S-3) |
 | `evaluation/flatland3_benchmarks/orchestrator/telemetry.py`, `test_telemetry.py` | orchestrator tracing helper and tests (S-4) |
-| `evaluation/flatland3_benchmarks/test_containers_observability.py` | integration test of the profile `observability` (S-5) |
+| `evaluation/flatland3_benchmarks/test_containers_observability.py` | integration test of the profile `observability` (S-5); Keycloak metric, the new dashboards (S-10, S-11) |
+| `observability/grafana/dashboards/keycloak-events.json` | dashboard "Keycloak: logins, sign-ups and admin activity" (S-10) |
+| `observability/grafana/dashboards/nge-requests.json` | dashboard "NGE: requests and errors" (S-11) |
 
 ### 12.2 Modified files
 
@@ -448,7 +551,9 @@ span is active, that is only with tracing on.
 | `ts/backend/src/app/features/controller/controller.mts`, `submission.controller.mts` | `traceSubmissions`; `submission_id=` in the send-task log line; `findSuiteId`, the new submission's span with `benchmark_id`, `suite_id` (S-1) |
 | `ts/backend/test/integration/submission.controller.spec.ts` | the new submission's span gets its benchmark and suite (S-1) |
 | `test_common/docker_compose_fixture.py`, `test_docker_compose_fixture.py` | module-level `PROFILES`; `KEEP_RUNNING=true` reuses a stack that is up and leaves it running (S-5) |
-| `docker-compose.yml` | Postgres health check (S-6); profile `observability`, `OTEL_*` env of fab-backend and both orchestrators, `telemetry.py` mount (S-2, S-4); `fab.frontend.url` (S-3) |
+| `docker-compose.yml` | Postgres health check (S-6); profile `observability`, `OTEL_*` env of fab-backend and both orchestrators, `telemetry.py` mount (S-2, S-4); `fab.frontend.url` (S-3); Keycloak event and access log env (S-10); profile `nge` (S-11) |
+| `docker/keycloak/flatland-realm.json` | `registrationAllowed` (S-10) |
+| `observability/grafana/dashboards.yaml` | folder "Flatland" instead of "FAB" (S-10) |
 | `docker/fab-frontend/additional-entrypoint.sh` | local frontend calls the backend at `http://localhost:8000` (S-7) |
 | `evaluation/flatland3_benchmarks/orchestrator/orchestrator_docker_compose.py` | `print-flatland-version.log` before the run, cleanup of files (S-8); tracing (S-4) |
 | `evaluation/flatland3_benchmarks/orchestrator/queue_consumer.py`, `orchestration_job.py`, `orchestrator_common.py` | tracing (S-4) |
