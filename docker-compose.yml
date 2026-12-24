@@ -78,6 +78,19 @@ services:
       - KC_HEALTH_ENABLED=true
       - KC_METRICS_ENABLED=true
       - KC_HTTP_MANAGEMENT_SCHEME=http # do not inherit https
+      # login events (observability/README.md, "Keycloak"): successes as INFO lines (default DEBUG; failures are WARN), and
+      # counted as keycloak_user_events_total on the management port 9000 (scraped by the profile observability)
+      - KC_SPI_EVENTS_LISTENER__JBOSS_LOGGING__SUCCESS_LEVEL=info
+      - KC_FEATURES=user-event-metrics
+      - KC_EVENT_METRICS_USER_ENABLED=true
+      - KC_EVENT_METRICS_USER_TAGS=realm,idp,clientId
+      # HTTP access log (observability/README.md, "Keycloak"): one INFO line per request, category
+      # org.keycloak.http.access-log; the path without the query string (%R; %U and %r include it: state, nonce,
+      # session_code, login_hint); no duration (%D prints "-": Keycloak doesn't record the request start); the theme's
+      # static files (/resources/) left out
+      - KC_HTTP_ACCESS_LOG_ENABLED=true
+      - 'KC_HTTP_ACCESS_LOG_PATTERN=%h "%m %R" %s %b "%{i,User-Agent}"'
+      - KC_HTTP_ACCESS_LOG_EXCLUDE=/resources/.*
       # https://www.keycloak.org/server/logging#_log_levels
       # https://www.keycloak.org/server/logging#http-access-logging
     #      - KC_LOG_LEVEL=DEBUG

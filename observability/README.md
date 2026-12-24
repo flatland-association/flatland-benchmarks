@@ -10,7 +10,7 @@ own stores (env of Alloy, see `alloy/pipeline.alloy`). Names of labels and field
 docker compose --env-file .env.observability --profile full --profile observability up -d --build
 ```
 
-- Grafana: <http://localhost:3000> (no login; `GRAFANA_PORT` changes the port), dashboards in the folder "FAB":
+- Grafana: <http://localhost:3000> (no login; `GRAFANA_PORT` changes the port), dashboards in the folder "Flatland":
   "FAB: requests and errors" and "FAB: submissions" (`grafana/dashboards/`).
 - Without `.env.observability`, the services don't trace (`OTEL_TRACES_EXPORTER=none`); Alloy still collects the
   containers' logs.
@@ -68,7 +68,9 @@ Dashboards:
   the frontend. For this the backend marks the request's span with `submission_id`, `benchmark_id` and `suite_id`, and
   carries its frontend's URL as the resource attribute `fab.frontend.url` (`FAB_FRONTEND_URL`, `http://localhost` by
   default; on Kubernetes in the chart's `OTEL_RESOURCE_ATTRIBUTES`);
-- "FAB: requests and errors": <http://localhost:3000/d/fab-requests?var-stage=local>.
+- "FAB: requests and errors": <http://localhost:3000/d/fab-requests?var-stage=local>;
+- "Keycloak: logins, sign-ups and admin activity": <http://localhost:3000/d/keycloak-events?var-stage=local>
+  ([Keycloak](#keycloak)).
 
 Both have the variable `backend`: one backend or several (FAB deployments by service name, e.g.
 `fab-backend-realworldbaselines` and `fab-backend-ai4realnet` on prod, `fab-backend-fab` locally), so FAB and AI4REALNET
@@ -155,6 +157,59 @@ One trace from the submit request to the last scenario:
 4. every scenario gets a span `scenario <scenario_id>` around its container or Job.
 
 The participants' containers get no trace context and no SDK: they run untrusted code.
+
+## Keycloak
+
+Keycloak (26.x) reports its user events twice, both without a change to the realm's event settings ("Save events"
+stays off, nothing is stored in Keycloak's database):
+
+- as **metrics**: `keycloak_user_events_total` by `realm`, `client_id`, `idp`, `event` (`login`, `client_login`,
+  `register`, `logout`, `code_to_token`, …; a failed `LOGIN_ERROR` counts as `login` with its `error`, e.g.
+  `invalid_user_credentials`) and `error` (empty, from Keycloak 27 `none`, when it succeeded). Enabled by
+  `KC_FEATURES=user-event-metrics`, `KC_EVENT_METRICS_USER_ENABLED=true` and `KC_EVENT_METRICS_USER_TAGS`, served on
+  the management port 9000 at `/metrics` (`KC_METRICS_ENABLED`), scraped by Prometheus
+  (`prometheus/prometheus-local.yaml`, job `keycloak`, labels `stage` and `app`);
+- as **log lines** of the realm's `jboss-logging` listener: `type="LOGIN", realmName="flatland", clientId="fab",
+  userId=..., ipAddress=...`; failures (`LOGIN_ERROR`, with `error=...`) are WARN, successes INFO
+  (`KC_SPI_EVENTS_LISTENER__JBOSS_LOGGING__SUCCESS_LEVEL=info`, default DEBUG). Admin events (a user, client or role
+  created, changed or deleted through the admin console or API) are lines with `operationType="CREATE"`,
+  `resourceType="USER"`, `resourcePath=...`: the admin activity has no metric. Their `realmName` is the admin's realm
+  (`master`), not the realm that was changed (checked 2026-12-23: a user of `flatland` changed in the admin console
+  gives `realmName="master"`, `resourcePath="users/<id>"`), so the dashboard's admin panels ignore the `realm` filter.
+
+Every HTTP request to Keycloak (logins, token and JWKS requests of FAB, NGE and Grafana, discovery, Admin API calls,
+also reading ones) is a line of its **HTTP access log**, category `org.keycloak.http.access-log`, at INFO:
+`172.18.0.1 "POST /realms/flatland/protocol/openid-connect/token" 200 1416 "python-requests/2.32.3"` (client
+address, method, path, status, bytes, user agent; no duration: `%D` prints `-`, Keycloak doesn't record the request's
+start). Enabled by `KC_HTTP_ACCESS_LOG_ENABLED`, with the pattern `KC_HTTP_ACCESS_LOG_PATTERN` in
+`docker-compose.yml`: the path without its query string (`%R`; `%U` and `%r` include it, and the query of a login
+holds `state`, `nonce`, `session_code` and maybe `login_hint`), and without the theme's static files
+(`KC_HTTP_ACCESS_LOG_EXCLUDE=/resources/.*`). Keycloak masks the `Authorization` header and its session cookies
+anyway; the pattern logs neither. Requests to the management port 9000 (`/metrics`, `/health`) are not logged.
+
+The dashboard "Keycloak: logins, sign-ups and admin activity" shows logins by client, failed logins by error and
+client, sign-ups (`register`) and the admin actions, with the lines of the failures, sign-ups and admin events, and
+from the access log the requests by method and status, the OIDC and discovery requests by realm, endpoint and status,
+and the lines with status 4xx or 5xx. The event lines hold user IDs and IP addresses, the access log's lines IP
+addresses, user agents and paths with user IDs (Admin API): personal data, kept as long as Loki keeps logs. Behind a
+load balancer without the PROXY protocol, `ipAddress` and the access log's address are the load balancer's.
+
+The local realm allows self-registration (`registrationAllowed` in `docker/keycloak/flatland-realm.json`), so a
+sign-up can be tried on its registration page,
+<http://localhost:8081/realms/flatland/protocol/openid-connect/registrations?client_id=fab&response_type=code&scope=openid&redirect_uri=http://localhost:4200/>.
+The realm JSON is imported once, into the volume `flatland-benchmarks-keycloak`: a Keycloak started before this
+setting needs the volume removed, or the setting changed in the admin console. The account console
+(<http://localhost:8081/realms/flatland/account>) shows "Something went wrong": the realm JSON predates Keycloak 25's
+client scope `basic`, so its tokens lack `sub`. To try the rest: log in to <http://localhost> with a wrong and
+then the right password (`user` / `user`), and create a user in the admin console (<http://localhost:8081>,
+`admin` / `flatland`, realm `flatland`).
+
+```text
+sum by (event, error, client_id) (increase(keycloak_user_events_total{stage="local"}[1h]))
+{stage="local", app="keycloak"} |= "type=\"LOGIN_ERROR\""
+{stage="local", app="keycloak"} |= "operationType="
+{stage="local", app="keycloak"} |= "org.keycloak.http.access-log" |= "/protocol/openid-connect/"
+```
 
 ## Files
 

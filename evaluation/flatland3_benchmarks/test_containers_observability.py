@@ -80,8 +80,15 @@ def test_submission_traces_logs_and_metrics(tests: List[str]):
   _eventually(lambda: _metric_at_least(f'sum(traces_span_metrics_calls_total{{stage="local", service_name="{BACKEND_SERVICE}", span_kind="SPAN_KIND_SERVER"}})', 1),
               "backend request span metrics")
 
+  # Keycloak's user event metrics are scraped: the token request of _submit is a client_login event
+  _eventually(lambda: _metric_at_least('sum(keycloak_user_events_total{stage="local", realm="flatland", event="client_login"})', 1),
+              "Keycloak user event metrics")
+  # ... and the same token request is a line of Keycloak's HTTP access log
+  _eventually(lambda: _log_apps('{stage="local", app="keycloak"} |= "org.keycloak.http.access-log" |= "POST /realms/flatland/protocol/openid-connect/token"',
+                                start_ns, {"keycloak"}), "Keycloak access log line of the token request")
+
   # dashboards are provisioned
-  for uid in ("fab-requests", "fab-submissions"):
+  for uid in ("fab-requests", "fab-submissions", "keycloak-events"):
     assert _grafana_get(f"/api/dashboards/uid/{uid}").status_code == 200, uid
 
   _log_links(submission_id, trace_id)

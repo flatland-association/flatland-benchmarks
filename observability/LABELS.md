@@ -42,3 +42,8 @@ From the spans (Alloy's `spanmetrics` and `servicegraph` connectors), with the e
 - `traces_span_metrics_calls_total`, `traces_span_metrics_duration_milliseconds_bucket` by `service_name`, `span_name`,
   `span_kind`, `status_code`, `http_response_status_code`, `deployment_environment`;
 - `traces_service_graph_request_total` and friends, for Grafana's service map.
+
+Scraped (`prometheus/prometheus-local.yaml`; a deployment's Prometheus sets the same labels `stage` and `app`):
+
+- `keycloak_user_events_total` by `realm`, `client_id`, `idp`, `event`, `error` (Keycloak's user event metrics,
+  README "Keycloak"), and Keycloak's other metrics of its management port.
