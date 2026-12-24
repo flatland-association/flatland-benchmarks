@@ -111,6 +111,11 @@ loki.process "fab" {
   stage.regex {
     expression = "\\[ ?[\"'](?P<http_method>[A-Z]+) (?P<http_path>/[^:?\"' ]*)[^:\"']*: (?:Request|(?:Error r|R)esponse (?P<http_status>\\d{3}))"
   }
+  // Access-log lines in the common format (`... "GET /v1/projects HTTP/1.1" 401 ...`: NGE's Tomcat access log): the same
+  // three fields. Only lines with a quoted request line and a status match, so the backend's lines above are untouched.
+  stage.regex {
+    expression = "\"(?P<http_method>[A-Z]+) (?P<http_path>/[^ ?\"]*)[^ \"]* HTTP/[0-9.]+\" (?P<http_status>\\d{3}) "
+  }
   stage.structured_metadata {
     values = {
       trace_id      = "",

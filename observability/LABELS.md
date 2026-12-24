@@ -15,7 +15,7 @@ The names every stage uses, so the same queries and dashboards work locally, on 
 | `submission_id` | label | Kubernetes only: the orchestration Job pods' label `orchestration` | `sources-kubernetes.alloy` |
 | `trace_id` | structured metadata | 32 hex digits, from `trace_id=…` in the line (backend logger) | `pipeline.alloy` |
 | `submission_id` | structured metadata | UUID, from `submission_id=…` in the line (backend, orchestrators) | `pipeline.alloy` |
-| `http_method`, `http_path`, `http_status` | structured metadata | backend request/response lines only: `POST`, `/submissions/<id>/statuses` (without query string), `200`; `http_status` is empty on the `Request` line | `pipeline.alloy` |
+| `http_method`, `http_path`, `http_status` | structured metadata | FAB backend request/response lines and access-log lines (NGE's Tomcat access log): `POST`, `/submissions/<id>/statuses` (without query string), `200`; `http_status` is empty on FAB's `Request` line | `pipeline.alloy` |
 
 `{stage="local"} | submission_id="<id>"` finds a submission's lines whether `submission_id` is a label or structured
 metadata. No label has unbounded values except `submission_id` on Kubernetes, bounded by the orchestration Jobs' TTL.
@@ -26,7 +26,7 @@ Failed backend calls: `{stage="local"} | http_status=~"5.."`; one route: `{stage
 
 | Name | Where | Values |
 |---|---|---|
-| `service.name` | resource | `fab-backend-<customization>`, `flatland3-benchmarks-orchestrator`, `ai4realnet-orchestrator-railway` (env `OTEL_SERVICE_NAME`) |
+| `service.name` | resource | `fab-backend-<customization>`, `flatland3-benchmarks-orchestrator`, `ai4realnet-orchestrator-railway`, `nge-backend` (env `OTEL_SERVICE_NAME`) |
 | `deployment.environment` | resource | the stage (env `OTEL_RESOURCE_ATTRIBUTES`, overwritten by Alloy with its `STAGE`) |
 | `fab.frontend.url` | resource | the backends only: their frontend's URL, for the link to a submission's page in "FAB: submissions" (env `OTEL_RESOURCE_ATTRIBUTES`; `FAB_FRONTEND_URL` in the compose file) |
 | `submission_id` | span | on the backend's request span, the Celery task span, the orchestration span and every scenario span |

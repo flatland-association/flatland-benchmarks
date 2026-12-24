@@ -88,7 +88,7 @@ def test_submission_traces_logs_and_metrics(tests: List[str]):
                                 start_ns, {"keycloak"}), "Keycloak access log line of the token request")
 
   # dashboards are provisioned
-  for uid in ("fab-requests", "fab-submissions", "keycloak-events"):
+  for uid in ("fab-requests", "fab-submissions", "nge-requests", "keycloak-events"):
     assert _grafana_get(f"/api/dashboards/uid/{uid}").status_code == 200, uid
 
   _log_links(submission_id, trace_id)

@@ -69,6 +69,8 @@ Dashboards:
   carries its frontend's URL as the resource attribute `fab.frontend.url` (`FAB_FRONTEND_URL`, `http://localhost` by
   default; on Kubernetes in the chart's `OTEL_RESOURCE_ATTRIBUTES`);
 - "FAB: requests and errors": <http://localhost:3000/d/fab-requests?var-stage=local>;
+- "NGE: requests and errors": <http://localhost:3000/d/nge-requests?var-stage=local>, the same panels for the
+  Netzgrafik-Editor backend, plus its access log ([NGE](#nge));
 - "Keycloak: logins, sign-ups and admin activity": <http://localhost:3000/d/keycloak-events?var-stage=local>
   ([Keycloak](#keycloak)).
 
@@ -209,6 +211,37 @@ sum by (event, error, client_id) (increase(keycloak_user_events_total{stage="loc
 {stage="local", app="keycloak"} |= "type=\"LOGIN_ERROR\""
 {stage="local", app="keycloak"} |= "operationType="
 {stage="local", app="keycloak"} |= "org.keycloak.http.access-log" |= "/protocol/openid-connect/"
+```
+
+## NGE
+
+The Netzgrafik-Editor backend (Spring Boot) gets traces and a request log without a new image:
+
+- **traces:** the OpenTelemetry Java agent (`opentelemetry-javaagent.jar`, from the image
+  `ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java`) is copied into a shared volume before
+  the backend starts (compose service `otel-javaagent`; a deployment does the same with an init container and an
+  `emptyDir`) and loaded by `JAVA_TOOL_OPTIONS=-javaagent:/otel/javaagent.jar`. It traces the HTTP requests (Spring
+  MVC routes as span names), the JDBC queries and outgoing calls, sends them to Alloy (`OTEL_*`, service name
+  `nge-backend`) and puts `trace_id`/`span_id` into the log lines (`LOGGING_PATTERN_CONSOLE`). Off unless
+  `OTEL_JAVAAGENT_ENABLED=true` (`.env.observability`);
+- **request log:** Tomcat's access log, written to stdout (`SERVER_TOMCAT_ACCESSLOG_*`), one line per request:
+  `172.18.0.1 [23/Dec/2026:10:00:00 +0000] "GET /v1/projects HTTP/1.1" 401 - 12ms "curl/8.7.1"`. Alloy reads
+  method, path and status from it into `http_method`, `http_path`, `http_status`, as for FAB's lines.
+
+Run it with the profile `nge` (its own Postgres, the local Keycloak's realm `flatland` as token issuer, port
+`NGE_BACKEND_PORT`, 8090 by default):
+
+```bash
+docker compose --env-file .env.observability --profile full --profile observability --profile nge up -d
+curl -s http://localhost:8090/actuator/health
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8090/v1/projects    # 401 without a token
+```
+
+Then "NGE: requests and errors" (<http://localhost:3000/d/nge-requests?var-stage=local>), or:
+
+```text
+{stage="local", app="nge-backend"} | http_status=~".+"
+{ resource.service.name = "nge-backend" }
 ```
 
 ## Files
