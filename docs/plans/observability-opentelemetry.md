@@ -2,7 +2,7 @@
 
 > **Status:** plan of 2026-12-20, built by 2026-12-20; revised 2026-12-21 after the first local runs of S-5's test
 > (F-1–F-3, S-6–S-8); extended 2026-12-23 by Keycloak's login events (S-10) and the Netzgrafik-Editor (NGE)
-> backend's traces and request log without a new image (S-11); 2026-12-24 Keycloak's HTTP access log (S-10). Based on `main` `383d503`. No issue
+> backend's traces and request log without a new image (S-11); 2026-12-24 Keycloak's HTTP access log (S-10); 2026-12-26 a startup hang with the loader hook on node 23.5 (F-4, S-15 open). Based on `main` `383d503`. No issue
 > yet. Branch `feat/observability-opentelemetry`; companion branch `feat/railway-opentelemetry` in
 > `ai4realnet-orchestrators` (S-9 there, §1.4). Open questions: §9.1.
 >
@@ -488,6 +488,7 @@ and `backend_worker`; checked with the 3.1.2 binary (`-config.verify`, started, 
 | 2026-12-23 | ✅ NGE traced by the Java agent copied in at start, as an init container in our fork of the NGE chart would (option c) of the infrastructure plan's question). | No new image and no OpenTelemetry Operator; the chart is ours. | S-11; PAT-8; the chart change is a follow-up (§1.4). |
 | 2026-12-25 | ✅ Q-5 b): Tempo 3.1.2 locally (and on prod, infrastructure plan 12). | User: "tempo 3.x", after its status (3.1.2 of 2026-12-10, 2.10 only backports) and advantages (current, no later migration with data, TraceQL metrics GA, vParquet5). | `tempo-local.yaml` in the 3.x form; the local Tempo volume is reset once (2.x blocks are readable, but nothing there is worth keeping). |
 | 2026-12-26 | ✅ The dashboards shared by both backends are named "FAB/AI4REALNET: …" and carry the tag `ai4realnet` next to `fab` (S-14). | User, after asking whether AI4REALNET's submissions have a dashboard or tag of their own: they share FAB's dashboards (the same image, the `backend` variable picks the service). The title and the tag make that visible; a separate copy would drift. | uids stay `fab-requests`, `fab-submissions`, so links, the README and the integration test are unchanged. |
+| 2026-12-26 | ✅ The backend image runs node 22 LTS instead of 23.5 (S-15, F-4). | node 23.5 hung at one start in five with the loader hook; 22 is what CI's backend tests use, and an LTS line. Node 24 LTS would also do, but would diverge from CI. Dropping the ESM hook was the fallback, at the cost of Express's route spans. | The frontend image stays on 23.5 (no hook there); a new image is needed before the merge. |
 
 ### 9.3 Code Review Findings
 
@@ -498,6 +499,7 @@ and `backend_worker`; checked with the 3.1.2 binary (`-config.verify`, started, 
 | ✅ | F-1 | local run of S-5, 2026-12-21 | bug | low | `docker-compose.yml`: the Postgres health check's `CMD-SHELL` runs only its first string, so `pg_isready` connects as the OS user `root`, and Postgres logs `role "root" does not exist` every 30 s. Step S-6, fixed by `3048928`. | `fix(docker): pass the user and database to pg_isready so the Postgres health check stops logging role root errors.` |
 | ✅ | F-2 | local run of S-5, 2026-12-21 | bug | medium | `docker/fab-frontend/additional-entrypoint.sh`: the local frontend calls the API at `api-localhost`, which neither resolves nor is the backend; the walkthrough's frontend pages stay empty. Step S-7, fixed by `a3afb7c`. | `fix(docker): point the local frontend's API calls at the backend's published port 8000.` |
 | ✅ | F-3 | local run of S-5, 2026-12-21 | bug | high | `orchestrator_docker_compose.py`: no `print-flatland-version.log` (on K8s the init container writes it), so the evaluation fails; once written, the cleanup's `rmtree` fails on that file (`NotADirectoryError`). Step S-8, fixed by `571a82d`. | `fix(orchestrator): record the submission's Flatland version before the run in the docker compose orchestrator, as the K8s one does.` |
+| | F-4 | test on Kubernetes, 2026-12-26 | bug | high | `deployment/backend/Dockerfile`, `ts/backend/src/instrumentation/instrumentation.mts`: with tracing on, the backend on node 23.5 hangs in about one start in five while loading the app through OpenTelemetry's loader hook (`register()` with `import-in-the-middle`): no output, an idle event loop, no listening port, until the liveness or startup probe kills it. In 40 starts with the real config and database, 4 of 20 hung with `OTEL_TRACES_EXPORTER=otlp`, 0 of 20 with `none`; flyway was not involved. A hung start also ignores SIGTERM: the handler waits for `sdk.shutdown()`, which never finishes, so only the SIGKILL ends it. Open: planned in S-15. | `fix(backend): run the backend image on node 22 LTS, which CI tests, and exit 5 s after SIGTERM even if OpenTelemetry's shutdown hangs.` |
 
 ## 10. Glossary
 
@@ -538,7 +540,8 @@ and `backend_worker`; checked with the 3.1.2 binary (`-config.verify`, started, 
 | ✅ S-11 | - | NGE: compose profile `nge` (Postgres, agent copy, backend with agent, log pattern and access log), access-log regex in `pipeline.alloy`, dashboard "NGE: requests and errors", README section, LABELS. | feature | - | `feat(observability): trace the NGE backend with the OpenTelemetry Java agent and log its requests, without a new image.` | 18db4f8 | S-5 | - |
 | ✅ S-13 | - | flatland3 orchestrator: every log line of a task ends with `submission_id=<id>` (`log_submission_id` in `telemetry.py`, hooked into `after_setup_logger` and `after_setup_task_logger` of both Celery entry points), as the railway orchestrator's. | feature | - | `feat(orchestrator): end every log line of a flatland3 task with submission_id=<id>, so Loki finds a submission's whole log.` | b7ee505 | S-4 | - |
 | ✅ S-12 | - | Tempo 3.1.2 (Q-5): compose image, `tempo-local.yaml` in the 3.x form (retention in `backend_scheduler` and `backend_worker`); the integration test run again | chore | - | `chore(observability): run Tempo 3.1.2 locally, as on prod.` | fe6176a | S-2 | - |
-| 💡 S-14 | - | The dashboards shared by FAB and AI4REALNET: titles "FAB/AI4REALNET: requests and errors" and "FAB/AI4REALNET: submissions" (uids unchanged, so links keep working), the tag `ai4realnet` next to `fab`, and the error-log panel filtered by `app=~"(fab|ai4realnet)-backend.*"`: on Kubernetes ai4realnet's backend pods are labelled `app=ai4realnet-backend` (the subchart's alias), so `fab-backend.*` showed none of their lines | feature | - | `feat(observability): name the shared dashboards FAB/AI4REALNET, tag them ai4realnet, and show both backends' error lines on Kubernetes.` |  | S-3 | - |
+| ✅ S-14 | - | The dashboards shared by FAB and AI4REALNET: titles "FAB/AI4REALNET: requests and errors" and "FAB/AI4REALNET: submissions" (uids unchanged, so links keep working), the tag `ai4realnet` next to `fab`, and the error-log panel filtered by `app=~"(fab|ai4realnet)-backend.*"`: on Kubernetes ai4realnet's backend pods are labelled `app=ai4realnet-backend` (the subchart's alias), so `fab-backend.*` showed none of their lines | feature | - | `feat(observability): name the shared dashboards FAB/AI4REALNET, tag them ai4realnet, and show both backends' error lines on Kubernetes.` | dc6fea1 | S-3 | - |
+| 💡 S-15 | F-4 | Backend image on `node:22.24.0-alpine3.25` (both stages) instead of `node:23.5.0-alpine3.20`: node 22 is the LTS line CI's backend tests run on, node 23 is out of support; the SIGTERM handler exits after 5 s at the latest. Verified by 20 starts with tracing on and the new image, none hung (as F-4's test). | bug | high | `fix(backend): run the backend image on node 22 LTS, which CI tests, and exit 5 s after SIGTERM even if OpenTelemetry's shutdown hangs.` |  | S-1 | - |
 
 ## 12. Change inventory
 
@@ -550,7 +553,7 @@ and `backend_worker`; checked with the 3.1.2 binary (`-config.verify`, started, 
 
 | File | Adds |
 |---|---|
-| `ts/backend/src/instrumentation/instrumentation.mts` | SDK start behind `OTEL_TRACES_EXPORTER` (S-1) |
+| `ts/backend/src/instrumentation/instrumentation.mts` | SDK start behind `OTEL_TRACES_EXPORTER` (S-1); exit 5 s after SIGTERM at the latest (S-15) |
 | `ts/backend/src/app/features/telemetry/telemetry.mts`, `telemetry.spec.ts` | `traceLogFields`, `isTracing`, `traceSubmissions`, also with the submission's benchmark and suite (S-1) |
 | `observability/alloy/pipeline.alloy`, `sources-docker.alloy`, `sources-kubernetes.alloy` | shared pipeline and log sources (S-2); access-log fields (S-11) |
 | `observability/loki/loki-local.yaml`, `tempo/tempo-local.yaml`, `prometheus/prometheus-local.yaml` | local stores (S-2); Keycloak scrape (S-10); Tempo 3 form (S-12) |
@@ -572,6 +575,7 @@ and `backend_worker`; checked with the 3.1.2 binary (`-config.verify`, started, 
 | `package.json`, `package-lock.json` | OpenTelemetry dependencies (S-1) |
 | `ts/backend/esbuild.mjs`, `ts/backend/package.json`, `ts/backend/tsconfig.check.json` | second entry point `instrumentation`, copied and loaded with `--import` (S-1) |
 | `deployment/backend/start.sh`, `start_reverseproxy.sh` | `node --import ./instrumentation.mjs` (S-1) |
+| `deployment/backend/Dockerfile` | `node:22.24.0-alpine3.25` (S-15) |
 | `ts/backend/src/app/features/services/sql-service.mts`, `.spec.ts` | `traceQuery`, database spans (S-1) |
 | `ts/backend/src/app/features/logger/logger.mts`, `.spec.ts` | `%x{trace}` token (S-1) |
 | `ts/backend/src/app/features/controller/controller.mts`, `submission.controller.mts` | `traceSubmissions`; `submission_id=` in the send-task log line; `findSuiteId`, the new submission's span with `benchmark_id`, `suite_id` (S-1) |

@@ -21,7 +21,9 @@ const exporter = process.env['OTEL_TRACES_EXPORTER']
 
 // no top-level await here: an `--import` module awaiting imports after `register()` hung the backend at startup
 // (node 23.5, deployment/backend/Dockerfile, no output after `node --import`); static imports load before the hook
-// is registered, and the app itself is imported only after this module has finished, so it still goes through the hook
+// is registered, and the app itself is imported only after this module has finished, so it still goes through the hook.
+// Even so, node 23.5 hung in about one start in five while loading the app through the hook (idle event loop, no
+// output, the hook disabled: no hang); the image therefore runs node 22 LTS, as CI does.
 if (exporter && exporter !== 'none') {
   register('@opentelemetry/instrumentation/hook.mjs', import.meta.url)
 
@@ -39,8 +41,10 @@ if (exporter && exporter !== 'none') {
   })
   sdk.start()
 
-  // flush the last spans when the container stops
+  // flush the last spans when the container stops; exit anyway after 5 s, so a shutdown that never finishes (e.g. a
+  // start hung while loading the app) can't keep the process alive until the SIGKILL
   process.once('SIGTERM', () => {
+    setTimeout(() => process.exit(0), 5000).unref()
     sdk.shutdown().finally(() => process.exit(0))
   })
 }
