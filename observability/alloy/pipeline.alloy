@@ -32,8 +32,22 @@ otelcol.processor.transform "stage" {
     statements = ["set(attributes[\"deployment.environment\"], \"" + sys.env("STAGE") + "\")"]
   }
   output {
-    traces  = [otelcol.connector.spanmetrics.default.input, otelcol.connector.servicegraph.default.input, otelcol.processor.batch.default.input]
+    traces  = [otelcol.processor.filter.health.input]
     metrics = [otelcol.processor.batch.default.input]
+  }
+}
+
+// Health checks are dropped before the stores and the span metrics: a probe every few seconds would bury the requests
+// worth following and inflate the request rates. FAB's backend doesn't trace them (instrumentation.mts); services that
+// can't be told so (NGE's Java agent) and the reverse proxy in front of them are filtered here, by path. Their access
+// log lines stay in Loki.
+otelcol.processor.filter "health" {
+  error_mode = "ignore"
+  traces {
+    span = ["kind == SPAN_KIND_SERVER and IsMatch(attributes[\"url.path\"], \"^/(actuator/)?health(/|$)\")"]
+  }
+  output {
+    traces = [otelcol.connector.spanmetrics.default.input, otelcol.connector.servicegraph.default.input, otelcol.processor.batch.default.input]
   }
 }
 
