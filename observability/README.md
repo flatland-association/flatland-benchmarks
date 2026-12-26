@@ -68,9 +68,10 @@ Dashboards:
   the frontend. For this the backend marks the request's span with `submission_id`, `benchmark_id` and `suite_id`, and
   carries its frontend's URL as the resource attribute `fab.frontend.url` (`FAB_FRONTEND_URL`, `http://localhost` by
   default; on Kubernetes in the chart's `OTEL_RESOURCE_ATTRIBUTES`);
-- "FAB/AI4REALNET: requests and errors": <http://localhost:3000/d/fab-requests?var-stage=local>;
+- "FAB/AI4REALNET: requests and errors": <http://localhost:3000/d/fab-requests?var-stage=local>; a click on a line of
+  its span-metric panels opens that route's traces ("Traces of this route"), as on the NGE dashboard;
 - "NGE: requests and errors": <http://localhost:3000/d/nge-requests?var-stage=local>, the same panels for the
-  Netzgrafik-Editor backend, plus its access log ([NGE](#nge));
+  Netzgrafik-Editor backend, plus its slow and failed requests as traces and its access log ([NGE](#nge));
 - "Keycloak: logins, sign-ups and admin activity": <http://localhost:3000/d/keycloak-events?var-stage=local>
   ([Keycloak](#keycloak)).
 

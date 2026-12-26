@@ -76,7 +76,27 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "reqps"
+          "unit": "reqps",
+          "links": [
+            {
+              "title": "Traces of this route",
+              "url": "",
+              "internal": {
+                "datasourceUid": "tempo",
+                "datasourceName": "Tempo",
+                "query": {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "tempo",
+                    "uid": "tempo"
+                  },
+                  "queryType": "traceql",
+                  "query": "{ resource.deployment.environment = \"${stage}\" && resource.service.name = \"${__field.labels.service_name}\" && name = \"${__field.labels.span_name}\" }",
+                  "limit": 50
+                }
+              }
+            }
+          ]
         },
         "overrides": []
       },
@@ -90,7 +110,8 @@
           "expr": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{stage=\"$stage\", service_name=~\"${service:regex}\", span_kind=\"SPAN_KIND_SERVER\"}[$__rate_interval]))",
           "legendFormat": "{{service_name}} {{span_name}}"
         }
-      ]
+      ],
+      "description": "Click a line: \"Traces of this route\" opens its traces in Explore (Tempo), in the dashboard's time range."
     },
     {
       "id": 2,
@@ -108,7 +129,45 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "reqps"
+          "unit": "reqps",
+          "links": [
+            {
+              "title": "Traces of this route",
+              "url": "",
+              "internal": {
+                "datasourceUid": "tempo",
+                "datasourceName": "Tempo",
+                "query": {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "tempo",
+                    "uid": "tempo"
+                  },
+                  "queryType": "traceql",
+                  "query": "{ resource.deployment.environment = \"${stage}\" && resource.service.name = \"${__field.labels.service_name}\" && name = \"${__field.labels.span_name}\" }",
+                  "limit": 50
+                }
+              }
+            },
+            {
+              "title": "Traces of this route (failed only)",
+              "url": "",
+              "internal": {
+                "datasourceUid": "tempo",
+                "datasourceName": "Tempo",
+                "query": {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "tempo",
+                    "uid": "tempo"
+                  },
+                  "queryType": "traceql",
+                  "query": "{ resource.deployment.environment = \"${stage}\" && resource.service.name = \"${__field.labels.service_name}\" && name = \"${__field.labels.span_name}\" && status = error }",
+                  "limit": 50
+                }
+              }
+            }
+          ]
         },
         "overrides": []
       },
@@ -122,7 +181,8 @@
           "expr": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{stage=\"$stage\", service_name=~\"${service:regex}\", span_kind=\"SPAN_KIND_SERVER\", status_code=\"STATUS_CODE_ERROR\"}[$__rate_interval]))",
           "legendFormat": "{{service_name}} {{span_name}}"
         }
-      ]
+      ],
+      "description": "Click a line: \"Traces of this route\" opens its traces in Explore (Tempo), in the dashboard's time range."
     },
     {
       "id": 3,
@@ -140,7 +200,27 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "ms"
+          "unit": "ms",
+          "links": [
+            {
+              "title": "Traces of this route",
+              "url": "",
+              "internal": {
+                "datasourceUid": "tempo",
+                "datasourceName": "Tempo",
+                "query": {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "tempo",
+                    "uid": "tempo"
+                  },
+                  "queryType": "traceql",
+                  "query": "{ resource.deployment.environment = \"${stage}\" && resource.service.name = \"${__field.labels.service_name}\" && name = \"${__field.labels.span_name}\" }",
+                  "limit": 50
+                }
+              }
+            }
+          ]
         },
         "overrides": []
       },
@@ -154,7 +234,8 @@
           "expr": "histogram_quantile(0.95, sum by (le, service_name, span_name) (rate(traces_span_metrics_duration_milliseconds_bucket{stage=\"$stage\", service_name=~\"${service:regex}\", span_kind=\"SPAN_KIND_SERVER\"}[$__rate_interval])))",
           "legendFormat": "{{service_name}} {{span_name}}"
         }
-      ]
+      ],
+      "description": "Click a line: \"Traces of this route\" opens its traces in Explore (Tempo), in the dashboard's time range."
     },
     {
       "id": 4,
@@ -172,7 +253,27 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "ops"
+          "unit": "ops",
+          "links": [
+            {
+              "title": "Traces of this route",
+              "url": "",
+              "internal": {
+                "datasourceUid": "tempo",
+                "datasourceName": "Tempo",
+                "query": {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "tempo",
+                    "uid": "tempo"
+                  },
+                  "queryType": "traceql",
+                  "query": "{ resource.deployment.environment = \"${stage}\" && resource.service.name = \"${__field.labels.service_name}\" && name = \"${__field.labels.span_name}\" }",
+                  "limit": 50
+                }
+              }
+            }
+          ]
         },
         "overrides": []
       },
@@ -186,7 +287,44 @@
           "expr": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{stage=\"$stage\", service_name=~\"${service:regex}\", span_kind=\"SPAN_KIND_CLIENT\"}[$__rate_interval]))",
           "legendFormat": "{{service_name}} {{span_name}}"
         }
-      ]
+      ],
+      "description": "Click a line: \"Traces of this route\" opens its traces in Explore (Tempo), in the dashboard's time range."
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Slow and failed requests (traces)",
+      "description": "One row per request trace of the selected NGE backends that failed or took longer than 1 s (server spans, health checks are not traced). The trace ID opens the trace: the request, its database statements and outgoing calls.",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "queryType": "traceql",
+          "tableType": "traces",
+          "query": "{ resource.deployment.environment = \"$stage\" && resource.service.name =~ \"${service:regex}\" && kind = server && (status = error || duration > 1s) }",
+          "limit": 100
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      }
     },
     {
       "id": 5,
@@ -198,7 +336,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 16,
+        "y": 26,
         "w": 24,
         "h": 8
       },
@@ -237,7 +375,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 24,
+        "y": 34,
         "w": 24,
         "h": 10
       },
@@ -267,7 +405,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 34,
+        "y": 44,
         "w": 24,
         "h": 10
       },

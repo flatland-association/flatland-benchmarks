@@ -348,7 +348,8 @@ extension.*
   metrics and Tempo, for services that can't skip them themselves, such as NGE's Java agent (S-16).
 - Dashboard "NGE: requests and errors" (uid `nge-requests`): the four span-metric panels of "FAB: requests and
   errors" with the variable `service` (`nge-backend.*`), responses per minute by status and the request lines (from
-  the access log), ERROR/WARN lines.
+  the access log), ERROR/WARN lines; a Tempo table of the slow (over 1 s) and failed requests; on its span-metric
+  panels and FAB's, a data link per line to the route's traces (S-17).
 
 ## 5. Building block view
 
@@ -545,6 +546,7 @@ and `backend_worker`; checked with the 3.1.2 binary (`-config.verify`, started, 
 | ✅ S-14 | - | The dashboards shared by FAB and AI4REALNET: titles "FAB/AI4REALNET: requests and errors" and "FAB/AI4REALNET: submissions" (uids unchanged, so links keep working), the tag `ai4realnet` next to `fab`, and the error-log panel filtered by `app=~"(fab|ai4realnet)-backend.*"`: on Kubernetes ai4realnet's backend pods are labelled `app=ai4realnet-backend` (the subchart's alias), so `fab-backend.*` showed none of their lines | feature | - | `feat(observability): name the shared dashboards FAB/AI4REALNET, tag them ai4realnet, and show both backends' error lines on Kubernetes.` | dc6fea1 | S-3 | - |
 | ✅ S-15 | F-4 | Backend image on `node:22.24.0-alpine3.25` (both stages) instead of `node:23.5.0-alpine3.20`: node 22 is the LTS line CI's backend tests run on, node 23 is out of support; the SIGTERM handler exits after 5 s at the latest. Verified by 20 starts with tracing on and the new image, none hung (as F-4's test). | bug | high | `fix(backend): run the backend image on node 22 LTS, which CI tests, and exit 5 s after SIGTERM even if OpenTelemetry's shutdown hangs.` | d9d67fb | S-1 | - |
 | 💡 S-16 | - | `pipeline.alloy`: drop server spans of health checks (`/health…`, `/actuator/health…`) before the span metrics and Tempo; on a deployment NGE's two probes gave about 17,000 traces a day, which buried the requests and inflated the request rates. FAB's backend already skips them in `instrumentation.mts`; the access log keeps them. | feature | low | `feat(observability): drop the health checks' spans before the span metrics and Tempo.` |  | S-11 | - |
+| 💡 S-17 | - | From the request dashboards to the traces: on the span-metric panels of "NGE: requests and errors" and "FAB/AI4REALNET: requests and errors" a data link per line, "Traces of this route" (the error panels also "failed only"), opening the route's traces in Explore in the dashboard's time range; on the NGE dashboard a Tempo table of the slow (over 1 s) and failed requests, one row per trace. No exemplars (user, 2026-12-27). | feature | low | `feat(observability): open the traces behind the request dashboards' lines, and list NGE's slow and failed requests.` |  | S-11 | - |
 
 ## 12. Change inventory
 
