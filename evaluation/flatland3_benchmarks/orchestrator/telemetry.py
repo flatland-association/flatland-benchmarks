@@ -13,12 +13,16 @@ The trace of a submission (flatland-benchmarks `observability/README.md`, "Trace
   `orchestration_job.py` continues it from there (`context_from_env`);
 - every scenario gets a span of its own around its container or Job (`scenario_span`). The participant's container
   itself gets no trace context and no SDK: it runs untrusted code.
+
+Every log line of a Celery task ends with `submission_id=<id>` (`log_submission_id`), so Loki finds a submission's
+lines (flatland-benchmarks `observability/alloy/pipeline.alloy`).
 """
 import logging
 import os
 from contextlib import contextmanager
 from typing import Dict, Iterator, Optional
 
+from celery.app.log import TaskFormatter
 from opentelemetry import context, trace
 from opentelemetry.context import Context
 from opentelemetry.trace import Span, Status, StatusCode
@@ -28,6 +32,7 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_SERVICE_NAME = "flatland3-benchmarks-orchestrator"
 TRACEPARENT = "TRACEPARENT"
+SUBMISSION_ID_LOG_SUFFIX = " submission_id=%(task_id)s"
 
 _propagator = TraceContextTextMapPropagator()
 _tracer = trace.get_tracer(__name__)
@@ -69,6 +74,17 @@ def setup_tracing(instrument_celery: bool = True) -> bool:
     from opentelemetry.instrumentation.celery import CeleryInstrumentor
     CeleryInstrumentor().instrument()
   return True
+
+
+def log_submission_id(logger: logging.Logger, fmt: str, use_color: bool = False) -> None:
+  """
+  Gives the logger's handlers Celery's `TaskFormatter` with `fmt` followed by `submission_id=<Celery task id>`: the task
+  ID is the submission ID (the backend sends the task with it), "???" outside a task, which Alloy ignores. Call it from
+  Celery's `after_setup_logger` (the root logger, which the modules' loggers use) and `after_setup_task_logger`
+  (Celery's task logger, `get_task_logger`).
+  """
+  for handler in logger.handlers:
+    handler.setFormatter(TaskFormatter(fmt + SUBMISSION_ID_LOG_SUFFIX, use_color=use_color))
 
 
 def shutdown_tracing() -> None:

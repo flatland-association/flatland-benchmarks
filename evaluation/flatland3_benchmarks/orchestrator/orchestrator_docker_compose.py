@@ -11,13 +11,12 @@ from pathlib import Path
 from typing import List, Optional
 
 from celery import Celery
-from celery.app.log import TaskFormatter
-from celery.signals import after_setup_task_logger, worker_process_init
+from celery.signals import after_setup_logger, after_setup_task_logger, worker_process_init
 from celery.utils.log import get_task_logger
 
 from orchestrator_common import FlatlandBenchmarksOrchestrator
 from s3_utils import S3_BUCKET, S3_UPLOAD_ROOT, s3_utils
-from telemetry import mark_submission, setup_tracing
+from telemetry import log_submission_id, mark_submission, setup_tracing
 
 logger = get_task_logger(__name__)
 
@@ -60,12 +59,16 @@ def init_tracing(*args, **kwargs):
   setup_tracing()
 
 
+@after_setup_logger.connect(weak=False)
+def setup_logger(logger, format, colorize, *args, **kwargs):
+  # Celery's format for the root logger, which the modules' loggers use, with submission_id=<id> at the end (telemetry.py)
+  log_submission_id(logger, format, colorize)
+
+
 # https://celery.school/custom-celery-task-logger
 @after_setup_task_logger.connect
 def setup_task_logger(logger, *args, **kwargs):
-  for handler in logger.handlers:
-    tf = TaskFormatter("[%(asctime)s][%(levelname)s][%(process)d][%(pathname)s:%(funcName)s:%(lineno)d] [%(task_name)s] - [%(task_id)s] - %(message)s")
-    handler.setFormatter(tf)
+  log_submission_id(logger, "[%(asctime)s][%(levelname)s][%(process)d][%(pathname)s:%(funcName)s:%(lineno)d] [%(task_name)s] - [%(task_id)s] - %(message)s")
 
 
 class DockerComposeFlatlandBenchmarksOrchestrator(FlatlandBenchmarksOrchestrator):
@@ -273,7 +276,7 @@ def exec_with_logging(exec_args: List[str], log_level_stdout=logging.INFO, log_l
 def log_subprocess_output(pipe, level=logging.DEBUG, label="", collect: bool = False) -> Optional[List[str]]:
   s = []
   for line in pipe.readlines():
-    logger.log(level, "[from subprocess %s] %s", label, line)
+    logger.log(level, "[from subprocess %s] %s", label, line.rstrip("\n"))
     if collect:
       s.append(line)
   if collect:

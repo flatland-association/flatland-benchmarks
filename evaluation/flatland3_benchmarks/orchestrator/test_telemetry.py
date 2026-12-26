@@ -91,3 +91,25 @@ def test_scenario_span_outcome_and_failure():
 def test_setup_tracing_is_off_without_exporter(monkeypatch):
   monkeypatch.delenv("OTEL_TRACES_EXPORTER", raising=False)
   assert telemetry.setup_tracing() is False
+
+
+def test_log_submission_id_ends_task_lines_with_the_task_id():
+  import io
+  import logging
+  from celery import Celery
+  stream = io.StringIO()
+  handler = logging.StreamHandler(stream)
+  test_logger = logging.getLogger("test_log_submission_id")
+  test_logger.handlers, test_logger.propagate = [handler], False
+  test_logger.setLevel(logging.INFO)
+  telemetry.log_submission_id(test_logger, "%(message)s")
+  app = Celery("test", set_as_current=False)
+  app.conf.task_always_eager = True
+
+  @app.task(bind=True)
+  def task(self):
+    test_logger.info("inside")
+
+  test_logger.info("outside")
+  task.apply(task_id="f1c0b9e6-1d2a-4c3b-9e8f-0a1b2c3d4e5f")
+  assert stream.getvalue().splitlines() == ["outside submission_id=???", "inside submission_id=f1c0b9e6-1d2a-4c3b-9e8f-0a1b2c3d4e5f"]
