@@ -109,6 +109,12 @@ Requirements:
 - `http_method`, `http_path`, `http_status` exist only on the backend's DEBUG request/response lines: a backend
   logging at INFO has none, and a 404 leaves no line at all. Lines logged before Alloy loaded the extraction keep
   none; a recreated Alloy rereads old lines without adding them (§4.4, §1.4).
+- The Celery workers' lines outside a task end with `submission_id=???`, which Alloy ignores: also the lines Celery's
+  main process writes about a task (`received`, time limits, a lost worker), which name it only as `Task <name>[<id>]`
+  (§4.6). Lines of a thread the task starts would too; the flatland3 and railway orchestrators start none.
+- A log message of several lines (the pandas tables of `trains arrived:` and `trains dones infos:`) becomes one Loki
+  entry per line, and only its last line ends with `submission_id=<id>` (§4.6). An Alloy `stage.multiline` joining
+  lines that don't start with `[` would fix it for all containers; not done.
 - The scenario span measures the orchestrator's wait for the container or Job, including its image pull.
 - Database spans cover `SqlService.query` and transactions; other postgres.js calls (none today) would be untraced.
 - Admin events name the admin's realm (`master`), not the changed one, and `resourcePath` has no realm: the admin
@@ -134,7 +140,9 @@ Not checked in code; they hold by construction of the compose file and the deplo
 
 - Alloy is reachable from the backend and the orchestrators at `OTEL_EXPORTER_OTLP_ENDPOINT` (compose: `alloy:4318`).
 - `STAGE` is set on Alloy; services' `deployment.environment` is overwritten by it.
-- Log lines name submissions as `submission_id=<uuid>` (backend and orchestrators do so).
+- Log lines name submissions as `submission_id=<uuid>`: the backend's send-task line and every line of a flatland3 or
+  railway task (§4.6); the orchestration Job's lines by its pod's label `orchestration=<submission_id>`
+  (`sources-kubernetes.alloy`). Other lines are not found by submission (§2.1).
 - Keycloak 26.x: the feature `user-event-metrics` and the `jboss-logging` listener's line format
   (`type="…", realmName="…"`, admin events with `operationType="…"`, `resourceType="…"`) stay as in 26.x; the realm
   keeps `jboss-logging` in its event listeners (its default).
@@ -283,7 +291,14 @@ Screenshots: none yet; Grafana views to be added after the local compose run (RE
   trace in `orchestration <submission_id>` and flushes at exit. The scenario Jobs it starts get neither.
 - `orchestrator_common.py` wraps each scenario's container or Job in `scenario <scenario_id>` with `test_id`,
   `scenario_id`, `submission_id` and `outcome`.
-- The railway orchestrator (other repo) gets the same helper; the compose file here already sets its env.
+- Every log line of a Celery task ends with `submission_id=<id>` (`telemetry.log_submission_id`, S-13):
+  `queue_consumer.py` and `orchestrator_docker_compose.py` give the root logger's handlers (`after_setup_logger`, the
+  modules' loggers) and Celery's task logger (`after_setup_task_logger`) Celery's `TaskFormatter`, with
+  `submission_id=%(task_id)s` at the end of their format. The task ID is the submission ID, so this needs no filter and
+  no context variable. `print()` in a task is covered too: Celery redirects it to a logger. Subprocess output is logged
+  line by line in the task, without the line's own `\n` (`log_subprocess_output`), so the suffix stays on its line.
+- The railway orchestrator (other repo) gets the same helper; the compose file here already sets its env. Its log
+  lines end with `submission_id=` the same way (ai4realnet-orchestrators `fba9b87`).
 
 ### 4.7 Keycloak login events (REQ-7)
 
@@ -446,9 +461,15 @@ on its login page; local demo realm only, S-10).
 
 *Choices not made yet, each with its options and a proposal.*
 
-💡 **(Q-5) Tempo 2.10 or 3.x locally?**
+✅ **(Q-5) Tempo 2.10 or 3.x locally?**
 - a) `grafana/tempo:2.10.11`: the monolithic config used here is the long-documented one.
 - b) 3.x: current, but its config changed and couldn't be checked here.
+
+*Decided 2026-12-25 (user): b), `grafana/tempo:3.1.2` (latest, 2026-12-10), here and on prod.* 2.10 still gets
+security backports, but prod starts empty now and 3.x has no way back to 2.x: starting on 3 avoids a migration with
+data. `tempo-local.yaml` rewritten: no `ingester`, `compactor` (3.1.2 refuses them), retention in `backend_scheduler`
+and `backend_worker`; checked with the 3.1.2 binary (`-config.verify`, started, `/ready`, `block_retention: 168h` in
+`/status/config`). `tempo-cli migrate config` drops the retention, so not used.
 
 *Proposal:* a) for now; move with the deployed stages' Tempo version.
 
@@ -465,6 +486,7 @@ on its login page; local demo realm only, S-10).
 | 2026-12-23 | ✅ Keycloak's login events from its own user event metrics and the `jboss-logging` listener's lines; admin activity from the lines. | Built into Keycloak 26, no extension and no event store; admin events have no metric. | S-10; §2.1 (admin activity from lines). |
 | 2026-12-24 | ✅ Keycloak's HTTP access log on, without the query string; no Keycloak traces. | User: "only access log, no traces", after "do we log all api calls, in particular OIDC requests to Grafana?": events cover logins and token exchanges, not JWKS, discovery or reading Admin API calls. Traces need a build option and add little for now. | S-10; the infrastructure plan's Keycloak step gets the same env. |
 | 2026-12-23 | ✅ NGE traced by the Java agent copied in at start, as an init container in our fork of the NGE chart would (option c) of the infrastructure plan's question). | No new image and no OpenTelemetry Operator; the chart is ours. | S-11; PAT-8; the chart change is a follow-up (§1.4). |
+| 2026-12-25 | ✅ Q-5 b): Tempo 3.1.2 locally (and on prod, infrastructure plan 12). | User: "tempo 3.x", after its status (3.1.2 of 2026-12-10, 2.10 only backports) and advantages (current, no later migration with data, TraceQL metrics GA, vParquet5). | `tempo-local.yaml` in the 3.x form; the local Tempo volume is reset once (2.x blocks are readable, but nothing there is worth keeping). |
 
 ### 9.3 Code Review Findings
 
@@ -513,6 +535,8 @@ on its login page; local demo realm only, S-10).
 | ✅ S-5 | - | Integration test of the profile `observability` (short and long submission); the compose fixture gets module-level `PROFILES` and the lifecycle `KEEP_RUNNING=true` (reuse a stack that is up, else start it, never stop it); `.env.observability` becomes a full env file; README walkthrough. | test | - | `test(observability): assert that a submission's traces, logs and span metrics arrive, optionally keeping the stack running.` | 5f47e26 | S-3, S-4 | - |
 | ✅ S-10 | - | Keycloak: user event metrics and success lines (env), HTTP access log without query strings (env), Prometheus scrape of port 9000, dashboard "Keycloak: logins, sign-ups and admin activity", the dashboards' Grafana folder renamed from "FAB" to "Flatland" (it now holds NGE's and Keycloak's too), self-registration in the local realm, the integration test checks the `client_login` metric, the token request's access line and the dashboards, README section, LABELS. | feature | - | `feat(observability): count and log Keycloak's logins, failed logins, sign-ups, admin events and HTTP requests, with a dashboard.` | d34cbf9 | S-5 | - |
 | ✅ S-11 | - | NGE: compose profile `nge` (Postgres, agent copy, backend with agent, log pattern and access log), access-log regex in `pipeline.alloy`, dashboard "NGE: requests and errors", README section, LABELS. | feature | - | `feat(observability): trace the NGE backend with the OpenTelemetry Java agent and log its requests, without a new image.` | 18db4f8 | S-5 | - |
+| ✅ S-13 | - | flatland3 orchestrator: every log line of a task ends with `submission_id=<id>` (`log_submission_id` in `telemetry.py`, hooked into `after_setup_logger` and `after_setup_task_logger` of both Celery entry points), as the railway orchestrator's. | feature | - | `feat(orchestrator): end every log line of a flatland3 task with submission_id=<id>, so Loki finds a submission's whole log.` | `b7ee505` | S-4 | - |
+| ✅ S-12 | - | Tempo 3.1.2 (Q-5): compose image, `tempo-local.yaml` in the 3.x form (retention in `backend_scheduler` and `backend_worker`); the integration test run again | chore | - | `chore(observability): run Tempo 3.1.2 locally, as on prod.` | `fe6176a` | S-2 | - |
 
 ## 12. Change inventory
 
@@ -527,12 +551,12 @@ on its login page; local demo realm only, S-10).
 | `ts/backend/src/instrumentation/instrumentation.mts` | SDK start behind `OTEL_TRACES_EXPORTER` (S-1) |
 | `ts/backend/src/app/features/telemetry/telemetry.mts`, `telemetry.spec.ts` | `traceLogFields`, `isTracing`, `traceSubmissions`, also with the submission's benchmark and suite (S-1) |
 | `observability/alloy/pipeline.alloy`, `sources-docker.alloy`, `sources-kubernetes.alloy` | shared pipeline and log sources (S-2); access-log fields (S-11) |
-| `observability/loki/loki-local.yaml`, `tempo/tempo-local.yaml`, `prometheus/prometheus-local.yaml` | local stores (S-2); Keycloak scrape (S-10) |
+| `observability/loki/loki-local.yaml`, `tempo/tempo-local.yaml`, `prometheus/prometheus-local.yaml` | local stores (S-2); Keycloak scrape (S-10); Tempo 3 form (S-12) |
 | `observability/grafana/datasources.yaml`, `dashboards.yaml` | datasources and dashboard provider (S-2) |
 | `observability/README.md`, `LABELS.md` | how to run it; labels and fields (S-2); sections "Keycloak" (S-10) and "NGE" (S-11) |
 | `.env.observability` | a copy of `.env` that turns tracing on, like `.env.test.*` (S-2, S-5); `OTEL_JAVAAGENT_ENABLED` (S-11) |
 | `observability/grafana/dashboards/fab-requests.json`, `fab-submissions.json` | dashboards (S-3) |
-| `evaluation/flatland3_benchmarks/orchestrator/telemetry.py`, `test_telemetry.py` | orchestrator tracing helper and tests (S-4) |
+| `evaluation/flatland3_benchmarks/orchestrator/telemetry.py`, `test_telemetry.py` | orchestrator tracing helper and tests (S-4); `log_submission_id` (S-13) |
 | `evaluation/flatland3_benchmarks/test_containers_observability.py` | integration test of the profile `observability` (S-5); Keycloak metric, the new dashboards (S-10, S-11) |
 | `observability/grafana/dashboards/keycloak-events.json` | dashboard "Keycloak: logins, sign-ups and admin activity" (S-10) |
 | `observability/grafana/dashboards/nge-requests.json` | dashboard "NGE: requests and errors" (S-11) |
@@ -555,8 +579,8 @@ on its login page; local demo realm only, S-10).
 | `docker/keycloak/flatland-realm.json` | `registrationAllowed` (S-10) |
 | `observability/grafana/dashboards.yaml` | folder "Flatland" instead of "FAB" (S-10) |
 | `docker/fab-frontend/additional-entrypoint.sh` | local frontend calls the backend at `http://localhost:8000` (S-7) |
-| `evaluation/flatland3_benchmarks/orchestrator/orchestrator_docker_compose.py` | `print-flatland-version.log` before the run, cleanup of files (S-8); tracing (S-4) |
-| `evaluation/flatland3_benchmarks/orchestrator/queue_consumer.py`, `orchestration_job.py`, `orchestrator_common.py` | tracing (S-4) |
+| `evaluation/flatland3_benchmarks/orchestrator/orchestrator_docker_compose.py` | `print-flatland-version.log` before the run, cleanup of files (S-8); tracing (S-4); `submission_id=` on every task line (S-13) |
+| `evaluation/flatland3_benchmarks/orchestrator/queue_consumer.py`, `orchestration_job.py`, `orchestrator_common.py` | tracing (S-4); `submission_id=` on every task line in `queue_consumer.py` (S-13) |
 | `evaluation/flatland3_benchmarks/orchestrator/requirements.txt`, `Dockerfile`; `docker/flatland3_benchmarks/orchestrator/Dockerfile` | OpenTelemetry packages, `telemetry.py` in the image; the local image installs the current requirements on top of the deps image (S-4) |
 
 Unchanged on purpose: API, database schema, the frontend's code (S-7 only rewrites the local image's built bundle), the participants' images and the scenario Job definition
