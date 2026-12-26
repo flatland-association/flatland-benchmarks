@@ -11,7 +11,7 @@ docker compose --env-file .env.observability --profile full --profile observabil
 ```
 
 - Grafana: <http://localhost:3000> (no login; `GRAFANA_PORT` changes the port), dashboards in the folder "Flatland":
-  "FAB: requests and errors" and "FAB: submissions" (`grafana/dashboards/`).
+  "FAB/AI4REALNET: requests and errors" and "FAB/AI4REALNET: submissions" (`grafana/dashboards/`).
 - Without `.env.observability`, the services don't trace (`OTEL_TRACES_EXPORTER=none`); Alloy still collects the
   containers' logs.
 - With `--profile tsdevwithorchestrators` instead of `full`, the backend runs on the host (`npm run start.*`): start
@@ -52,7 +52,7 @@ curl -s -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d
 ```
 
 The answer's `body.id` is the `submission_id`. Add `"5206f2ee-d0a9-405b-8da3-93625e169811"` to `test_ids` for the
-longer run. Then in Grafana: "FAB: submissions" with that `submission_id` (its traces and logs), or Explore → Loki
+longer run. Then in Grafana: "FAB/AI4REALNET: submissions" with that `submission_id` (its traces and logs), or Explore → Loki
 `{stage="local"} | submission_id="<id>"`, and from a backend line's `trace_id` to the trace.
 
 ## Queries
@@ -62,13 +62,13 @@ no port on the host. `<submission_id>` and `<trace_id>`: the integration test lo
 
 Dashboards:
 
-- "FAB: submissions": <http://localhost:3000/d/fab-submissions?var-stage=local&var-submission_id=SUBMISSION_ID>
+- "FAB/AI4REALNET: submissions": <http://localhost:3000/d/fab-submissions?var-stage=local&var-submission_id=SUBMISSION_ID>
   (replace `SUBMISSION_ID`). Without an ID, its table "Submissions in the time range" lists the submissions posted to
   the selected backends; a `submission_id` there links to its traces and logs on the dashboard or in Explore, and to its page in
   the frontend. For this the backend marks the request's span with `submission_id`, `benchmark_id` and `suite_id`, and
   carries its frontend's URL as the resource attribute `fab.frontend.url` (`FAB_FRONTEND_URL`, `http://localhost` by
   default; on Kubernetes in the chart's `OTEL_RESOURCE_ATTRIBUTES`);
-- "FAB: requests and errors": <http://localhost:3000/d/fab-requests?var-stage=local>;
+- "FAB/AI4REALNET: requests and errors": <http://localhost:3000/d/fab-requests?var-stage=local>;
 - "NGE: requests and errors": <http://localhost:3000/d/nge-requests?var-stage=local>, the same panels for the
   Netzgrafik-Editor backend, plus its access log ([NGE](#nge));
 - "Keycloak: logins, sign-ups and admin activity": <http://localhost:3000/d/keycloak-events?var-stage=local>

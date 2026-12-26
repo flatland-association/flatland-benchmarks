@@ -42,7 +42,7 @@ Requirements:
   admin activity and the requests.
 - **REQ-8** The NGE backend (Spring Boot, published image) is traced and logs one line per request, configured at run
   time only: no new image, no code change.
-- **REQ-9** A dashboard "NGE: requests and errors" with the same panels as "FAB: requests and errors", plus the
+- **REQ-9** A dashboard "NGE: requests and errors" with the same panels as "FAB/AI4REALNET: requests and errors", plus the
   responses by status from the request log.
 
 ### 1.2 Quality goals (non-functional requirements)
@@ -77,7 +77,7 @@ Requirements:
 | Tracing of ATM and power-grid orchestrators. | Same helper as railway, once that is merged. | §4.6 | - | - |
 | Run `test_containers_observability.py` in CI (`checks.yml` matrix `it`). | Five more images per run; first see it green locally. | S-5 | - | - |
 | Single-scenario flatland3 runs (`scenario_ids` in the flatland3 orchestrator). | The railway orchestrator honours it, the flatland3 one runs all scenarios of a test; the short run uses Test_0 (2 scenarios). | S-5 | - | - |
-| Filter the log panels by backend. | Locally both backends' containers have `app="fab-backend"`; on Kubernetes only the namespace tells them apart, a label not agreed in `LABELS.md` yet. | §4.5 | - | - |
+| Filter the log panels by backend. | Locally both backends' containers have `app="fab-backend"`; on Kubernetes they are `app="fab-backend"` and `app="ai4realnet-backend"` (S-14 shows both), and only the namespace tells two fab-like releases apart, a label not agreed in `LABELS.md` yet. | §4.5 | - | - |
 | Admins see another user's unpublished submission (the dashboard's frontend link shows "not found" for the test's submissions). | Access rule of `GET /submissions/:id`, not observability. | §4.5 | - | [#773](https://github.com/flatland-association/flatland-benchmarks/issues/773) |
 | Persist Alloy's read positions (`/var/lib/alloy/data`) locally. | A recreated Alloy rereads the containers' logs, and Loki drops them as old or duplicate: noise, no loss. | §2.1 | - | - |
 | NGE on Kubernetes: an init container in our fork of the NGE Helm chart copies the agent into an `emptyDir`; the deployment's values set the env of §4.8. | Infrastructure repo and chart fork; this PR only shows the pattern in compose. | §4.8 | - | - |
@@ -203,7 +203,7 @@ Reused concepts:
 | Keycloak login counts | Keycloak's own user event metrics on its management port | an event listener extension, or counting log lines |
 | NGE traces without a new image | the OpenTelemetry Java agent from the OpenTelemetry Operator's published image, copied in at start | a rebuilt image, the OpenTelemetry Operator |
 | NGE request log | Tomcat's access log (Spring Boot properties as env) | a servlet filter in NGE |
-| NGE RED metrics and dashboard | the span metrics and the panels of "FAB: requests and errors" | NGE's actuator metrics |
+| NGE RED metrics and dashboard | the span metrics and the panels of "FAB/AI4REALNET: requests and errors" | NGE's actuator metrics |
 
 Not new on purpose: API endpoints, database schema, log format (only the `%x{trace}` token added), Celery task
 signatures, the orchestrators' results and statuses.
@@ -263,12 +263,12 @@ Screenshots: none yet; Grafana views to be added after the local compose run (RE
 
 *Two dashboards, from span metrics and logs only.*
 
-- "FAB: requests and errors": request rate, error rate and p95 latency per route, database queries per statement,
+- "FAB/AI4REALNET: requests and errors": request rate, error rate and p95 latency per route, database queries per statement,
   the backend's ERROR/WARN lines.
 - Both carry the variable `backend` (multi-select, "All"): the backends by service name (`fab-backend-<customization>`),
   so FAB and AI4REALNET, which share the prod stack, are shown apart or together; request panels per backend and
   route. Not the log panels yet (§1.4).
-- "FAB: submissions" (uid `fab-submissions`, was "FAB: evaluations"): a table of the submissions posted in the time
+- "FAB/AI4REALNET: submissions" (uid `fab-submissions`, was "FAB: evaluations"): a table of the submissions posted in the time
   range (TraceQL on the request spans with `benchmark_id`), its `submission_id` linking to the dashboard filtered to
   it, to its logs and traces in Explore (Grafana internal links to `loki` and `tempo`), and to the submission's
   frontend page; scenarios finished and failed per orchestrator, p50/p95 scenario duration,
@@ -487,6 +487,7 @@ and `backend_worker`; checked with the 3.1.2 binary (`-config.verify`, started, 
 | 2026-12-24 | ✅ Keycloak's HTTP access log on, without the query string; no Keycloak traces. | User: "only access log, no traces", after "do we log all api calls, in particular OIDC requests to Grafana?": events cover logins and token exchanges, not JWKS, discovery or reading Admin API calls. Traces need a build option and add little for now. | S-10; the infrastructure plan's Keycloak step gets the same env. |
 | 2026-12-23 | ✅ NGE traced by the Java agent copied in at start, as an init container in our fork of the NGE chart would (option c) of the infrastructure plan's question). | No new image and no OpenTelemetry Operator; the chart is ours. | S-11; PAT-8; the chart change is a follow-up (§1.4). |
 | 2026-12-25 | ✅ Q-5 b): Tempo 3.1.2 locally (and on prod, infrastructure plan 12). | User: "tempo 3.x", after its status (3.1.2 of 2026-12-10, 2.10 only backports) and advantages (current, no later migration with data, TraceQL metrics GA, vParquet5). | `tempo-local.yaml` in the 3.x form; the local Tempo volume is reset once (2.x blocks are readable, but nothing there is worth keeping). |
+| 2026-12-26 | ✅ The dashboards shared by both backends are named "FAB/AI4REALNET: …" and carry the tag `ai4realnet` next to `fab` (S-14). | User, after asking whether AI4REALNET's submissions have a dashboard or tag of their own: they share FAB's dashboards (the same image, the `backend` variable picks the service). The title and the tag make that visible; a separate copy would drift. | uids stay `fab-requests`, `fab-submissions`, so links, the README and the integration test are unchanged. |
 
 ### 9.3 Code Review Findings
 
@@ -537,6 +538,7 @@ and `backend_worker`; checked with the 3.1.2 binary (`-config.verify`, started, 
 | ✅ S-11 | - | NGE: compose profile `nge` (Postgres, agent copy, backend with agent, log pattern and access log), access-log regex in `pipeline.alloy`, dashboard "NGE: requests and errors", README section, LABELS. | feature | - | `feat(observability): trace the NGE backend with the OpenTelemetry Java agent and log its requests, without a new image.` | 18db4f8 | S-5 | - |
 | ✅ S-13 | - | flatland3 orchestrator: every log line of a task ends with `submission_id=<id>` (`log_submission_id` in `telemetry.py`, hooked into `after_setup_logger` and `after_setup_task_logger` of both Celery entry points), as the railway orchestrator's. | feature | - | `feat(orchestrator): end every log line of a flatland3 task with submission_id=<id>, so Loki finds a submission's whole log.` | b7ee505 | S-4 | - |
 | ✅ S-12 | - | Tempo 3.1.2 (Q-5): compose image, `tempo-local.yaml` in the 3.x form (retention in `backend_scheduler` and `backend_worker`); the integration test run again | chore | - | `chore(observability): run Tempo 3.1.2 locally, as on prod.` | fe6176a | S-2 | - |
+| 💡 S-14 | - | The dashboards shared by FAB and AI4REALNET: titles "FAB/AI4REALNET: requests and errors" and "FAB/AI4REALNET: submissions" (uids unchanged, so links keep working), the tag `ai4realnet` next to `fab`, and the error-log panel filtered by `app=~"(fab|ai4realnet)-backend.*"`: on Kubernetes ai4realnet's backend pods are labelled `app=ai4realnet-backend` (the subchart's alias), so `fab-backend.*` showed none of their lines | feature | - | `feat(observability): name the shared dashboards FAB/AI4REALNET, tag them ai4realnet, and show both backends' error lines on Kubernetes.` |  | S-3 | - |
 
 ## 12. Change inventory
 

@@ -1,9 +1,10 @@
 {
   "uid": "fab-requests",
-  "title": "FAB: requests and errors",
+  "title": "FAB/AI4REALNET: requests and errors",
   "description": "FAB backend requests (RED metrics from the spans, observability/alloy/pipeline.alloy) and its error log lines.",
   "tags": [
-    "fab"
+    "fab",
+    "ai4realnet"
   ],
   "schemaVersion": 39,
   "editable": false,
@@ -213,7 +214,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{stage=\"$stage\", app=~\"fab-backend.*\"} |~ \"\\\\b(ERROR|WARN|FATAL)\\\\b\""
+          "expr": "{stage=\"$stage\", app=~\"(fab|ai4realnet)-backend.*\"} |~ \"\\\\b(ERROR|WARN|FATAL)\\\\b\""
         }
       ]
     }

@@ -1,9 +1,10 @@
 {
   "uid": "fab-submissions",
-  "title": "FAB: submissions",
+  "title": "FAB/AI4REALNET: submissions",
   "description": "Submissions and their evaluation: the submissions of the time range, per backend, with links to their traces and logs and to their page in the frontend; scenarios run and failed per orchestrator, their durations, Celery tasks; one submission's traces and logs (pick it in the table or enter its submission_id).",
   "tags": [
-    "fab"
+    "fab",
+    "ai4realnet"
   ],
   "schemaVersion": 39,
   "editable": false,

@@ -28,9 +28,9 @@ Failed backend calls: `{stage="local"} | http_status=~"5.."`; one route: `{stage
 |---|---|---|
 | `service.name` | resource | `fab-backend-<customization>`, `flatland3-benchmarks-orchestrator`, `ai4realnet-orchestrator-railway`, `nge-backend` (env `OTEL_SERVICE_NAME`) |
 | `deployment.environment` | resource | the stage (env `OTEL_RESOURCE_ATTRIBUTES`, overwritten by Alloy with its `STAGE`) |
-| `fab.frontend.url` | resource | the backends only: their frontend's URL, for the link to a submission's page in "FAB: submissions" (env `OTEL_RESOURCE_ATTRIBUTES`; `FAB_FRONTEND_URL` in the compose file) |
+| `fab.frontend.url` | resource | the backends only: their frontend's URL, for the link to a submission's page in "FAB/AI4REALNET: submissions" (env `OTEL_RESOURCE_ATTRIBUTES`; `FAB_FRONTEND_URL` in the compose file) |
 | `submission_id` | span | on the backend's request span, the Celery task span, the orchestration span and every scenario span |
-| `benchmark_id`, `suite_id` | span | on the backend's request span that creates a submission (`POST /submissions`, `/submissions/skip_enqueue`), for the frontend link in "FAB: submissions" |
+| `benchmark_id`, `suite_id` | span | on the backend's request span that creates a submission (`POST /submissions`, `/submissions/skip_enqueue`), for the frontend link in "FAB/AI4REALNET: submissions" |
 | `test_id`, `scenario_id` | span | on the scenario spans `scenario <scenario_id>` |
 | `outcome` | span | scenario spans: `Complete` or the termination cause |
 | `db.system`, `db.name`, `db.statement` | span | the backend's database spans; the statement without values, errors only with their SQLSTATE |
