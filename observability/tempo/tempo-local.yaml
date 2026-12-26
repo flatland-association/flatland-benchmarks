@@ -1,4 +1,6 @@
-# Local only (compose profile `observability`): monolithic, local storage, OTLP/gRPC from Alloy, 7 days.
+# Local only (compose profile `observability`): Tempo 3 monolithic (target `all`, no Kafka), local storage, OTLP/gRPC
+# from Alloy, 7 days. Tempo 3 has no ingester and compactor: the live store keeps recent traces, the backend scheduler
+# and worker compact and delete blocks after `block_retention` (set in both, as the grafana-community chart does).
 stream_over_http_enabled: true
 
 server:
@@ -12,10 +14,13 @@ distributor:
         grpc:
           endpoint: 0.0.0.0:4317
 
-ingester:
-  max_block_duration: 5m
+backend_scheduler:
+  provider:
+    compaction:
+      compaction:
+        block_retention: 168h
 
-compactor:
+backend_worker:
   compaction:
     block_retention: 168h
 

@@ -610,7 +610,7 @@ services:
 
   tempo:
     profiles: [ observability ]
-    image: grafana/tempo:2.10.11
+    image: grafana/tempo:3.1.2
     command: [ "-config.file=/etc/tempo/tempo-local.yaml" ]
     volumes:
       - ./observability/tempo/tempo-local.yaml:/etc/tempo/tempo-local.yaml:ro
