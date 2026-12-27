@@ -40,11 +40,16 @@ otelcol.processor.transform "stage" {
 // Health checks are dropped before the stores and the span metrics: a probe every few seconds would bury the requests
 // worth following and inflate the request rates. FAB's backend doesn't trace them (instrumentation.mts); services that
 // can't be told so (NGE's Java agent) and the reverse proxy in front of them are filtered here, by path. Their access
-// log lines stay in Loki.
+// log lines stay in Loki. The filter works per span: a health check's database call (Spring Boot's health check tests
+// the connection) would stay behind as a trace without its root, so database spans without a statement (connection
+// checks, also the pool's, which carry nothing to look at) are dropped too.
 otelcol.processor.filter "health" {
   error_mode = "ignore"
   traces {
-    span = ["kind == SPAN_KIND_SERVER and IsMatch(attributes[\"url.path\"], \"^/(actuator/)?health(/|$)\")"]
+    span = [
+      "kind == SPAN_KIND_SERVER and IsMatch(attributes[\"url.path\"], \"^/(actuator/)?health(/|$)\")",
+      "kind == SPAN_KIND_CLIENT and attributes[\"db.system\"] != nil and attributes[\"db.statement\"] == \"\"",
+    ]
   }
   output {
     traces = [otelcol.connector.spanmetrics.default.input, otelcol.connector.servicegraph.default.input, otelcol.processor.batch.default.input]
