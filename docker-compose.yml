@@ -228,6 +228,9 @@ services:
     pull_policy: ${FAB_BACKEND_PULL_POLICY:-build}
     build:
       dockerfile: deployment/backend/Dockerfile
+    # root only here: start_reverseproxy.sh, mounted as start.sh below, installs and starts nginx at every start; the
+    # image itself runs as the non-root user node
+    user: "0"
     # POSTGRES_ variables are required for flyway
     env_file: .env
     environment:
@@ -286,14 +289,17 @@ services:
     depends_on:
       fab-backend:
         condition: service_healthy
+    # root only here: additional-entrypoint.sh rewrites the bundle in place at every start; the image itself runs as the
+    # non-root user nginx
+    user: "0"
     volumes:
       - ./docker/fab-frontend/additional-entrypoint.sh:/docker-entrypoint.d/frontend-entrypoint.sh:rx
     ports:
-      - 80:80
+      - 80:8080
     networks:
       - flatland-benchmarks
     healthcheck:
-      test: [ "CMD", "bash", "-c", "curl -v --fail http://127.0.0.1/" ]
+      test: [ "CMD", "bash", "-c", "curl -v --fail http://127.0.0.1:8080/" ]
       interval: 5s
       timeout: 1s
       retries: 5

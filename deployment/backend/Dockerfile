@@ -57,4 +57,9 @@ COPY deployment/backend/start.sh .
 # https://stackoverflow.com/a/38882798/10135201
 RUN chmod a+x ./start.sh
 
+# run as the base image's non-root user `node`, numeric so that Kubernetes' runAsNonRoot can check it; start.sh copies
+# the customization's files into the public folder at every start, so that folder is the user's, the rest stays root's
+RUN chown -R 1000:1000 /usr/src/app/dist/backend/public
+USER 1000
+
 ENTRYPOINT ["./start.sh"]
