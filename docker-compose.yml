@@ -289,9 +289,6 @@ services:
     depends_on:
       fab-backend:
         condition: service_healthy
-    # root only here: additional-entrypoint.sh rewrites the bundle in place at every start; the image itself runs as the
-    # non-root user nginx
-    user: "0"
     volumes:
       - ./docker/fab-frontend/additional-entrypoint.sh:/docker-entrypoint.d/frontend-entrypoint.sh:rx
     ports:

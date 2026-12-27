@@ -19,6 +19,8 @@ RUN cd ts/frontend && npm run build
 FROM nginxinc/nginx-unprivileged:1.30.6@sha256:ec0f7ecb1fbd84959ac114e65fb36074ffc97d4d51db0f18ee925162d889dcef
 
 COPY ./deployment/frontend/nginx.conf /etc/nginx/nginx.conf
-COPY --from=builder /usr/src/app/dist/frontend/browser /usr/share/nginx/html
+# the bundle belongs to nginx's user: deployments patch main*.js at start through /docker-entrypoint.d (a Keycloak
+# client of their own, the local API address in docker compose), which runs as that user
+COPY --from=builder --chown=101:101 /usr/src/app/dist/frontend/browser /usr/share/nginx/html
 
 EXPOSE 8080
