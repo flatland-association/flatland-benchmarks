@@ -41,3 +41,7 @@ datasources:
     access: proxy
     url: ${PROMETHEUS_URL}
     isDefault: true
+    # Alloy writes the span metrics once a minute (spanmetrics' flush interval), so a sample every 60 s: with Grafana's
+    # default of 15 s, $__rate_interval is 1 minute, which holds one sample, and rate() returns nothing.
+    jsonData:
+      timeInterval: 60s
