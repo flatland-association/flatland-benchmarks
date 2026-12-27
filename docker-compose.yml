@@ -503,78 +503,6 @@ services:
       - flatland-benchmarks
 
 
-  # --- NGE backend (profile `nge`): the Netzgrafik-Editor's backend image as published, with the OpenTelemetry Java agent
-  # added at run time, not built in (observability/README.md, "NGE"): `otel-javaagent` copies the agent into a volume,
-  # as a deployment's init container does. Tracing is off unless OTEL_JAVAAGENT_ENABLED=true (.env.observability).
-  nge-postgres:
-    profiles: [ nge ]
-    image: postgres:15
-    environment:
-      - POSTGRES_USER=netzgrafikeditor
-      - POSTGRES_PASSWORD=netzgrafikeditor
-      - POSTGRES_DB=netzgrafikeditor
-    healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-    networks:
-      - flatland-benchmarks
-
-  otel-javaagent:
-    profiles: [ nge ]
-    image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java:2.34.0
-    command: [ "cp", "/javaagent.jar", "/otel/javaagent.jar" ]
-    volumes:
-      - otel-javaagent:/otel
-    networks:
-      - flatland-benchmarks
-
-  nge-backend:
-    profiles: [ nge ]
-    image: ghcr.io/openrailassociation/netzgrafik-editor-backend:3.0.2
-    platform: linux/amd64 # published for amd64 only; emulated on arm64 hosts
-    environment:
-      - DB_URL=jdbc:postgresql://nge-postgres:5432/netzgrafikeditor
-      - DB_USER=netzgrafikeditor
-      - DB_PASSWORD=netzgrafikeditor
-      - CORS_ALLOWED_ORIGINS=http://localhost:4200
-      - AUTH_SERVICE_NAME=flatland
-      # tokens of the local realm carry iss=http://localhost:8081/...; the keys are fetched inside the network
-      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI=http://localhost:${KEYCLOAK_PORT:-8081}/realms/flatland
-      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI=http://keycloak:${KEYCLOAK_PORT:-8081}/realms/flatland/protocol/openid-connect/certs
-      # the agent from the volume; the buildpacks' launcher appends its memory flags to JAVA_TOOL_OPTIONS
-      - JAVA_TOOL_OPTIONS=-javaagent:/otel/javaagent.jar
-      - OTEL_JAVAAGENT_ENABLED=${OTEL_JAVAAGENT_ENABLED:-false}
-      - OTEL_SERVICE_NAME=nge-backend
-      - OTEL_TRACES_EXPORTER=${OTEL_TRACES_EXPORTER:-none}
-      - OTEL_METRICS_EXPORTER=${OTEL_METRICS_EXPORTER:-none}
-      - OTEL_LOGS_EXPORTER=none
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://alloy:4318
-      - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
-      - OTEL_RESOURCE_ATTRIBUTES=deployment.environment=${STAGE:-local}
-      # trace_id and span_id in every log line (the agent puts them into Logback's MDC), as the FAB backend's lines
-      - "LOGGING_PATTERN_CONSOLE=%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %5p [%t] %logger{36} trace_id=%X{trace_id} span_id=%X{span_id}: %m%n"
-      # request log: Tomcat's access log to stdout, one line per request with method, path, status and duration (ms)
-      - SERVER_TOMCAT_ACCESSLOG_ENABLED=true
-      - SERVER_TOMCAT_ACCESSLOG_DIRECTORY=/dev
-      - SERVER_TOMCAT_ACCESSLOG_PREFIX=stdout
-      - SERVER_TOMCAT_ACCESSLOG_SUFFIX=
-      - SERVER_TOMCAT_ACCESSLOG_FILE_DATE_FORMAT=
-      - SERVER_TOMCAT_ACCESSLOG_BUFFERED=false
-      - 'SERVER_TOMCAT_ACCESSLOG_PATTERN=%h %t "%r" %s %b %{ms}Tms "%{User-Agent}i"'
-    volumes:
-      - otel-javaagent:/otel:ro
-    ports:
-      - ${NGE_BACKEND_PORT:-8090}:8080
-    depends_on:
-      nge-postgres:
-        condition: service_healthy
-      otel-javaagent:
-        condition: service_completed_successfully
-    networks:
-      - flatland-benchmarks
-
   # --- observability (profile `observability`, observability/README.md): logs, traces and span metrics of the stack,
   # with the same Alloy pipeline as the deployed stages. Grafana: http://localhost:${GRAFANA_PORT:-3000}
   alloy:
@@ -664,4 +592,3 @@ volumes:
   observability-loki:
   observability-tempo:
   observability-prometheus:
-  otel-javaagent:

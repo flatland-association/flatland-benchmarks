@@ -39,7 +39,7 @@ otelcol.processor.transform "stage" {
 
 // Health checks are dropped before the stores and the span metrics: a probe every few seconds would bury the requests
 // worth following and inflate the request rates. FAB's backend doesn't trace them (instrumentation.mts); services that
-// can't be told so (NGE's Java agent) and the reverse proxy in front of them are filtered here, by path. Their access
+// can't be told so (e.g. a Java agent) and the reverse proxy in front of them are filtered here, by path. Their access
 // log lines stay in Loki. The filter works per span: a health check's database call (Spring Boot's health check tests
 // the connection) would stay behind as a trace without its root, so database spans without a statement (connection
 // checks, also the pool's, which carry nothing to look at) are dropped too.
@@ -130,7 +130,7 @@ loki.process "fab" {
   stage.regex {
     expression = "\\[ ?[\"'](?P<http_method>[A-Z]+) (?P<http_path>/[^:?\"' ]*)[^:\"']*: (?:Request|(?:Error r|R)esponse (?P<http_status>\\d{3}))"
   }
-  // Access-log lines in the common format (`... "GET /v1/projects HTTP/1.1" 401 ...`: NGE's Tomcat access log): the same
+  // Access-log lines in the common format (`... "GET /v1/projects HTTP/1.1" 401 ...`, e.g. Tomcat's access log): the same
   // three fields. Only lines with a quoted request line and a status match, so the backend's lines above are untouched.
   stage.regex {
     expression = "\"(?P<http_method>[A-Z]+) (?P<http_path>/[^ ?\"]*)[^ \"]* HTTP/[0-9.]+\" (?P<http_status>\\d{3}) "
