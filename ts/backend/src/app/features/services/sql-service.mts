@@ -1,6 +1,52 @@
+import { Span, SpanKind, SpanStatusCode, trace } from '@opentelemetry/api'
 import postgres from 'postgres'
 import { configuration } from '../config/config.mjs'
 import { Service } from './service.mjs'
+
+// a no-op tracer unless the OpenTelemetry SDK runs (src/instrumentation/)
+const tracer = trace.getTracer('fab-backend-sql')
+
+/**
+ * Runs one query in a client span of its own, since postgres.js has no OpenTelemetry instrumentation. The span
+ * carries the statement as sent, with its parameters as placeholders (`$1`), never their values: tokens and
+ * submitters' data stay out of the traces. An error sets only its SQLSTATE code, since Postgres' messages can quote
+ * values.
+ * @param database Database name, for `db.name`.
+ * @param run Starts the query; called inside the span, so the query runs in its context.
+ */
+export function traceQuery<R extends { statement: postgres.Statement }>(
+  database: string,
+  run: () => Promise<R>,
+): Promise<R> {
+  return tracer.startActiveSpan(
+    'postgresql',
+    { kind: SpanKind.CLIENT, attributes: { 'db.system': 'postgresql', 'db.name': database } },
+    (span) =>
+      run().then(
+        (result) => {
+          setStatement(span, result.statement?.string)
+          span.end()
+          return result
+        },
+        (error: unknown) => {
+          // with `debug: true`, postgres.js adds the failed statement as `query` (and its values as `parameters`)
+          setStatement(span, (error as { query?: unknown }).query)
+          const code = (error as { code?: unknown }).code
+          span.setStatus({ code: SpanStatusCode.ERROR, message: typeof code === 'string' ? code : 'query failed' })
+          span.end()
+          throw error
+        },
+      ),
+  )
+}
+
+function setStatement(span: Span, statement: unknown) {
+  if (typeof statement !== 'string') return
+  span.setAttribute('db.statement', statement)
+  // e.g. "SELECT", the span's name as OpenTelemetry's conventions suggest
+  const operation = /^\s*(\w+)/.exec(statement)?.[1]
+  if (operation) span.updateName(operation.toUpperCase())
+}
 
 /**
  * Interface wrapping postgres' sql template tag in `query`, which is itself
@@ -59,11 +105,13 @@ export class SqlService extends Service implements WrappedSql<postgres.Sql> {
   ): Promise<postgres.RowList<T[]>> {
     this.notices = undefined
     this.statements = undefined
-    return this._query<T[]>(strings, ...params).then((q) => {
-      this.statements ??= []
-      this.statements.push(q.statement)
-      return q
-    })
+    return traceQuery(this.config.postgres.database, () =>
+      this._query<T[]>(strings, ...params).then((q) => {
+        this.statements ??= []
+        this.statements.push(q.statement)
+        return q
+      }),
+    )
   }
 
   private _query
@@ -97,12 +145,13 @@ export class SqlService extends Service implements WrappedSql<postgres.Sql> {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           ...params: postgres.ParameterOrFragment<any>[]
         ) => {
-          const query = postgresql<T[]>(strings, ...params).then((q) => {
-            this.statements ??= []
-            this.statements.push(q.statement)
-            return q
-          })
-          return query
+          return traceQuery(this.config.postgres.database, () =>
+            postgresql<T[]>(strings, ...params).then((q) => {
+              this.statements ??= []
+              this.statements.push(q.statement)
+              return q
+            }),
+          )
         },
         fragment: postgresql,
       }

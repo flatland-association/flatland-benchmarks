@@ -1,0 +1,39 @@
+// Log source for Kubernetes: the pods' logs through the API server (no host mounts), labelled namespace, pod,
+// container, app. The orchestration Job's pods carry the label `orchestration=<submission_id>`, which becomes the
+// label `submission_id` (one stream per submission, bounded by the Jobs' TTL). Needs RBAC: get/list/watch pods and
+// get pods/log.
+
+discovery.kubernetes "pods" {
+  role = "pod"
+}
+
+discovery.relabel "pods" {
+  targets = discovery.kubernetes.pods.targets
+
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    target_label  = "namespace"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label  = "pod"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_name"]
+    target_label  = "container"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name", "__meta_kubernetes_pod_label_app"]
+    separator     = ""
+    target_label  = "app"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_orchestration"]
+    target_label  = "submission_id"
+  }
+}
+
+loki.source.kubernetes "pods" {
+  targets    = discovery.relabel.pods.output
+  forward_to = [loki.process.fab.receiver]
+}

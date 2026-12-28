@@ -5,6 +5,7 @@ from kubernetes.client import V1Job, V1JobList, V1PodList, V1Pod, V1PodStatus
 
 from orchestrator import K8sFlatlandBenchmarksOrchestrator
 from orchestrator_common import pretty_dumps_dict
+from telemetry import orchestration_span, setup_tracing, shutdown_tracing, traceparent_env
 
 logger = logging.getLogger(__name__)
 # based on https://github.com/codalab/codabench/blob/develop/orchestrator/orchestrator.py
@@ -44,6 +45,11 @@ def make_orchestration_job_definition(orch_config: Dict[str, str]) -> dict:
   container_definition["args"] = ["python", "orchestration_job.py"]
   container_definition["env"] = [{"name": k.upper(), "value": str(v)} for k, v in orch_config.items() if v is not None]
   container_definition["env"].append({"name": "LOG_LEVEL", "value": os.getenv("LOG_LEVEL", "INFO")})
+  # the orchestration Job continues the Celery task's trace (telemetry.py); the scenario Jobs it starts get no context
+  container_definition["env"].extend({"name": k, "value": v} for k, v in traceparent_env().items())
+  for name in ("OTEL_TRACES_EXPORTER", "OTEL_EXPORTER_OTLP_ENDPOINT", "OTEL_EXPORTER_OTLP_PROTOCOL", "OTEL_SERVICE_NAME", "OTEL_RESOURCE_ATTRIBUTES"):
+    if os.getenv(name):
+      container_definition["env"].append({"name": name, "value": os.environ[name]})
 
   print(pretty_dumps_dict(orchestration_job_definition))
   return orchestration_job_definition
@@ -137,14 +143,20 @@ def main():
     # passed on from queue consumer to orchestration job as comma-separated env var
     orch_config["tests"] = orch_config["tests"].split(",")
 
-  return K8sFlatlandBenchmarksOrchestrator(
-    batch_api=batch_api,
-    core_api=core_api,
-    **orch_config
-  ).orchestrator(
-    submission_data_url=orch_config["submission_data_url"],
-    tests=orch_config["tests"],
-  )
+  setup_tracing(instrument_celery=False)
+  try:
+    with orchestration_span(orch_config["submission_id"]):
+      return K8sFlatlandBenchmarksOrchestrator(
+        batch_api=batch_api,
+        core_api=core_api,
+        **orch_config
+      ).orchestrator(
+        submission_data_url=orch_config["submission_data_url"],
+        tests=orch_config["tests"],
+      )
+  finally:
+    # the Job's process ends here: flush the last spans
+    shutdown_tracing()
 
 
 def _load_orchestration_config(_ENV_VARS: Dict[str, str] = None) -> dict:

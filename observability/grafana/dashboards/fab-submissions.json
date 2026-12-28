@@ -1,0 +1,360 @@
+{
+  "uid": "fab-submissions",
+  "title": "FAB/AI4REALNET: submissions",
+  "description": "Submissions and their evaluation: the submissions of the time range, per backend, with links to their traces and logs and to their page in the frontend; scenarios run and failed per orchestrator, their durations, Celery tasks; one submission's traces and logs (pick it in the table or enter its submission_id).",
+  "tags": [
+    "fab",
+    "ai4realnet"
+  ],
+  "schemaVersion": 39,
+  "editable": false,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "templating": {
+    "list": [
+      {
+        "name": "stage",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(traces_span_metrics_calls_total, stage)",
+          "refId": "stage"
+        },
+        "definition": "label_values(traces_span_metrics_calls_total, stage)",
+        "refresh": 2,
+        "includeAll": false,
+        "current": {}
+      },
+      {
+        "name": "backend",
+        "label": "backend",
+        "type": "query",
+        "description": "The backends (FAB deployments, by service name) whose submissions the table lists.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(traces_span_metrics_calls_total{stage=\"$stage\", service_name=~\"fab-backend-.*\"}, service_name)",
+          "refId": "backend"
+        },
+        "definition": "label_values(traces_span_metrics_calls_total{stage=\"$stage\", service_name=~\"fab-backend-.*\"}, service_name)",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      },
+      {
+        "name": "submission_id",
+        "label": "submission_id",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Scenarios finished per hour by orchestrator",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (service_name) (increase(traces_span_metrics_calls_total{stage=\"$stage\", span_name=~\"scenario .*\"}[1h]))",
+          "legendFormat": "{{service_name}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Scenarios failed per hour by orchestrator",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (service_name) (increase(traces_span_metrics_calls_total{stage=\"$stage\", span_name=~\"scenario .*\", status_code=\"STATUS_CODE_ERROR\"}[1h]))",
+          "legendFormat": "{{service_name}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "p50 / p95 scenario duration",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, service_name) (rate(traces_span_metrics_duration_milliseconds_bucket{stage=\"$stage\", span_name=~\"scenario .*\"}[$__rate_interval])))",
+          "legendFormat": "p95 {{service_name}}"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le, service_name) (rate(traces_span_metrics_duration_milliseconds_bucket{stage=\"$stage\", span_name=~\"scenario .*\"}[$__rate_interval])))",
+          "legendFormat": "p50 {{service_name}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Celery tasks received per hour by queue",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (span_name) (increase(traces_span_metrics_calls_total{stage=\"$stage\", span_kind=\"SPAN_KIND_CONSUMER\"}[1h]))",
+          "legendFormat": "{{span_name}}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "Submissions in the time range",
+      "description": "One row per submission posted to a backend (POST /submissions, /submissions/skip_enqueue) of the selected backends. submission_id: drill down here, open its logs or traces in Explore, or open its page in the frontend (the backend's resource attribute fab.frontend.url).",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "queryType": "traceql",
+          "tableType": "spans",
+          "query": "{ resource.deployment.environment = \"$stage\" && resource.service.name =~ \"${backend:regex}\" && span.submission_id != \"\" && span.benchmark_id != \"\" } | select(resource.service.name, resource.fab.frontend.url, span.submission_id, span.benchmark_id, span.suite_id)",
+          "limit": 200,
+          "spss": 1
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "submission_id"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Drill down: traces and logs of this submission",
+                    "url": "/d/fab-submissions/fab-submissions?var-stage=${stage}&${backend:queryparam}&var-submission_id=${__value.raw}&${__url_time_range}"
+                  },
+                  {
+                    "title": "Logs of this submission (Explore)",
+                    "url": "",
+                    "internal": {
+                      "datasourceUid": "loki",
+                      "datasourceName": "Loki",
+                      "query": {
+                        "refId": "A",
+                        "expr": "{stage=\"${stage}\"} | submission_id=\"${__value.raw}\""
+                      }
+                    }
+                  },
+                  {
+                    "title": "Traces of this submission (Explore)",
+                    "url": "",
+                    "internal": {
+                      "datasourceUid": "tempo",
+                      "datasourceName": "Tempo",
+                      "query": {
+                        "refId": "A",
+                        "queryType": "traceql",
+                        "query": "{ span.submission_id = \"${__value.raw}\" }"
+                      }
+                    }
+                  },
+                  {
+                    "title": "Open in the frontend",
+                    "targetBlank": true,
+                    "url": "${__data.fields[\"fab.frontend.url\"]}/suites/${__data.fields.suite_id}/${__data.fields.benchmark_id}/submissions/${__value.raw}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Start time",
+            "desc": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Traces of the submission",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "queryType": "traceql",
+          "query": "{ span.submission_id = \"$submission_id\" }",
+          "limit": 50
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "logs",
+      "title": "Logs of the submission",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 10
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{stage=\"$stage\"} | submission_id=\"$submission_id\""
+        }
+      ]
+    }
+  ],
+  "links": []
+}

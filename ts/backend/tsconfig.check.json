@@ -5,6 +5,6 @@ exact reason why it breaks is unclear to me. OS */
   "compilerOptions": {
     "noEmit": true
   },
-  "files": ["./src/app/main.mts"],
+  "files": ["./src/app/main.mts", "./src/instrumentation/instrumentation.mts"],
   "include": ["./src/**/*.spec.ts"]
 }

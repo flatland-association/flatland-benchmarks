@@ -1,0 +1,325 @@
+{
+  "uid": "fab-requests",
+  "title": "FAB/AI4REALNET: requests and errors",
+  "description": "FAB backend requests (RED metrics from the spans, observability/alloy/pipeline.alloy) and its error log lines.",
+  "tags": [
+    "fab",
+    "ai4realnet"
+  ],
+  "schemaVersion": 39,
+  "editable": false,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "templating": {
+    "list": [
+      {
+        "name": "stage",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(traces_span_metrics_calls_total, stage)",
+          "refId": "stage"
+        },
+        "definition": "label_values(traces_span_metrics_calls_total, stage)",
+        "refresh": 2,
+        "includeAll": false,
+        "current": {}
+      },
+      {
+        "name": "backend",
+        "label": "backend",
+        "type": "query",
+        "description": "The backends (FAB deployments, by service name) shown, one or several.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(traces_span_metrics_calls_total{stage=\"$stage\", service_name=~\"fab-backend-.*\"}, service_name)",
+          "refId": "backend"
+        },
+        "definition": "label_values(traces_span_metrics_calls_total{stage=\"$stage\", service_name=~\"fab-backend-.*\"}, service_name)",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Requests per second by route",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "links": [
+            {
+              "title": "Traces of this route",
+              "url": "",
+              "internal": {
+                "datasourceUid": "tempo",
+                "datasourceName": "Tempo",
+                "query": {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "tempo",
+                    "uid": "tempo"
+                  },
+                  "queryType": "traceql",
+                  "query": "{ resource.deployment.environment = \"${stage}\" && resource.service.name = \"${__field.labels.service_name}\" && name = \"${__field.labels.span_name}\" }",
+                  "limit": 50
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{stage=\"$stage\", service_name=~\"${backend:regex}\", span_kind=\"SPAN_KIND_SERVER\"}[$__rate_interval]))",
+          "legendFormat": "{{service_name}} {{span_name}}"
+        }
+      ],
+      "description": "Click a line: \"Traces of this route\" opens its traces in Explore (Tempo), in the dashboard's time range."
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Errors per second by route (5xx, failed spans)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "links": [
+            {
+              "title": "Traces of this route",
+              "url": "",
+              "internal": {
+                "datasourceUid": "tempo",
+                "datasourceName": "Tempo",
+                "query": {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "tempo",
+                    "uid": "tempo"
+                  },
+                  "queryType": "traceql",
+                  "query": "{ resource.deployment.environment = \"${stage}\" && resource.service.name = \"${__field.labels.service_name}\" && name = \"${__field.labels.span_name}\" }",
+                  "limit": 50
+                }
+              }
+            },
+            {
+              "title": "Traces of this route (failed only)",
+              "url": "",
+              "internal": {
+                "datasourceUid": "tempo",
+                "datasourceName": "Tempo",
+                "query": {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "tempo",
+                    "uid": "tempo"
+                  },
+                  "queryType": "traceql",
+                  "query": "{ resource.deployment.environment = \"${stage}\" && resource.service.name = \"${__field.labels.service_name}\" && name = \"${__field.labels.span_name}\" && status = error }",
+                  "limit": 50
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{stage=\"$stage\", service_name=~\"${backend:regex}\", span_kind=\"SPAN_KIND_SERVER\", status_code=\"STATUS_CODE_ERROR\"}[$__rate_interval]))",
+          "legendFormat": "{{service_name}} {{span_name}}"
+        }
+      ],
+      "description": "Click a line: \"Traces of this route\" opens its traces in Explore (Tempo), in the dashboard's time range."
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "p95 latency by route",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "links": [
+            {
+              "title": "Traces of this route",
+              "url": "",
+              "internal": {
+                "datasourceUid": "tempo",
+                "datasourceName": "Tempo",
+                "query": {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "tempo",
+                    "uid": "tempo"
+                  },
+                  "queryType": "traceql",
+                  "query": "{ resource.deployment.environment = \"${stage}\" && resource.service.name = \"${__field.labels.service_name}\" && name = \"${__field.labels.span_name}\" }",
+                  "limit": 50
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, service_name, span_name) (rate(traces_span_metrics_duration_milliseconds_bucket{stage=\"$stage\", service_name=~\"${backend:regex}\", span_kind=\"SPAN_KIND_SERVER\"}[$__rate_interval])))",
+          "legendFormat": "{{service_name}} {{span_name}}"
+        }
+      ],
+      "description": "Click a line: \"Traces of this route\" opens its traces in Explore (Tempo), in the dashboard's time range."
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Database queries per second by statement",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "links": [
+            {
+              "title": "Traces of this route",
+              "url": "",
+              "internal": {
+                "datasourceUid": "tempo",
+                "datasourceName": "Tempo",
+                "query": {
+                  "refId": "A",
+                  "datasource": {
+                    "type": "tempo",
+                    "uid": "tempo"
+                  },
+                  "queryType": "traceql",
+                  "query": "{ resource.deployment.environment = \"${stage}\" && resource.service.name = \"${__field.labels.service_name}\" && name = \"${__field.labels.span_name}\" }",
+                  "limit": 50
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{stage=\"$stage\", service_name=~\"${backend:regex}\", span_kind=\"SPAN_KIND_CLIENT\"}[$__rate_interval]))",
+          "legendFormat": "{{service_name}} {{span_name}}"
+        }
+      ],
+      "description": "Click a line: \"Traces of this route\" opens its traces in Explore (Tempo), in the dashboard's time range."
+    },
+    {
+      "id": 5,
+      "type": "logs",
+      "title": "Backend errors and warnings (level word, also with colored output)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 10
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{stage=\"$stage\", app=~\"(fab|ai4realnet)-backend.*\"} |~ \"\\\\b(ERROR|WARN|FATAL)\\\\b\""
+        }
+      ]
+    }
+  ],
+  "links": []
+}

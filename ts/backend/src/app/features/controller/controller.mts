@@ -9,6 +9,7 @@ import postgres from 'postgres'
 import { configuration } from '../config/config.mjs'
 import { Logger } from '../logger/logger.mjs'
 import { AuthService } from '../services/auth-service.mjs'
+import { traceSubmissions } from '../telemetry/telemetry.mjs'
 import { ControllerError, failedPresenceCheck, presenceCheckTrusted } from './controller-utils.mjs'
 
 const logger = new Logger('controller')
@@ -151,6 +152,9 @@ export class Controller {
   ) {
     this.router[verb](endpoint, async (req, res, next) => {
       try {
+        // routes naming submissions (`:submission_id`, `:submission_ids`) mark their trace with them
+        const params = req.params as Record<string, string | undefined>
+        traceSubmissions(params['submission_id'] ?? params['submission_ids'])
         logger.debug(`${req.method} ${req.originalUrl}: Request`, req.body)
         const authService = AuthService.getInstance()
         const [auth, authError] = await authService.authentication(req)

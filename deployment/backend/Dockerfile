@@ -1,4 +1,4 @@
-FROM node:23.5.0-alpine3.20 AS builder
+FROM node:22.24.0-alpine3.25 AS builder
 RUN npm install -g @angular/cli
 
 WORKDIR /usr/src/app
@@ -14,7 +14,7 @@ RUN cd ts/backend && npm run build
 
 
 
-FROM node:23.5.0-alpine3.20
+FROM node:22.24.0-alpine3.25
 
 # bash is required for flyway
 RUN apk add wget tar bash

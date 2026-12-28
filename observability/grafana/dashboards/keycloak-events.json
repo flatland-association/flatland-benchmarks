@@ -1,0 +1,594 @@
+{
+  "uid": "keycloak-events",
+  "title": "Keycloak: logins, sign-ups and admin activity",
+  "description": "Keycloak's user events counted by its user event metrics (keycloak_user_events_total, management port), and its event log lines (jboss-logging listener: LOGIN, LOGIN_ERROR, REGISTER, admin events with operationType). The log lines hold user names and addresses: personal data.",
+  "tags": [
+    "keycloak"
+  ],
+  "schemaVersion": 39,
+  "editable": false,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "links": [],
+  "templating": {
+    "list": [
+      {
+        "name": "stage",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(keycloak_user_events_total, stage)",
+          "refId": "stage"
+        },
+        "definition": "label_values(keycloak_user_events_total, stage)",
+        "refresh": 2,
+        "includeAll": false,
+        "current": {}
+      },
+      {
+        "name": "realm",
+        "label": "realm",
+        "type": "query",
+        "description": "The realms shown.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(keycloak_user_events_total{stage=\"$stage\"}, realm)",
+          "refId": "realm"
+        },
+        "definition": "label_values(keycloak_user_events_total{stage=\"$stage\"}, realm)",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "allValue": ".*"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Logins",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(keycloak_user_events_total{stage=\"$stage\", realm=~\"${realm:regex}\", event=\"login\", error=~\"|none\"}[$__range]))",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Failed logins",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(keycloak_user_events_total{stage=\"$stage\", realm=~\"${realm:regex}\", event=\"login\", error!~\"|none\"}[$__range]))",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Sign-ups",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(keycloak_user_events_total{stage=\"$stage\", realm=~\"${realm:regex}\", event=\"register\", error=~\"|none\"}[$__range]))",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Admin actions (log lines)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ]
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(count_over_time({stage=\"$stage\", app=~\"keycloak.*\"} |= \"operationType=\" [$__auto]))"
+        }
+      ],
+      "description": "Not filtered by realm: an admin event names the admin's realm (master), not the realm that was changed; resourcePath has no realm."
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Logins by client",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "stacking": {
+              "mode": "normal"
+            },
+            "fillOpacity": 80
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (realm, client_id) (increase(keycloak_user_events_total{stage=\"$stage\", realm=~\"${realm:regex}\", event=\"login\", error=~\"|none\"}[$__rate_interval]))",
+          "legendFormat": "{{realm}} {{client_id}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Failed logins by error and client",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "stacking": {
+              "mode": "normal"
+            },
+            "fillOpacity": 80
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (realm, client_id, error) (increase(keycloak_user_events_total{stage=\"$stage\", realm=~\"${realm:regex}\", event=\"login\", error!~\"|none\"}[$__rate_interval]))",
+          "legendFormat": "{{realm}} {{client_id}} {{error}}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Sign-ups by identity provider",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "stacking": {
+              "mode": "normal"
+            },
+            "fillOpacity": 80
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (realm, idp) (increase(keycloak_user_events_total{stage=\"$stage\", realm=~\"${realm:regex}\", event=\"register\", error=~\"|none\"}[$__rate_interval]))",
+          "legendFormat": "{{realm}} {{idp}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Admin actions by operation and resource (log lines)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "stacking": {
+              "mode": "normal"
+            },
+            "fillOpacity": 80
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (operation, resource) (count_over_time({stage=\"$stage\", app=~\"keycloak.*\"} |= \"operationType=\" | regexp \"operationType=\\\"(?P<operation>[A-Z_]+)\\\".*resourceType=\\\"(?P<resource>[A-Z_]+)\\\"\" [$__auto]))",
+          "legendFormat": "{{operation}} {{resource}}"
+        }
+      ],
+      "description": "Not filtered by realm: an admin event names the admin's realm (master), not the realm that was changed; resourcePath has no realm."
+    },
+    {
+      "id": 9,
+      "type": "logs",
+      "title": "Failed logins (LOGIN_ERROR lines)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{stage=\"$stage\", app=~\"keycloak.*\"} |= \"type=\\\"LOGIN_ERROR\\\"\" |~ \"realmName=\\\"(${realm:regex})\\\"\""
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "logs",
+      "title": "Sign-ups (REGISTER lines)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{stage=\"$stage\", app=~\"keycloak.*\"} |= \"type=\\\"REGISTER\\\"\" |~ \"realmName=\\\"(${realm:regex})\\\"\""
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "logs",
+      "title": "Admin activity (admin events)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 24,
+        "h": 10
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{stage=\"$stage\", app=~\"keycloak.*\"} |= \"operationType=\""
+        }
+      ],
+      "description": "Not filtered by realm: an admin event names the admin's realm (master), not the realm that was changed; resourcePath has no realm."
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "HTTP requests by method and status (access log)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "stacking": {
+              "mode": "normal"
+            },
+            "fillOpacity": 80
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (method, status) (count_over_time({stage=\"$stage\", app=~\"keycloak.*\"} |= \"org.keycloak.http.access-log\" | regexp \"\\\"(?P<method>[A-Z]+) [^ \\\"]*\\\" (?P<status>\\\\d{3}) \" [$__auto]))",
+          "legendFormat": "{{method}} {{status}}",
+          "queryType": "range"
+        }
+      ],
+      "description": "From the HTTP access log (one line per request, path without query string). Not filtered by realm."
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "OIDC and discovery requests by realm, endpoint and status (access log)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "stacking": {
+              "mode": "normal"
+            },
+            "fillOpacity": 80
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (realm, endpoint, status) (count_over_time({stage=\"$stage\", app=~\"keycloak.*\"} |= \"org.keycloak.http.access-log\" | regexp \"/realms/(?P<realm>[^/ ]+)/(?P<endpoint>protocol/openid-connect/[^ \\\"]+|\\\\.well-known/[^ \\\"]+)\\\" (?P<status>\\\\d{3}) \" [$__auto]))",
+          "legendFormat": "{{realm}} {{endpoint}} {{status}}",
+          "queryType": "range"
+        }
+      ],
+      "description": "From the HTTP access log (one line per request, path without query string). Not filtered by realm."
+    },
+    {
+      "id": 14,
+      "type": "logs",
+      "title": "HTTP requests with status 4xx or 5xx (access log)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 24,
+        "h": 10
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{stage=\"$stage\", app=~\"keycloak.*\"} |= \"org.keycloak.http.access-log\" |~ \"\\\" [45][0-9]{2} \""
+        }
+      ],
+      "description": "From the HTTP access log (one line per request, path without query string). Not filtered by realm."
+    }
+  ]
+}

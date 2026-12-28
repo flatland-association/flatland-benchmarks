@@ -1,6 +1,7 @@
 import ansiStyles from 'ansi-styles'
 import log4js from 'log4js'
 import { cliOptions } from '../config/command-line.mjs'
+import { traceLogFields } from '../telemetry/telemetry.mjs'
 import { redactForLog } from './log-redaction.mjs'
 
 // The pattern (construct one logger per file instead of a service class) was
@@ -34,7 +35,10 @@ export class Logger {
     const prioPattern = this.colorTerminal ? '%[%-5p%]' : '%-5p'
     const categoryPattern = this.colorTerminal ? `${ansiStyles.blue.open}[%c]${ansiStyles.reset.close}` : '[%c]'
 
-    const pattern = `${datePattern}${stackPattern} ${prioPattern} ${categoryPattern}: %m`
+    // trace and span IDs of the active span, if OpenTelemetry runs (src/instrumentation/), else nothing
+    const tracePattern = '%x{trace}'
+
+    const pattern = `${datePattern}${stackPattern} ${prioPattern} ${categoryPattern}${tracePattern}: %m`
 
     // drop previous configuration if there's one
     if (log4js.isConfigured()) {
@@ -44,7 +48,7 @@ export class Logger {
       // https://log4js-node.github.io/log4js-node/appenders.html
       // https://log4js-node.github.io/log4js-node/logLevelFilter.html
       appenders: {
-        out: { type: 'stdout', layout: { type: 'pattern', pattern: pattern } },
+        out: { type: 'stdout', layout: { type: 'pattern', pattern: pattern, tokens: { trace: traceLogFields } } },
       },
       // https://log4js-node.github.io/log4js-node/categories.html
       categories: {

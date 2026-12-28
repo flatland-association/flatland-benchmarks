@@ -11,12 +11,12 @@ from pathlib import Path
 from typing import List, Optional
 
 from celery import Celery
-from celery.app.log import TaskFormatter
-from celery.signals import after_setup_task_logger
+from celery.signals import after_setup_logger, after_setup_task_logger, worker_process_init
 from celery.utils.log import get_task_logger
 
 from orchestrator_common import FlatlandBenchmarksOrchestrator
 from s3_utils import S3_BUCKET, S3_UPLOAD_ROOT, s3_utils
+from telemetry import log_submission_id, mark_submission, setup_tracing
 
 logger = get_task_logger(__name__)
 
@@ -53,12 +53,22 @@ SCENARIOS_VOLUME_MOUNTPATH = os.environ.get("SCENARIOS_VOLUME_MOUNTPATH", "/app/
 RAILWAY_ORCHESTRATOR_RUN_LOCAL = os.environ.get("RAILWAY_ORCHESTRATOR_RUN_LOCAL", False)
 
 
+@worker_process_init.connect(weak=False)
+def init_tracing(*args, **kwargs):
+  # per worker process: continues the backend's trace from the task message (telemetry.py), off without OTEL_TRACES_EXPORTER
+  setup_tracing()
+
+
+@after_setup_logger.connect(weak=False)
+def setup_logger(logger, format, colorize, *args, **kwargs):
+  # Celery's format for the root logger, which the modules' loggers use, with submission_id=<id> at the end (telemetry.py)
+  log_submission_id(logger, format, colorize)
+
+
 # https://celery.school/custom-celery-task-logger
 @after_setup_task_logger.connect
 def setup_task_logger(logger, *args, **kwargs):
-  for handler in logger.handlers:
-    tf = TaskFormatter("[%(asctime)s][%(levelname)s][%(process)d][%(pathname)s:%(funcName)s:%(lineno)d] [%(task_name)s] - [%(task_id)s] - %(message)s")
-    handler.setFormatter(tf)
+  log_submission_id(logger, "[%(asctime)s][%(levelname)s][%(process)d][%(pathname)s:%(funcName)s:%(lineno)d] [%(task_name)s] - [%(task_id)s] - %(message)s")
 
 
 class DockerComposeFlatlandBenchmarksOrchestrator(FlatlandBenchmarksOrchestrator):
@@ -91,6 +101,18 @@ class DockerComposeFlatlandBenchmarksOrchestrator(FlatlandBenchmarksOrchestrator
     # update image
     args = ["docker", "pull", submission_data_url, ]
     exec_with_logging(args if not SUDO else ["sudo"] + args)
+    # record the submission's Flatland version before the run, as the K8s orchestrator's print-flatland-version init container
+    # does (orchestrator.py, submission_job.yaml): a failure fails the scenario there too
+    args = [
+      "docker", "run", "--rm",
+      "-v", f"{DATA_VOLUME}:{DATA_VOLUME_MOUNTPATH}",
+      "--security-opt=no-new-privileges",
+      submission_data_url,
+      "python", "-c", "import sys, flatland; open(sys.argv[1], 'w').write(flatland.__version__)",
+      f"{DATA_VOLUME_MOUNTPATH}/{subdir}/print-flatland-version.log",
+    ]
+    exec_with_logging(args if not SUDO else ["sudo"] + args)
+
     args = [
              "docker", "run",
              # "--rm",
@@ -161,8 +183,12 @@ class DockerComposeFlatlandBenchmarksOrchestrator(FlatlandBenchmarksOrchestrator
       s3_utils.upload_to_s3(f, relative_upload_key, s3_bucket=self.s3_bucket, s3=self.s3)
     logger.info(f"Deleting {scenario_folder} after uploading s3 {self.s3_bucket}/{S3_UPLOAD_ROOT}/{scenario_folder.relative_to(data_volume)}")
     # a bit hacky: in test_containers_railway, /app/data is mounted as root.
+    # the scenario folder holds folders (serialised_state, event_logs) and files (print-flatland-version.log)
     for d in scenario_folder.iterdir():
-      shutil.rmtree(d)
+      if d.is_dir():
+        shutil.rmtree(d)
+      else:
+        d.unlink()
 
   @staticmethod
   def load_scenario_data(scenario_id: str) -> str:
@@ -196,6 +222,7 @@ def orchestrator(self,
                  tests: List[str] = None,
                  **kwargs):
   submission_id = self.request.id
+  mark_submission(submission_id)
   aws_endpoint_url = os.environ.get("AWS_ENDPOINT_URL", None)
   aws_access_key_id = os.environ.get("AWS_ACCESS_KEY_ID", None)
   aws_secret_access_key = os.environ.get("AWS_SECRET_ACCESS_KEY", None)
@@ -249,7 +276,7 @@ def exec_with_logging(exec_args: List[str], log_level_stdout=logging.INFO, log_l
 def log_subprocess_output(pipe, level=logging.DEBUG, label="", collect: bool = False) -> Optional[List[str]]:
   s = []
   for line in pipe.readlines():
-    logger.log(level, "[from subprocess %s] %s", label, line)
+    logger.log(level, "[from subprocess %s] %s", label, line.rstrip("\n"))
     if collect:
       s.append(line)
   if collect:

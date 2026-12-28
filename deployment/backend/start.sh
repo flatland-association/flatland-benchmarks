@@ -12,4 +12,5 @@ fi
 flyway -url=jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB} -schemas=public -user=${POSTGRES_USER} migrate -connectRetries=60 -baselineOnMigrate=true
 unset FLYWAY_PASSWORD
 cd /usr/src/app/dist/backend/app
-node main.min.mjs $@
+# instrumentation.mjs only starts OpenTelemetry when OTEL_TRACES_EXPORTER is set
+node --import ./instrumentation.mjs main.min.mjs $@

@@ -1,0 +1,47 @@
+# The same datasources on every stage, with fixed uids so the dashboards and the links between them work everywhere;
+# only the URLs come from env (LOKI_URL, TEMPO_URL, PROMETHEUS_URL). `$$` escapes Grafana's env expansion.
+apiVersion: 1
+
+datasources:
+  - name: Loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: ${LOKI_URL}
+    jsonData:
+      derivedFields:
+        # structured metadata trace_id (alloy/pipeline.alloy) -> the trace in Tempo
+        - name: trace_id
+          matcherType: label
+          matcherRegex: trace_id
+          url: "$${__value.raw}"
+          datasourceUid: tempo
+          urlDisplayLabel: Trace
+
+  - name: Tempo
+    uid: tempo
+    type: tempo
+    access: proxy
+    url: ${TEMPO_URL}
+    jsonData:
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: -5m
+        spanEndTimeShift: 5m
+        customQuery: true
+        query: '{stage=~".+"} | trace_id="$${__span.traceId}"'
+      serviceMap:
+        datasourceUid: prometheus
+      nodeGraph:
+        enabled: true
+
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: ${PROMETHEUS_URL}
+    isDefault: true
+    # Alloy writes the span metrics once a minute (spanmetrics' flush interval), so a sample every 60 s: with Grafana's
+    # default of 15 s, $__rate_interval is 1 minute, which holds one sample, and rate() returns nothing.
+    jsonData:
+      timeInterval: 60s
