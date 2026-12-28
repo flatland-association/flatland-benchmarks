@@ -115,13 +115,16 @@ prometheus.remote_write "default" {
 
 // trace_id and submission_id from the log line into structured metadata (no labels: unbounded values), so
 // `{stage="local"} | submission_id="..."` and Grafana's trace_id link work. Format: `... trace_id=<32 hex> ...`
-// (backend logger, orchestrators' `submission_id=<id>` log lines).
+// (backend logger, orchestrators' `submission_id=<id>` log lines). A line may quote a submission's own output (the
+// orchestrators log it), so each field is taken where its writer puts it: trace_id the first (the backend's logger
+// writes it before the message), submission_id the last (the orchestrators append it to the line; the backend's
+// send-task line has only one). The orchestrators also turn these fields in a container's output into `<field>:`.
 loki.process "fab" {
   stage.regex {
     expression = "trace_id=(?P<trace_id>[0-9a-f]{32})"
   }
   stage.regex {
-    expression = "submission_id=(?P<submission_id>[0-9a-fA-F-]{36})"
+    expression = ".*submission_id=(?P<submission_id>[0-9a-fA-F-]{36})"
   }
   // The backend controller's request/response lines (controller.mts: respond, respondError and the handler wrapper):
   // ["POST /submissions/<id>/statuses: Request",…] (--log-stringify) or [ 'POST …: Request', … ] (without), "…: Response

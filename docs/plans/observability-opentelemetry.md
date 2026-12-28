@@ -118,6 +118,11 @@ Requirements:
 - A log message of several lines (the pandas tables of `trains arrived:` and `trains dones infos:`) becomes one Loki
   entry per line, and only its last line ends with `submission_id=<id>` (§4.6). An Alloy `stage.multiline` joining
   lines that don't start with `[` would fix it for all containers; not done.
+- A submission's output can name another submission: Alloy takes a line's last `submission_id=` (the orchestrators'
+  suffix) and the first `trace_id=` (before the backend's message), and the railway orchestrator turns these fields in
+  a container's output into `<field>:` (ai4realnet-orchestrators PR #96). Still open: the lines that a submission pod
+  writes itself on Kubernetes (the flatland3 benchmarks), which Alloy reads as they are; a line ending with another
+  ID is filed under it. Fix later: no extraction for the submission pods (a pod label, `stage.match`).
 - The scenario span measures the orchestrator's wait for the container or Job, including its image pull.
 - Database spans cover `SqlService.query` and transactions; other postgres.js calls (none today) would be untraced.
 - Admin events name the admin's realm (`master`), not the changed one, and `resourcePath` has no realm: the admin
